@@ -44,7 +44,7 @@ export const OrganizationStructuredData = {
   areaServed: { '@type': 'Country', name: 'India' },
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
-  description: 'Leading AI tools directory helping users discover and compare the best artificial intelligence software and tools.',
+  description: 'TomatoAi is an Indian website with a directory of 400+ AI tools (pricing, features and alternatives), free browser-based Daily Tools such as PDF, QR code, GST invoice and resume makers, an AI chat assistant, a prompt library and n8n workflow templates.',
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer support',
@@ -134,6 +134,8 @@ export const softwareApplicationStructuredData = (tool: {
   url: string
   pageUrl?: string
   pricing?: string
+  /** ISO date the facts were last checked against the official source. */
+  dateModified?: string
 }) => {
   // Only assert a price we can actually stand behind: "Free" and "Freemium"
   // both have a genuine $0 entry point. "Paid" tools have a price we don't
@@ -171,12 +173,11 @@ export const softwareApplicationStructuredData = (tool: {
     '@type': 'ItemPage',
     name: `${tool.name} review, pricing and features`,
     description: tool.description,
-    ...(tool.pageUrl ? { url: tool.pageUrl } : {}),
+    ...(tool.pageUrl ? { '@id': `${tool.pageUrl}#webpage`, url: tool.pageUrl } : {}),
+    inLanguage: 'en-IN',
+    ...(tool.dateModified ? { dateModified: tool.dateModified } : {}),
     about: application,
-    isPartOf: {
-      '@type': 'WebSite',
-      name: 'TomatoAi India',
-      url: SITE_URL,
-    },
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    publisher: { '@id': `${SITE_URL}/#organization` },
   }
 }

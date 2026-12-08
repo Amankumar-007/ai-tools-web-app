@@ -9,6 +9,9 @@
 
 import { MEDIA_TOOLS } from './registry-media';
 import { CAREER_TOOLS } from './registry-career';
+import { EXTRA_TOOLS } from './registry-extra';
+import { AI_TOOLS } from './registry-ai';
+import type { ModelKey } from './ml/models';
 
 import { CATEGORY_BLURB, CATEGORY_ORDER, type ToolCategory, type ToolKind } from './categories';
 export { CATEGORY_BLURB, CATEGORY_ORDER };
@@ -33,6 +36,14 @@ export interface DailyTool {
   intro: string[];
   steps: Array<{ title: string; text: string }>;
   faqs: Array<{ question: string; answer: string }>;
+  /** An "online" tool that still needs a free account (e.g. the URL shortener, so people can manage their links). */
+  signIn?: boolean;
+  /** Replaces the default "Your data" fact when the kind's default sentence is not true for this tool. */
+  privacy?: string;
+  /** Replaces the default promise in the page title ("Free, No Sign-in"...). */
+  promise?: string;
+  /** On-device AI tools: the open model that runs in the browser (see ml/models.ts). */
+  model?: ModelKey;
 }
 
 const AI_EDGE = ['12 languages incl. Hinglish', 'One-click refine', 'History stays on your device'];
@@ -239,15 +250,22 @@ const COLORS: Record<string, string> = {
   'emi-calculator': '#0D9488', 'sip-calculator': '#16A34A', 'gst-calculator': '#EA580C', 'percentage-calculator': '#CA8A04', 'bill-splitter': '#9333EA',
   'meal-planner': '#65A30D', 'workout-planner': '#DC2626', 'bmi-calorie-calculator': '#E11D48', 'trip-planner': '#0284C7', 'study-planner': '#4F46E5',
   'age-date-calculator': '#0891B2', 'unit-converter': '#7C3AED', 'password-generator': '#334155', 'text-toolkit': '#0F766E',
+  'income-tax-calculator': '#B45309', 'salary-calculator': '#047857', 'fd-rd-calculator': '#DB2777',
+  'internet-speed-test': '#2563EB', 'what-is-my-ip': '#0891B2', 'json-formatter': '#CA8A04', 'base64-encoder-decoder': '#4F46E5', 'diff-checker': '#DC2626',
+  'color-picker': '#C026D3', 'passport-photo-maker': '#0369A1', 'signature-maker': '#1E3A8A', 'barcode-generator': '#18181B',
+  'url-shortener': '#EA580C', 'youtube-title-generator': '#FF0000', 'business-name-generator': '#7C3AED', 'instagram-bio-generator': '#E1306C', 'fancy-text-generator': '#9333EA',
+  'typing-speed-test': '#0D9488', 'spin-the-wheel': '#F59E0B', 'online-timer': '#E11D48',
+  'background-remover': '#7C3AED', 'blur-background': '#0EA5E9', 'profile-picture-maker': '#F43F5E', 'image-upscaler': '#059669', 'image-to-text': '#2563EB',
+  'image-caption-generator': '#D97706', 'voice-to-text': '#DC2626', 'subtitle-generator': '#4F46E5', 'text-summarizer': '#0D9488', 'sentiment-analyzer': '#16A34A',
 };
 
 /** Shown first on the hub as "Most useful". */
 export const FEATURED_SLUGS = ['resume-builder', 'pdf-converter', 'linkedin-video-downloader', 'x-video-downloader', 'favicon-generator', 'qr-code-generator', 'invoice-generator', 'image-converter'];
 /** The newest tools get a "New" badge. */
-export const NEW_SLUGS = new Set([...MEDIA_TOOLS, ...CAREER_TOOLS].map((t) => t.slug));
+export const NEW_SLUGS = new Set([...AI_TOOLS, ...EXTRA_TOOLS].map((t) => t.slug));
 
 /** Newest and most capable first; the order inside the hub's sections follows this order. */
-export const DAILY_TOOLS: DailyTool[] = [...MEDIA_TOOLS, ...CAREER_TOOLS, ...BASE_TOOLS].map((t) => ({ ...t, color: COLORS[t.slug] ?? '#f97316' }));
+export const DAILY_TOOLS: DailyTool[] = [...AI_TOOLS, ...MEDIA_TOOLS, ...CAREER_TOOLS, ...EXTRA_TOOLS, ...BASE_TOOLS].map((t) => ({ ...t, color: COLORS[t.slug] ?? '#f97316' }));
 
 export function getDailyTool(slug: string): DailyTool | undefined {
   return DAILY_TOOLS.find((t) => t.slug === slug);

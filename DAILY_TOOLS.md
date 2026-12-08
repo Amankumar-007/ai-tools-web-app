@@ -1,13 +1,17 @@
 # Daily Tools (`/tools`)
 
-37 everyday tools in three kinds:
+67 everyday tools in three kinds:
 
-- **On your device (no sign-in, unlimited)**: files and numbers are processed in the browser and never uploaded.
-- **Online (no sign-in)**: needs the network, but still no account. The LinkedIn and X (Twitter) video downloaders.
+- **On your device (no sign-in, unlimited)**: files and numbers are processed in the browser and never uploaded. Ten of these are **on-device AI** tools: an open AI model downloads once from Hugging Face and runs in the visitor's browser.
+- **Online**: needs the network. The LinkedIn and X (Twitter) video downloaders, Internet Speed Test and What Is My IP need no account; the URL Shortener needs a free sign-in.
 - **AI tools (free account)**: each run counts as one "AI tool run" from the daily allowance.
 
 | Kind | Tools |
 | --- | --- |
+| **On-device AI** (Transformers.js, December 2026) | Background Remover, Blur Background, Profile Picture Maker, AI Image Upscaler, Image to Text (OCR), Alt Text & Image Caption Generator, Voice to Text, Subtitle Generator (SRT/VTT), Text Summarizer, Review Sentiment Analyzer |
+| **December 2026 batch** (on-device) | Income Tax Calculator (FY 2026-27, new vs old), CTC to In-hand Salary, FD & RD, JSON Formatter, Base64 & URL Encoder, Diff Checker, Color Picker, Passport Size Photo Maker, Signature Maker, Barcode Generator (EAN-13/UPC-A), Fancy Text Generator, Typing Speed Test, Spin the Wheel, Online Timer / Stopwatch / Pomodoro |
+| **December 2026 batch** (online) | Internet Speed Test (browser to Cloudflare `speed.cloudflare.com`), What Is My IP (`GET /api/my-ip`, Vercel headers, nothing stored), URL Shortener (`/api/short-links` + `/s/[code]`, sign-in, needs `supabase-short-links.sql`) |
+| **December 2026 batch** (AI) | YouTube Title & Description Generator, Business Name Generator, Instagram Bio Generator |
 | On-device, **new** | PDF Converter (PDF to Word, Excel, text, Markdown, HTML, images), PDF Toolkit (merge, split, delete, rotate, reorder, images to PDF), Favicon Generator (.ico, PNGs, manifest, HTML, ZIP), Image Converter & Compressor, QR Code Generator (UPI, WhatsApp, Wi-Fi, contact, link...), YouTube Thumbnail Downloader, GST Invoice Generator (PDF with UPI QR), Day Planner (time-blocks a to-do list, exports `.ics`) |
 | Online, **new** | LinkedIn Video Downloader and X (Twitter) Video Downloader (public posts, MP4, straight from each platform's CDN) |
 | Resume, **new** | Resume Builder (6 designs, live preview, PDF + Word), Resume Keyword Matcher (on-device), Cover Letter Writer and Resume Bullet Improver (AI) |
@@ -38,9 +42,10 @@ The original 20 are kept below the new ones. To remove any tool, delete its entr
 
 | What | Where |
 | --- | --- |
-| The list of tools, SEO copy, FAQs, colours, featured list | `src/lib/daily-tools/registry.ts` (original 20 + merge) and `registry-media.ts` (the 12 new) |
+| The list of tools, SEO copy, FAQs, colours, featured list | `src/lib/daily-tools/registry.ts` (original 20 + merge), `registry-media.ts`, `registry-career.ts`, `registry-extra.ts` and `registry-ai.ts` (December 2026 batches; these get the "New" badge) |
 | Search/AI-answer layer (JSON-LD, key facts, FAQs, llms.txt text); guide in `SEO.md` | `src/lib/daily-tools/seo.ts`, `src/app/{sitemap,robots}.ts`, `src/app/llms.txt/`, `src/app/llms-full.txt/`, share cards in `src/app/og/tools/` |
 | Client-safe categories vs server-only hub data (keeps long text out of the browser) | `src/lib/daily-tools/categories.ts`, `hub-data.ts` |
+| The long-form guide under each tool (how it works, worked example, tips) and the links to it from the home page and footer | `src/lib/daily-tools/guides*.ts`, `src/components/daily-tools/ToolGuide.tsx`, `RelatedTools.tsx`, `src/lib/daily-tools/featured-links.ts`, `src/components/DailyToolsSection.tsx` |
 | Calculator maths (pure, unit-tested) | `src/lib/daily-tools/calc/*.ts` |
 | PDF engine (layout detection, writers, merge/split) | `src/lib/daily-tools/pdf/{pipeline,layout,writers,tools}.ts` |
 | Favicon, image resize, QR, YouTube, planner, invoice (+PDF) | `src/lib/daily-tools/{image/*,qr,youtube,planner,invoice,invoice-pdf}.ts` |
@@ -52,6 +57,45 @@ The original 20 are kept below the new ones. To remove any tool, delete its entr
 | Provider fallback (Gemini, then OpenRouter) | `src/lib/ai/complete.ts` |
 | UI | `src/components/daily-tools/` (`ToolsHub.tsx`, `ToolBody.tsx`, `icons.tsx`, `local/*.tsx`, `AiToolRunner.tsx`, `ToolLauncher.tsx`) |
 | Pages | `src/app/(routes)/tools/page.tsx` and `tools/[slug]/page.tsx` |
+
+## December 2026 batch: notes
+
+- **Tax and salary** (`calc/tax.ts`, `calc/salary.ts`): FY 2026-27 rules (new regime slabs 4/8/12/16/20/24 lakh, ₹75,000 standard deduction, 87A rebate to ₹12 lakh with marginal relief, surcharge with marginal relief, 25% surcharge cap in the new regime, 4% cess). Update `TAX_YEAR_LABEL`, the slabs and the copy in `registry-extra.ts` / `guides-new.ts` after each Budget.
+- **FD/RD** (`calc/deposit.ts`): quarterly compounding; RD compounds each instalment for the months it stays deposited.
+- **Speed test** (`local/SpeedTest.tsx`): talks to Cloudflare's public speed endpoints from the browser, so `https://speed.cloudflare.com` is in CSP `connect-src`. If Cloudflare changes or rate-limits those endpoints, the test shows an error.
+- **What Is My IP**: reads `x-vercel-forwarded-for` and the `x-vercel-ip-*` geo headers through `rawClientIp()` in `lib/security/ip.ts` (trusted only on Vercel or with `TRUST_PROXY_HEADERS=1`; shows "Not available here" in local dev).
+- **URL Shortener**: run `supabase-short-links.sql` once and make sure `SUPABASE_SERVICE_ROLE_KEY` is set; until then the API answers 503 and the page says so. Targets are validated in `lib/daily-tools/shortlink.ts` (http/https only, no credentials, IP literals, local hosts, custom ports, other shorteners or our own `/s/` links). `/s/` is disallowed in robots and sends `X-Robots-Tag: noindex`; redirects are 302 so a disabled link stops at once. Take a link down with `update short_links set disabled = true where code = '...'`. Rate limit: policy `short-links` in `lib/security/policies.ts`; max 500 links per user.
+
+## On-device AI tools: how they work
+
+- **Library**: `@huggingface/transformers` (Transformers.js v4) with ONNX Runtime Web. All models run in ONE module Web Worker,
+  `src/lib/daily-tools/ml/ml.worker.ts`, so the page stays responsive and a model loaded by one tool is reused by the next.
+  Client side: `components/daily-tools/ml/useMl.ts` (shared worker, progress, friendly errors, Stop), `ModelStatus.tsx`
+  (download bar, elapsed time, model name and licence), `media.ts` (image/audio helpers). Message types: `ml/protocol.ts`.
+- **Models** (`ml/models.ts`; only MIT or Apache-2.0, so commercial use is fine):
+
+  | Model | Tools | Download (once, then cached) |
+  | --- | --- | --- |
+  | ORMBG (`onnx-community/ormbg-ONNX`) | Background Remover, Blur Background, Profile Picture Maker | ~44 MB (8-bit, processor) or ~88 MB (fp16, GPU) |
+  | Swin2SR lightweight ×2 | Image Upscaler | ~8 MB |
+  | Florence-2 base | Image to Text, Alt Text & Caption | ~230 MB (processor) or ~360 MB (GPU) |
+  | Whisper base | Voice to Text, Subtitle Generator | ~77 MB |
+  | DistilBART CNN 6-6 | Text Summarizer | ~285 MB |
+  | DistilBERT SST-2 | Sentiment Analyzer | ~68 MB |
+
+  Avoid non-commercial models (briaai RMBG, MMS-TTS, NLLB are CC-BY-NC). MODNet was tried and dropped: poor on dark-on-dark portraits.
+- **Devices**: image models use WebGPU when the browser offers it (ORMBG and Florence need the `shader-f16` feature), else
+  WebAssembly. Text and speech stay on WebAssembly with 8-bit weights. A failed GPU load falls back to WebAssembly.
+  Without COOP/COEP headers WebAssembly runs single-threaded (we do not set them: they would block third-party embeds).
+- **Runtime files are self-hosted**: `scripts/copy-ort-wasm.cjs` copies the ONNX Runtime `.wasm`/`.mjs` into `public/ort/`
+  (gitignored) on `predev`/`prebuild`; the worker sets `env.useWasmCache = false` so no `blob:` script is needed.
+  CSP: `script-src 'wasm-unsafe-eval'`, `connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co`,
+  `media-src 'self' blob:` (subtitle preview).
+- **Measured on a mid-range laptop (2026-12-08)**: background removal ~5 s on GPU, ~30 s on processor; OCR of a dense
+  screenshot ~11 s on GPU (over 2 minutes on processor, so the page shows a "can take a few minutes" hint); captions ~15 s;
+  22 s of speech transcribed in ~7 s; upscaling ~6 s per 256 px tile on GPU (inputs fitted to 800 px, so up to ~16 tiles).
+- **Limits to keep honest**: OCR and captions are English/Latin-script only; Whisper base is strong in English, fair in Hindi,
+  rough in other Indian languages; summariser and sentiment are English only; sentiment is binary (low confidence = "mixed").
 
 ## LinkedIn Video Downloader: how it works and its limits
 

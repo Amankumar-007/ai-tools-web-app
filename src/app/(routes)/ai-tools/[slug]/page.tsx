@@ -20,6 +20,8 @@ import ToolFaqAccordion from '@/components/ToolFaqAccordion'
 import JsonLd, { breadcrumbListStructuredData, softwareApplicationStructuredData, faqPageStructuredData } from '@/components/JsonLd'
 import { createToolMetadata, SITE_URL } from '@/metadata-utils'
 import { getAllTools, getToolBySlug, getToolContent, getToolLogoUrl } from '@/lib/tools'
+import { CATEGORY_TOOL_SLUGS } from '@/lib/categoryTools'
+import { categoryLabel, topicCategoriesForTool } from '@/lib/category-seo'
 
 export const revalidate = 86400
 
@@ -76,9 +78,20 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
     }
   })()
 
-  const related = getAllTools()
-    .filter((t) => t.category === tool.category && t.slug !== tool.slug)
-    .slice(0, 4)
+  // Category hubs this tool is hand-picked for: linked below and used to find
+  // its closest alternatives.
+  const topicCategories = topicCategoriesForTool(tool.slug)
+
+  // Up to 8 alternatives: same directory label first, then tools curated into
+  // the same topic categories (most specific category first).
+  const allTools = getAllTools()
+  const bySlug = new Map(allTools.map((t) => [t.slug, t]))
+  const relatedSlugs = new Set<string>()
+  for (const t of allTools) if (t.category === tool.category && t.slug !== tool.slug) relatedSlugs.add(t.slug)
+  for (const category of topicCategories) {
+    for (const slug of CATEGORY_TOOL_SLUGS[category.slug] || []) if (slug !== tool.slug) relatedSlugs.add(slug)
+  }
+  const related = [...relatedSlugs].flatMap((slug) => bySlug.get(slug) ?? []).slice(0, 8)
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#0B0F1A]">
@@ -90,6 +103,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
           url: tool.website,
           pageUrl: `${SITE_URL}/ai-tools/${tool.slug}`,
           pricing: tool.pricing,
+          dateModified: tool.sourceDate,
         })}
       />
       <JsonLd
@@ -159,6 +173,11 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
               <a href={tool.source} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-slate-600 dark:text-slate-300 underline underline-offset-4 hover:text-slate-900 dark:hover:text-white">
                 Official source <ArrowUpRight size={13} className="inline" />
               </a>
+            )}
+            {tool.sourceDate && (
+              <span className="text-sm text-slate-500 dark:text-slate-400">
+                Facts checked <time dateTime={tool.sourceDate}>{new Date(`${tool.sourceDate}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>
+              </span>
             )}
           </div>
         </section>
@@ -319,21 +338,43 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
           </>
         )}
 
+        {topicCategories.length > 0 && (
+          <nav aria-labelledby="listed-in-heading" className="mb-12">
+            <h2 id="listed-in-heading" className="text-xl font-semibold text-slate-900 dark:text-white mb-4">
+              Compare {tool.name} with other tools
+            </h2>
+            <ul className="flex flex-wrap gap-2.5">
+              {topicCategories.map((category) => (
+                <li key={category.slug}>
+                  <Link
+                    href={`/ai-tools/category/${category.slug}`}
+                    prefetch={false}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+                  >
+                    Best {categoryLabel(category.name)} <ArrowUpRight size={13} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
         {related.length > 0 && (
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-5">
-              Similar {tool.category} Tools
+              {tool.name} alternatives
             </h2>
             <div className="grid sm:grid-cols-2 gap-4">
               {related.map((r) => (
                 <Link
                   key={r.slug}
                   href={`/ai-tools/${r.slug}`}
+                  prefetch={false}
                   className="group flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm transition-all"
                 >
                   <div className="w-11 h-11 rounded-xl border border-slate-100 dark:border-slate-800 p-2 flex items-center justify-center shrink-0 bg-white dark:bg-[#0B0F1A]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={getToolLogoUrl(r.website)} alt={r.name} className="w-full h-full object-contain" />
+                    <img src={getToolLogoUrl(r.website)} alt="" width={28} height={28} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">

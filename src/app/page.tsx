@@ -20,6 +20,8 @@ import { FAQS } from "@/components/FAQSection";
 // client-side hydration.
 const AIToolsGrid = dynamic(() => import('../components/AIToolsGrid'));
 const ToolMarquee = dynamic(() => import('@/components/ToolMarquee'));
+// Plain links to the Daily Tools: the front page is where search engines look first.
+const DailyToolsSection = dynamic(() => import('@/components/DailyToolsSection'));
 const TestimonialSection = dynamic(() => import('@/components/clean-testimonial').then(mod => mod.TestimonialSection));
 const AgentManager = dynamic(() => import('@/components/AgentManager'));
 const VeniceSection = dynamic(() => import('@/components/VeniceSection'));
@@ -125,7 +127,7 @@ export default function Home() {
           <h1 className="text-[2.15rem] xs:text-3xl sm:text-4xl md:text-5xl lg:text-[3.8rem] font-bold tracking-tight mb-3 sm:mb-4 max-w-4xl mx-auto leading-[1.16] sm:leading-[1.15] text-neutral-950 dark:text-white">
             <span className="block sm:inline">Everything AI. </span>
             <span className="inline-block">
-              With<span className="inline-flex items-center justify-center align-middle mx-[0.02em] -translate-y-[0.05em]"><img src="/logo.png" alt="o" width={44} height={44} fetchPriority="high" className="w-[0.72em] h-[0.72em] object-contain inline-block" /></span>ut the{" "}
+              With<span className="inline-flex items-center justify-center align-middle mx-[0.02em] -translate-y-[0.05em]"><img src="/logo.png" alt="" aria-hidden="true" width={44} height={44} fetchPriority="high" className="w-[0.72em] h-[0.72em] object-contain inline-block" /><span className="sr-only">o</span></span>ut the{" "}
             </span>{" "}
             <span className="relative inline-block whitespace-nowrap font-serif italic font-normal text-blue-600 dark:text-blue-400 px-1 sm:px-2">
               47 Open Tabs.
@@ -267,6 +269,7 @@ export default function Home() {
       <main className="container mx-auto px-4 py-5">
         <AIToolsGrid />
         <ToolMarquee />
+        <DailyToolsSection />
         <div className="flex justify-center">
           <svg width="100" height="50" viewBox="0 0 100 50" fill="none" xmlns="http://www.w3.org/2000/svg" className="fill-black dark:fill-white">
             <path d="M68.6958 5.40679C67.3329 12.7082 68.5287 20.1216 68.5197 27.4583C68.5189 29.5382 68.404 31.6054 68.1147 33.682C67.9844 34.592 69.4111 34.751 69.5414 33.8411C70.5618 26.5016 69.2488 19.104 69.4639 11.7325C69.5218 9.65887 69.7222 7.6012 70.0939 5.56265C70.1638 5.1949 69.831 4.81112 69.4601 4.76976C69.0891 4.72841 68.7689 5.01049 68.6958 5.40679Z" />

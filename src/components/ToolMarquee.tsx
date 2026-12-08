@@ -1,27 +1,35 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 
 const ROW_1 = [
-  { name: "ChatGPT", domain: "openai.com" },
-  { name: "Claude", domain: "anthropic.com" },
-  { name: "Gemini", domain: "google.com" },
-  { name: "Perplexity", domain: "perplexity.ai" },
-  { name: "Midjourney", domain: "midjourney.com" },
+  { name: "ChatGPT", domain: "openai.com", slug: "chatgpt" },
+  { name: "Claude", domain: "anthropic.com", slug: "claude" },
+  { name: "Gemini", domain: "google.com", slug: "gemini" },
+  { name: "Perplexity", domain: "perplexity.ai", slug: "perplexity" },
+  { name: "Midjourney", domain: "midjourney.com", slug: "midjourney" },
 ];
 
 const ROW_2 = [
-  { name: "Mistral", domain: "mistral.ai" },
-  { name: "Jasper", domain: "jasper.ai" },
-  { name: "Copy.ai", domain: "copy.ai" },
-  { name: "Grok", domain: "x.ai" },
-  { name: "Llama", domain: "meta.com" },
+  { name: "Mistral", domain: "mistral.ai", slug: "mistral-le-chat" },
+  { name: "Jasper", domain: "jasper.ai", slug: "jasper-ai" },
+  { name: "Copy.ai", domain: "copy.ai", slug: "copy-ai" },
+  { name: "Grok", domain: "x.ai", slug: "grok" },
+  { name: "Meta AI", domain: "meta.com", slug: "meta-ai" },
 ];
 
-const LogoCard = ({ tool }: { tool: (typeof ROW_1)[0] }) => (
-  <div className="relative flex-shrink-0 flex items-center justify-center transition-all duration-500 hover:-translate-y-1 group px-4 md:px-6">
+// Each logo links to that tool's review page, so the home page passes visitors (and crawlers) straight into the
+// directory. The strip is repeated for the seamless loop; only the first copy is focusable and read aloud.
+const LogoCard = ({ tool, copy }: { tool: (typeof ROW_1)[0]; copy: boolean }) => (
+  <Link
+    href={`/ai-tools/${tool.slug}`}
+    prefetch={false}
+    {...(copy ? { "aria-hidden": true, tabIndex: -1 } : { "aria-label": `${tool.name} review` })}
+    className="relative flex-shrink-0 flex items-center justify-center transition-all duration-500 hover:-translate-y-1 group px-4 md:px-6"
+  >
     <div className="flex items-center gap-3 md:gap-4 transition-transform duration-500 group-hover:scale-105">
       <div className="relative flex-shrink-0">
         <div className="absolute inset-0 bg-red-500/10 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -39,7 +47,7 @@ const LogoCard = ({ tool }: { tool: (typeof ROW_1)[0] }) => (
         {tool.name}
       </span>
     </div>
-  </div>
+  </Link>
 );
 
 const MarqueeRow = ({ items, direction = "left", speed = 35 }: { items: typeof ROW_1, direction?: "left" | "right", speed?: number }) => {
@@ -53,7 +61,7 @@ const MarqueeRow = ({ items, direction = "left", speed = 35 }: { items: typeof R
         style={{ animationDuration: `${speed}s` }}
       >
         {duplicated.map((item, i) => (
-          <LogoCard key={`${item.name}-${i}`} tool={item} />
+          <LogoCard key={`${item.name}-${i}`} tool={item} copy={i >= items.length} />
         ))}
       </div>
     </div>

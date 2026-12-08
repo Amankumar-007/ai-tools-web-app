@@ -44,6 +44,18 @@ function proxyIsTrusted(): boolean {
   return process.env.VERCEL === '1' || process.env.TRUST_PROXY_HEADERS === '1';
 }
 
+/** The caller's full address, for showing it back to them (What Is My IP). Not for rate limiting: use clientIp. */
+export function rawClientIp(headers: Headers): string | null {
+  if (!proxyIsTrusted()) return null;
+  const platform = headers.get('x-vercel-forwarded-for') || headers.get('cf-connecting-ip') || headers.get('x-real-ip');
+  const forwarded = headers.get('x-forwarded-for')?.split(',').map((p) => p.trim()).filter(Boolean);
+  const raw = (platform ? platform.split(',')[0] : forwarded?.[forwarded.length - 1] ?? '').trim().replace(/^\[|\]$/g, '');
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(raw);
+  const ip = mapped ? mapped[1] : raw;
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip) || (ip.includes(':') && expandIpv6(ip))) return ip.toLowerCase();
+  return null;
+}
+
 export function clientIp(headers: Headers): string {
   if (!proxyIsTrusted()) return 'unknown';
   const platform = headers.get('x-vercel-forwarded-for') || headers.get('cf-connecting-ip') || headers.get('x-real-ip');

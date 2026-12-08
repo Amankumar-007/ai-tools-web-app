@@ -22,12 +22,13 @@ function contentSecurityPolicy(): string {
   ];
   const directives = [
     "default-src 'self'",
-    `script-src 'self' ${isProd ? '' : "'unsafe-eval' "}'unsafe-inline' https://checkout.razorpay.com ${google.join(' ')}`,
+    `script-src 'self' 'wasm-unsafe-eval' ${isProd ? '' : "'unsafe-eval' "}'unsafe-inline' https://checkout.razorpay.com ${google.join(' ')}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net",
     `img-src 'self' data: blob: https:${isProd ? '' : ' http:'}`,
-    `connect-src 'self' https://*.supabase.co ${supabaseOrigin} https://api.cloudinary.com https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com https://api.logo.dev https://i.ytimg.com https://*.licdn.com https://video.twimg.com https://pbs.twimg.com ${google.join(' ')} https://stats.g.doubleclick.net https://*.doubleclick.net https://*.google.co.in https://*.vercel-storage.com`,
+    `connect-src 'self' https://*.supabase.co ${supabaseOrigin} https://api.cloudinary.com https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com https://api.logo.dev https://i.ytimg.com https://*.licdn.com https://video.twimg.com https://pbs.twimg.com ${google.join(' ')} https://stats.g.doubleclick.net https://*.doubleclick.net https://*.google.co.in https://*.vercel-storage.com https://speed.cloudflare.com https://huggingface.co https://*.huggingface.co https://*.hf.co`,
     "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.doubleclick.net https://*.google.com",
+    "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "object-src 'none'",
@@ -161,7 +162,8 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
+            // Turbopack can reuse asset URLs during local edits.
+            value: isProd ? 'public, max-age=31536000, immutable' : 'no-store',
           },
         ],
       },

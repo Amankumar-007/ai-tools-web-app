@@ -60,3 +60,6 @@ backend/node_modules/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ONNX Runtime wasm for on-device AI tools (copied by scripts/copy-ort-wasm.cjs)
+/public/ort/

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, ExternalLink, Plus, Search, X } from 'lucide-react';
@@ -189,7 +189,10 @@ export default function AIToolsDirectoryClient({ initialTools, initialFeatured =
         </header>
 
         <div className={styles.content}>
-          <div className={styles.recommendationWrap}><RecommendationResults /></div>
+          {/* useSearchParams() must sit inside its own Suspense boundary: without it Next.js
+              bails the whole directory out to client rendering, so the server HTML held only the
+              loading skeleton (no H1, no links to the 400 tool pages) for crawlers. */}
+          <div className={styles.recommendationWrap}><Suspense fallback={null}><RecommendationResults /></Suspense></div>
           {!activeFilters && featured.length > 0 && (
             <section className={styles.featuredSection} aria-labelledby="featured-heading">
               <div className={styles.sectionHeading}>

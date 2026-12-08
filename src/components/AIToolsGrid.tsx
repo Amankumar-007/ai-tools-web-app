@@ -57,7 +57,8 @@ const FeatureCard = ({
   imageSrc,
   link,
   bgColor,
-}: Feature) => {
+  priority = false,
+}: Feature & { priority?: boolean }) => {
   return (
     <motion.div
       whileHover={{ scale: 1.03, boxShadow: "0 15px 35px rgba(0,0,0,0.2)" }}
@@ -69,10 +70,14 @@ const FeatureCard = ({
         <div className="absolute inset-0 scale-95">
           <Image
             src={imageSrc}
-            alt={title}
+            alt=""
             fill
+            // A faint (15%) decorative texture: low quality and width are invisible here but cut the bytes.
+            // The first card is the largest paint on phones, so it is fetched early instead of lazily.
+            quality={45}
+            priority={priority}
             className="object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-300"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 640px) 60vw, (max-width: 1024px) 40vw, 25vw"
           />
         </div>
 
@@ -100,7 +105,7 @@ export default function FeatureList() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((feature, index) => (
-            <FeatureCard key={index} {...feature} />
+            <FeatureCard key={index} {...feature} priority={index === 0} />
           ))}
         </div>
       </div>

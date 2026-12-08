@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-ort-wasm.cjs",
     "dev": "next dev --turbopack",
+    "prebuild": "node scripts/copy-ort-wasm.cjs",
     "build": "next build",
     "seo:indexnow": "node scripts/indexnow.cjs",
     "refresh:ai-videos": "node scripts/fetch-ai-videos.cjs",
@@ -17,6 +19,7 @@
     "@google/generative-ai": "^0.24.1",
     "@hello-pangea/dnd": "^18.0.1",
     "@heroicons/react": "^2.2.0",
+    "@huggingface/transformers": "^4.3.2",
     "@next/bundle-analyzer": "^16.2.1",
     "@radix-ui/react-dialog": "^1.1.14",
     "@radix-ui/react-dropdown-menu": "^2.1.16",

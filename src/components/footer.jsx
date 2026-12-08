@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from "lucide-react"
 import Image from "next/image"
 import { NewsletterSignup } from "@/components/growth/newsletter-signup"
+import { FEATURED_DAILY_TOOLS } from "@/lib/daily-tools/featured-links"
 
 const GITHUB_USER = "Amankumar-007"
 
@@ -33,7 +34,7 @@ function GithubChip() {
         />
       </span>
       <span className="flex flex-col leading-tight">
-        <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-neutral-500">Built by</span>
+        <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-neutral-400 dark:text-neutral-600">Built by</span>
         {/* Takes the footer's own text colour: white on the dark footer (light theme), black on the pale one (dark theme). */}
         <span className="text-sm font-semibold text-inherit">@{GITHUB_USER}</span>
       </span>
@@ -99,6 +100,22 @@ export default function Footer() {
             </div>
 
             <div className="space-y-6">
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-600">Daily Tools</h4>
+              <div className="flex flex-col gap-1 md:gap-4">
+                {FEATURED_DAILY_TOOLS.slice(0, 8).map((tool) => (
+                  <Link
+                    key={tool.slug}
+                    prefetch={false}
+                    href={`/tools/${tool.slug}`}
+                    className="py-1.5 md:py-0 text-sm text-neutral-400 dark:text-neutral-600 hover:text-white dark:hover:text-black transition-all duration-300"
+                  >
+                    {tool.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-6">
               <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-600">Connect</h4>
               <div className="flex flex-col gap-1 md:gap-4">
                 {socials.map((social, i) => (
@@ -122,7 +139,7 @@ export default function Footer() {
 
         {/* Legal & Status */}
         <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-8 text-[10px] font-bold tracking-[0.2em] text-neutral-600 dark:text-neutral-400">
+          <div className="flex items-center gap-8 text-[10px] font-bold tracking-[0.2em] text-neutral-400 dark:text-neutral-600">
             <span>© 2026 TOMATO AI INC.</span>
             <Link href="/privacy" className="hover:text-white dark:hover:text-black transition-colors">PRIVACY</Link>
             <Link href="/terms" className="hover:text-white dark:hover:text-black transition-colors">TERMS</Link>

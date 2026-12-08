@@ -305,6 +305,59 @@ Format exactly:
 (4 short bullets: breaks, sleep, tracking, handling a missed day)
 Be honest that no plan guarantees a result.`,
   }),
+
+  'youtube-title-generator': (v) => ({
+    maxTokens: 2500, temperature: 0.85, minChars: 400,
+    task: `Task: write YouTube metadata for the ${v.format === 'YouTube Short' ? 'YouTube Short' : 'video'} described in the input. Title style: ${v.style ?? 'Mixed'}.
+Titles: ${v.format === 'YouTube Short' ? 'under 60 characters, punchy, readable at a glance' : 'aim for 50 to 70 characters so they are not cut off in search'}; put the main search phrase${v.keyword ? ' (given in the input)' : ''} near the start where natural; make a clear promise the video actually keeps. No clickbait that misleads, no ALL CAPS titles (one capitalised word at most), at most one emoji in any title.
+Description: the first two lines must work as a summary in search results and include the main phrase naturally; then 3 to 5 short lines on what viewers will learn or see; ${v.format === 'YouTube Short' ? 'keep the whole description under 300 characters' : 'then a "Chapters" section with timestamps written as [00:00] placeholders and short chapter names that follow the video'}; ${v.channel ? 'then the channel name and links given in the input' : 'then a line "[Your links]"'}. Do not invent facts, prices, specs or results not in the input; use [placeholders].
+Format exactly:
+### Titles
+1. ... (10 options, varied angles)
+
+### Description
+(ready to paste)
+
+### Tags
+(15 to 20 comma-separated tags, most specific first, under 450 characters in total)
+
+### Hashtags
+(3 relevant hashtags)
+
+### Thumbnail text ideas
+- 3 options of 2 to 4 words each`,
+  }),
+
+  'business-name-generator': (v) => ({
+    maxTokens: 2500, temperature: 0.95, minChars: 400,
+    task: `Task: suggest 15 original business names for the idea in the input. Style: ${v.style ?? 'Mixed'}.
+Names must be easy to say and spell for Indian customers, short (ideally one or two words, under 15 letters), not offensive or awkward in Hindi or English, and not the name of a well-known existing brand. ${v.words ? 'Respect the words to include or avoid given in the input.' : ''}
+For each name give a one-line meaning or reason, and a suggested domain written like name.in or name.com. Do NOT claim a domain, trademark or social handle is available: you cannot check that.
+Format exactly:
+| # | Name | Why it works | Domain idea |
+(15 rows)
+
+### Top 3 picks
+- the three strongest names, one sentence each on why
+
+### Before you decide
+- Check the name on the trademark search at ipindia.gov.in and in the MCA company name search
+- Check the domain and the Instagram handle are free
+- Say it out loud to five customers and see if they can spell it`,
+  }),
+
+  'instagram-bio-generator': (v) => ({
+    maxTokens: 1800, temperature: 0.9, minChars: 250,
+    task: `Task: write 6 different Instagram bios for the ${v.type ?? 'account'} described in the input. Tone: ${v.tone ?? 'Friendly'}.
+Hard limit: each bio is at most 150 characters including spaces and emojis (Instagram's limit); count carefully and stay under it. Use line breaks the way good bios do (2 to 4 short lines). Say clearly who it is for and what they get, add one detail that makes it memorable, and end with a call to action${v.cta ? ' based on the one in the input' : ''}. Emojis only where they fit the tone; none for "Professional" or "Minimal" unless it is a single one. Do not invent awards, follower counts, prices, cities or claims that are not in the input.
+Format exactly:
+### Bio 1
+(the bio, with its line breaks)
+(then the same for Bio 2 to Bio 6, each with a different angle)
+
+### Name field ideas
+- 3 options for the searchable Name field (up to 30 characters), mixing the name with a keyword people search, e.g. "Riya | Pune Cakes"`,
+  }),
 };
 
 export function hasPrompt(slug: string): boolean {

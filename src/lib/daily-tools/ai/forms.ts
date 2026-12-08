@@ -213,6 +213,37 @@ export const AI_SPECS: Record<string, AiToolSpec> = {
     ],
     example: { role: 'Digital marketing manager for D2C brands', headline: 'Marketing Manager at a startup', about: 'I work in marketing. I have 5 years of experience in digital marketing and I like to learn new things.', goal: 'Get hired', keywords: 'SEO, Meta Ads, Google Ads, analytics', tone: 'Professional' },
   },
+  'youtube-title-generator': {
+    slug: 'youtube-title-generator', action: 'Write titles & description', resultTitle: 'Titles, description and tags', language: 'output', handoffField: 'topic',
+    fields: [
+      { id: 'topic', label: 'What is the video about?', kind: 'textarea', required: true, max: 1500, rows: 4, placeholder: 'e.g. I tested 5 budget phones under ₹15,000 for battery and camera. Winner: Phone X.' },
+      { id: 'keyword', label: 'Main search phrase (optional)', kind: 'text', max: 100, placeholder: 'e.g. best phone under 15000' },
+      { id: 'format', label: 'Video type', kind: 'select', options: opts('Long video', 'YouTube Short'), default: 'Long video' },
+      { id: 'style', label: 'Title style', kind: 'select', options: opts('Mixed', 'Curiosity', 'How-to', 'List / numbers', 'Review / comparison', 'News / update'), default: 'Mixed' },
+      { id: 'channel', label: 'Channel name and links (optional)', kind: 'text', max: 300, placeholder: 'e.g. TechWithRiya · instagram.com/techwithriya' },
+    ],
+    example: { topic: 'I tested 5 budget phones under ₹15,000 for 7 days: battery, camera, gaming and heating. My pick for most people and who should buy which one.', keyword: 'best phone under 15000', format: 'Long video', style: 'Mixed', channel: '' },
+  },
+  'business-name-generator': {
+    slug: 'business-name-generator', action: 'Suggest names', resultTitle: 'Name ideas', language: 'output',
+    fields: [
+      { id: 'idea', label: 'What does the business do?', kind: 'textarea', required: true, max: 1000, rows: 3, placeholder: 'e.g. Home-made pickles and masalas sold online, from Jaipur' },
+      { id: 'audience', label: 'Who are the customers? (optional)', kind: 'text', max: 200, placeholder: 'e.g. Families in metros who miss home food' },
+      { id: 'style', label: 'Name style', kind: 'select', options: opts('Mixed', 'Modern and short', 'Indian / Sanskrit roots', 'Descriptive', 'Playful', 'Premium'), default: 'Mixed' },
+      { id: 'words', label: 'Words to include or avoid (optional)', kind: 'text', max: 200, placeholder: 'e.g. include "ghar"; avoid "desi"' },
+    ],
+    example: { idea: 'Home-made pickles, chutneys and masalas made by women from Jaipur, sold online across India', audience: 'Families in big cities who miss home-style food', style: 'Mixed', words: '' },
+  },
+  'instagram-bio-generator': {
+    slug: 'instagram-bio-generator', action: 'Write bios', resultTitle: 'Bio options', language: 'output',
+    fields: [
+      { id: 'about', label: 'Who are you or what is the account?', kind: 'textarea', required: true, max: 800, rows: 3, placeholder: 'e.g. Home baker in Pune, custom cakes, eggless options, delivery in Pune only' },
+      { id: 'type', label: 'Account type', kind: 'select', options: opts('Personal', 'Creator / influencer', 'Small business', 'Professional / freelancer', 'Brand'), default: 'Small business' },
+      tone('Friendly', 'Professional', 'Witty', 'Minimal', 'Aesthetic', 'Bold'),
+      { id: 'cta', label: 'What should visitors do? (optional)', kind: 'text', max: 120, placeholder: 'e.g. DM to order, book a call, shop via link' },
+    ],
+    example: { about: 'Home baker in Pune. Custom birthday cakes, eggless options, brownies. Delivery across Pune only. 4 years baking.', type: 'Small business', tone: 'Friendly', cta: 'DM or WhatsApp to order' },
+  },
 };
 
 export const AI_SLUGS = Object.keys(AI_SPECS);

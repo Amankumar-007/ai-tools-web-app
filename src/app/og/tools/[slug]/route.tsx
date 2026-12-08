@@ -26,7 +26,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const tool = getDailyTool((await params).slug)
   if (!tool) return new Response('Not found', { status: 404 })
   const name = tool.name
-  const badge = tool.kind === 'ai' ? 'Free AI tool' : tool.kind === 'online' ? 'Free, no sign-in' : 'Free, runs in your browser'
+  const badge = tool.model ? 'Free AI, runs in your browser' : tool.kind === 'ai' ? 'Free AI tool' : tool.signIn ? 'Free with an account' : tool.kind === 'online' ? 'Free, no sign-in' : 'Free, runs in your browser'
   const initials = name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
   const host = new URL(SITE_URL).host
 
@@ -51,7 +51,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 30, opacity: 0.9 }}>
           <div style={{ display: 'flex' }}>{host}/tools</div>
-          <div style={{ display: 'flex' }}>{tool.kind === 'ai' ? 'Free account · Made for India' : 'No sign-up · Made for India'}</div>
+          <div style={{ display: 'flex' }}>{tool.kind === 'ai' || tool.signIn ? 'Free account · Made for India' : 'No sign-up · Made for India'}</div>
         </div>
       </div>
     ),

@@ -1,11 +1,8 @@
-import { createClient } from '@supabase/supabase-js';
 import { effectivePlan, type PlanMetadata } from '@/lib/billing/plans';
+import { supabase } from '@/lib/supabase-browser';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-// Create a Supabase client for browser-side usage
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// One shared browser client (see lib/supabase-browser.ts): a second client would refresh the login token on its own and could sign people out.
+export { supabase };
 
 // Interface for User data with subscription details
 export interface User {

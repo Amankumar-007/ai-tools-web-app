@@ -69,7 +69,7 @@ export function NewsletterSignup({
         <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row" noValidate>
           <label className="sr-only" htmlFor={`email-${source}`}>Email address</label>
           <div className="relative flex-1">
-            <Mail className={cn("pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2", footer ? "text-neutral-500" : dark ? "text-white/40" : "text-zinc-400")} />
+            <Mail className={cn("pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2", footer ? "text-neutral-400 dark:text-neutral-600" : dark ? "text-white/40" : "text-zinc-400")} />
             <input
               id={`email-${source}`}
               type="email"

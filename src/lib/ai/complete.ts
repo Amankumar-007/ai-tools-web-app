@@ -26,6 +26,8 @@ export interface CompleteOptions {
   temperature: number;
   /** An answer shorter than this is treated as a failed attempt (a weak or cut-off model reply), and the next provider is tried. */
   minChars?: number;
+  /** Reject unusable structured answers and let the next provider try. */
+  acceptText?: (text: string) => boolean;
 }
 
 const GEMINI_MODEL = 'gemini-2.5-flash';
@@ -84,7 +86,7 @@ export async function completeText(o: CompleteOptions): Promise<{ text: string; 
   for (const [provider, run] of [['gemini', viaGemini], ['openrouter', viaOpenRouter]] as const) {
     try {
       const text = await run(o);
-      if (text && text.length >= (o.minChars ?? 1)) return { text, provider };
+      if (text && text.length >= (o.minChars ?? 1) && (o.acceptText?.(text) ?? true)) return { text, provider };
     } catch (error) {
       if (error instanceof AiBlockedError) throw error;
       // network error or timeout: try the next provider

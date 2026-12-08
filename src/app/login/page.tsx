@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import { toast } from "sonner";
 import { safeRedirectPath } from "@/lib/security/redirect";
+import { friendlyAuthError } from "@/lib/auth-errors";
 
 export default function LoginPage() {
   return (
@@ -50,16 +51,18 @@ function Login() {
       });
 
       if (authError) {
-        toast.error(authError.message);
-        setError(authError.message);
+        const message = friendlyAuthError(authError);
+        toast.error(message);
+        setError(message);
       } else if (data.session) {
         toast.success("Welcome back! Redirecting...");
         const redirectTo = safeRedirectPath(searchParams.get("redirect"), "/tomato-ai");
         router.push(redirectTo);
       }
     } catch (err) {
-      toast.error("An unexpected error occurred. Please try again.");
-      setError("An unexpected error occurred");
+      const message = friendlyAuthError(err, "An unexpected error occurred. Please try again.");
+      toast.error(message);
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -84,15 +87,17 @@ function Login() {
       });
 
       if (error) {
-        toast.error(error.message);
-        setError(error.message);
+        const message = friendlyAuthError(error);
+        toast.error(message);
+        setError(message);
         setLoading(false);
       } else {
         toast.success("Signing in with Google...");
       }
     } catch (err) {
-      toast.error("Failed to sign in with Google");
-      setError("Failed to sign in with Google");
+      const message = friendlyAuthError(err, "Failed to sign in with Google");
+      toast.error(message);
+      setError(message);
       setLoading(false);
     }
   };

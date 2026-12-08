@@ -6,6 +6,8 @@ export interface ParsedTemplate {
   videoUrl?: string;
   fileName: string;
   tags: string[];
+  nodeCount?: number;
+  integrations?: string[];
   content: string;
   /** Where the workflow file lives (listing responses leave `content` empty). */
   path?: string;

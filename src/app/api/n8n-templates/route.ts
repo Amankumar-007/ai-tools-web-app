@@ -33,12 +33,21 @@ export async function GET() {
           const jsonData = JSON.parse(content);
           
           // Extract basic info from the JSON
+          const nodes: Array<{ type?: string }> = Array.isArray(jsonData.nodes) ? jsonData.nodes : [];
+          const integrations = [...new Set(nodes.flatMap((node) => {
+            if (typeof node?.type !== 'string') return [];
+            const name = node.type.split('.').at(-1) ?? '';
+            if (!name || /^(stickyNote|code|set|if|switch|merge|noOp|manualTrigger|scheduleTrigger|splitInBatches)$/i.test(name)) return [];
+            return [name.replace(/([a-z\d])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase())];
+          }))];
           const template = {
             id: file.replace('.json', '').toLowerCase().replace(/[^a-z0-9]/g, '-'),
             name: jsonData.name || file.replace('.json', '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
             description: extractDescription(jsonData, file),
             category: mapDirectoryNameToCategory(categoryDir.name),
             fileName: file,
+            nodeCount: nodes.filter((node) => typeof node?.type === 'string' && !node.type.endsWith('.stickyNote')).length,
+            integrations,
             // The workflow itself is not in the list (all of them together are several MB): the page fetches one file when
             // someone copies or downloads it.
             path: `/data/n8n-templates/${encodeURIComponent(categoryDir.name)}/${encodeURIComponent(file)}`,
@@ -70,10 +79,10 @@ function extractDescription(jsonData: any, fileName: string): string {
   if (jsonData.nodes && jsonData.nodes.length > 0) {
     // Look for description in nodes or other metadata
     const descriptionNode = jsonData.nodes.find((node: any) => 
-      node.parameters && node.parameters.description
+      typeof node?.parameters?.description === 'string' && node.parameters.description.trim()
     );
     if (descriptionNode) {
-      return descriptionNode.parameters.description;
+      return descriptionNode.parameters.description.trim().slice(0, 240);
     }
   }
   

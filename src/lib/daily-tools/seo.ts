@@ -1,5 +1,6 @@
 import { SITE_URL } from '@/metadata-utils';
 import type { DailyTool } from './registry';
+import { MODELS } from './ml/models';
 
 /**
  * Everything the Daily Tools pages say about themselves to search engines and answer engines (Google, Bing, ChatGPT,
@@ -10,7 +11,7 @@ import type { DailyTool } from './registry';
  * behaviour or copy really changes; do not bump it for nothing (a false freshness signal is worse than none).
  */
 
-export const TOOLS_UPDATED = '2026-11-25';
+export const TOOLS_UPDATED = '2026-12-02';
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const SITE_ID = `${SITE_URL}/#website`;
 
@@ -25,7 +26,7 @@ export function formatUpdated(iso: string = TOOLS_UPDATED): string {
 
 /** Page title (the site name is added after it). Short, with the real promise of the tool: free, and where it runs. */
 export function toolTitle(tool: DailyTool): string {
-  const promise = tool.kind === 'ai' ? 'Free AI Tool' : tool.kind === 'online' ? 'Free, No Sign-in' : 'Free, No Upload';
+  const promise = tool.promise ?? (tool.kind === 'ai' ? 'Free AI Tool' : tool.signIn ? 'Free Tool' : tool.kind === 'online' ? 'Free, No Sign-in' : 'Free, No Upload');
   return `${tool.name}: ${promise}`;
 }
 
@@ -35,17 +36,18 @@ export interface Fact { label: string; value: string }
 
 /** The short, quotable facts about a tool. Each one is true for that kind of tool by construction. */
 export function keyFacts(tool: DailyTool): Fact[] {
-  const privacy = tool.kind === 'local'
+  const privacy = tool.privacy ?? (tool.kind === 'local'
     ? 'Everything runs in your browser. Your files and text are never uploaded.'
     : tool.kind === 'online'
       ? 'Only the post link is sent to our server. The video downloads straight from the platform to your device.'
-      : 'Your text is sent to an AI service to write the answer. Nothing is posted anywhere.';
+      : 'Your text is sent to an AI service to write the answer. Nothing is posted anywhere.');
   return [
-    { label: 'Price', value: tool.kind === 'ai' ? 'Free to try with a free account (daily allowance)' : 'Free, with no limits' },
-    { label: 'Sign-in', value: tool.kind === 'ai' ? 'Free account required' : 'Not required' },
+    { label: 'Price', value: tool.kind === 'ai' ? 'Free to try with a free account (daily allowance)' : tool.signIn ? 'Free with a free account' : 'Free, with no limits' },
+    { label: 'Sign-in', value: tool.kind === 'ai' || tool.signIn ? 'Free account required' : 'Not required' },
     { label: 'Your data', value: privacy },
     { label: 'Works on', value: 'Any modern browser (Chrome, Edge, Safari, Firefox), on phone or computer' },
-    { label: 'Languages', value: tool.kind === 'ai' ? LANGUAGES : 'English' },
+    ...(tool.model ? [{ label: 'AI model', value: `${MODELS[tool.model].name} (${MODELS[tool.model].licence} licence), about ${MODELS[tool.model].sizeMb} MB downloaded once and cached` }] : []),
+    { label: 'Languages', value: tool.kind === 'ai' ? LANGUAGES : tool.model === 'whisper-base' ? 'Speech in English, Hindi and 20+ more languages; text in the same language or translated to English' : 'English' },
     { label: 'Category', value: tool.category },
     { label: 'Last updated', value: formatUpdated() },
   ];
@@ -55,12 +57,12 @@ const APP_CATEGORY = (tool: DailyTool) =>
   tool.category === 'Money' ? 'FinanceApplication'
     : tool.category === 'Health & Fitness' ? 'HealthApplication'
       : tool.category === 'Creator & Business' || tool.category === 'Career & Resume' ? 'BusinessApplication'
-        : tool.category === 'Media & Documents' ? 'MultimediaApplication'
+        : tool.category === 'Media & Documents' || tool.category === 'On-device AI' ? 'MultimediaApplication'
           : 'UtilitiesApplication';
 
 /**
  * One linked graph per tool page: the page, the web application it offers, how to use it, and the breadcrumb.
- * (The FAQ is emitted next to the visible FAQ by ToolPageAbout, so it appears exactly once.)
+ * (The FAQ is emitted by the tool page next to the visible FAQ, so it appears exactly once.)
  * Nothing here is invented: no ratings, no review counts, no prices other than free.
  */
 export function toolGraph(tool: DailyTool) {
@@ -172,7 +174,7 @@ export function hubGraph(tools: DailyTool[]) {
 
 const stripMd = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-export function llmsIndex(tools: DailyTool[], categories: Array<{ category: string; blurb: string; tools: DailyTool[] }>): string {
+export function llmsIndex(tools: DailyTool[], categories: Array<{ category: string; blurb: string; tools: DailyTool[] }>, directory: string[] = []): string {
   const lines: string[] = [
     '# TomatoAi India',
     '',
@@ -191,13 +193,19 @@ export function llmsIndex(tools: DailyTool[], categories: Array<{ category: stri
   }
   lines.push(
     '',
+    ...directory,
     '## Other sections',
     '',
-    `- [AI Tools Directory](${SITE_URL}/ai-tools): reviews, features and pricing of AI tools`,
-    `- [Trending](${SITE_URL}/trending): trending AI tools and repositories`,
-    `- [Prompts](${SITE_URL}/prompts): a library of ready-to-use prompts`,
+    `- [TomatoAI Chat](${SITE_URL}/tomato-ai): an AI chat assistant that can use several AI models, with image generation`,
+    `- [Trending](${SITE_URL}/trending): trending AI tools, GitHub repositories and AI news`,
+    `- [Prompt Library](${SITE_URL}/prompts): ready-to-use prompts for writing, coding, research, marketing and images`,
+    `- [AI Workflow Guides](${SITE_URL}/ai-workflows): step-by-step guides that combine AI tools for real tasks`,
+    `- [n8n Templates](${SITE_URL}/n8n-templates): free n8n automation workflow templates to copy and import`,
+    `- [AI Summarizer](${SITE_URL}/summarization): summarise long text and documents`,
     `- [Resume Analyzer](${SITE_URL}/resume-analyzer): check a resume against a job`,
-    `- [Pricing](${SITE_URL}/pricing): plans for the AI chat and AI tools`,
+    `- [Learning Roadmap Generator](${SITE_URL}/roadmap): a step-by-step study plan for any skill`,
+    `- [Pricing](${SITE_URL}/pricing): free and paid plans for the AI chat and AI tools`,
+    `- [About](${SITE_URL}/about): what TomatoAi is and how it works`,
     '',
     '## Optional',
     '',

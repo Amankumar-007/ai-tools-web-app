@@ -13,7 +13,7 @@ import { SITE_URL } from '@/metadata-utils'
  */
 
 const PRIVATE_PATHS = [
-  '/api/', '/admin/', '/auth/', '/login', '/signup', '/dashboard', '/profile', '/settings', '/account', '/r/',
+  '/api/', '/admin/', '/auth/', '/login', '/signup', '/dashboard', '/profile', '/settings', '/account', '/r/', '/s/',
   '/temp/', '/private/', '/*.json$', '/search?q=*', '/filter/*',
 ]
 

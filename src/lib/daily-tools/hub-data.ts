@@ -10,7 +10,7 @@ export function getHubTools(): HubTool[] {
   return DAILY_TOOLS.map((t) => {
     const rank = FEATURED_SLUGS.indexOf(t.slug);
     return {
-      slug: t.slug, name: t.name, tagline: t.tagline, category: t.category, kind: t.kind, icon: t.icon, color: t.color,
+      slug: t.slug, name: t.name, tagline: t.tagline, category: t.category, kind: t.kind, signIn: Boolean(t.signIn), onDevice: Boolean(t.model), icon: t.icon, color: t.color,
       isNew: NEW_SLUGS.has(t.slug),
       featuredRank: rank >= 0 ? rank : null,
       search: fold(`${t.name} ${t.tagline} ${t.category} ${t.keywords.join(' ')}`),

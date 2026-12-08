@@ -191,10 +191,14 @@ export function createToolMetadata(tool: ToolMetadataConfig): Metadata {
     clampToWordBoundary(tool.description, MAX_DESCRIPTION_LENGTH - prefix.length - suffix.length) +
     suffix
 
+  const image = `/og/ai-tools/${tool.slug}`
+
   return createPageMetadata({
     title,
     description,
     path: `/ai-tools/${tool.slug}`,
+    openGraph: { images: [{ url: image, width: 1200, height: 630, alt: `${tool.name}: pricing, features and alternatives` }] },
+    twitter: { images: [image] },
     keywords: [
       tool.name,
       `${tool.name} review`,

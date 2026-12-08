@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase-browser";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
+import { friendlyAuthError } from "@/lib/auth-errors";
 
 export default function ForgotPassword() {
     const [email, setEmail] = useState("");
@@ -36,13 +37,13 @@ export default function ForgotPassword() {
 
             // Unknown addresses get the same answer as known ones, so the form cannot be used to find out who has an account.
             if (error && !/signups? not allowed|user not found/i.test(error.message)) {
-                setError(error.message);
+                setError(friendlyAuthError(error));
             } else {
                 setMessage("If an account exists for this email, a code is on its way. Check your inbox.");
                 setStep("VERIFY_RESET");
             }
         } catch (err) {
-            setError("An unexpected error occurred sending OTP.");
+            setError(friendlyAuthError(err, "An unexpected error occurred sending OTP."));
         } finally {
             setLoading(false);
         }
@@ -86,7 +87,7 @@ export default function ForgotPassword() {
             }
 
         } catch (err: any) {
-            setError(err.message || "Failed to reset password.");
+            setError(friendlyAuthError(err, "Failed to reset password."));
         } finally {
             setLoading(false);
         }

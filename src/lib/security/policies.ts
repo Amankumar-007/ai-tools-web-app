@@ -54,7 +54,7 @@ const AI_ROUTES = [
 const SEARCH_ROUTES = ['/api/search', '/api/search-thumbnail', '/api/category-tools', '/api/ai-search', '/api/n8n-templates'];
 
 /** Routes callable without signing in (the rest require a valid Supabase user token). */
-const PUBLIC_ROUTES = [/* read-only list of the public template files */ '/api/n8n-templates', '/api/linkedin-video', '/api/x-video', '/api/chatgpt', '/api/analyze-tools', '/api/search-thumbnail', '/api/ai-search', '/api/category-tools', '/api/admin/', '/api/cron/'];
+const PUBLIC_ROUTES = [/* read-only list of the public template files */ '/api/n8n-templates', '/api/linkedin-video', '/api/x-video', '/api/chatgpt', '/api/analyze-tools', '/api/search-thumbnail', '/api/ai-search', '/api/category-tools', '/api/admin/', '/api/cron/', '/api/my-ip'];
 
 const matches = (path: string, routes: string[]) => routes.some((r) => path === r || path.startsWith(r.endsWith('/') ? r : `${r}/`));
 
@@ -81,6 +81,13 @@ export function policyFor(path: string): Policy {
   if (path === '/api/x-video') {
     // Public (no sign-in), so it is limited tightly per IP: each call makes one request to X on our behalf.
     return { id: 'x-video', user: [w(10, MIN), w(100, DAY)], anon: [w(4, MIN), w(25, DAY)], maxBody: 2 * KB, public: true };
+  }
+  if (path === '/api/short-links') {
+    // Signed-in only. Creating links is capped per day; listing and deleting share the same budget.
+    return { id: 'short-links', user: [w(20, MIN), w(150, DAY)], anon: [w(5, MIN)], maxBody: 4 * KB, public: false };
+  }
+  if (path === '/api/my-ip') {
+    return { id: 'my-ip', user: [w(30, MIN)], anon: [w(20, MIN)], maxBody: 1 * KB, public: true };
   }
   if (path === '/api/daily-tools/run') {
     // Daily Tools (AI): sign-in required so the daily quota can be metered per person. Body allows a result to be refined.

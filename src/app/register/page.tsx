@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import { toast } from "sonner";
 import { safeRedirectPath } from "@/lib/security/redirect";
+import { friendlyAuthError } from "@/lib/auth-errors";
 
 interface AuthError {
   message: string;
@@ -63,15 +64,23 @@ function RegisterPage() {
       const { data, error } = await signUp(email, password);
 
       if (error) {
-        toast.error((error as AuthError).message);
-        setError((error as AuthError).message);
+        const message = friendlyAuthError(error);
+        toast.error(message);
+        setError(message);
+      } else if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        // For an address that is already registered, the service answers "success" with an empty identity list (so that
+        // strangers cannot find out who has an account). Say so, instead of promising an email that will never come.
+        const message = friendlyAuthError("User already registered");
+        toast.error(message);
+        setError(message);
       } else if (data?.user) {
         toast.success("Account created successfully! Check your email for verification.");
         setEmailSent(true);
       }
     } catch (err) {
-      toast.error("An unexpected error occurred. Please try again.");
-      setError("An unexpected error occurred");
+      const message = friendlyAuthError(err, "An unexpected error occurred. Please try again.");
+      toast.error(message);
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -95,15 +104,17 @@ function RegisterPage() {
       });
 
       if (error) {
-        toast.error(error.message);
-        setError(error.message);
+        const message = friendlyAuthError(error);
+        toast.error(message);
+        setError(message);
         setLoading(false);
       } else {
         toast.success("Signing up with Google...");
       }
     } catch (err) {
-      toast.error("Failed to sign up with Google");
-      setError("Failed to sign up with Google");
+      const message = friendlyAuthError(err, "Failed to sign up with Google");
+      toast.error(message);
+      setError(message);
       setLoading(false);
     }
   };

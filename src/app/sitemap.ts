@@ -4,6 +4,10 @@ import { agentWorkflows } from '@/app/data/agent-workflows'
 import { DAILY_TOOLS } from '@/lib/daily-tools/registry'
 import { hubImageUrl, TOOLS_UPDATED, toolImageUrl } from '@/lib/daily-tools/seo'
 import { SITE_URL } from '@/metadata-utils'
+import { ALL_CATEGORIES } from '@/lib/categories'
+import { getFallbackTools } from '@/services/aiToolsDb'
+import { getToolsForCategory } from '@/lib/categoryTools'
+import { INDEXABLE_CATEGORY_MIN_TOOLS } from '@/lib/category-seo'
 
 const baseUrl = SITE_URL
 
@@ -11,6 +15,13 @@ const baseUrl = SITE_URL
 // underlying page content meaningfully changes, unlike the old `new Date()`
 // (which falsely claimed every page changed on every request).
 const SITE_BUILD_DATE = '2026-07-13'
+
+// Pages whose content really changed after SITE_BUILD_DATE. Bump an entry only
+// when that page's visible content changes.
+const ROUTE_UPDATED: Record<string, string> = {
+  '': '2026-12-08', // Daily Tools section, crawlable links into the directory
+  '/ai-tools': '2026-12-08', // directory now server-rendered with every category
+}
 
 const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }> = [
   { path: '', priority: 1, changeFrequency: 'daily' },
@@ -41,7 +52,7 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages = STATIC_ROUTES.map((route) => ({
     url: `${baseUrl}${route.path}`,
-    lastModified: route.path === '/trending' ? new Date().toISOString() : route.path === '/tools' ? TOOLS_UPDATED : SITE_BUILD_DATE,
+    lastModified: route.path === '/trending' ? new Date().toISOString() : route.path === '/tools' ? TOOLS_UPDATED : ROUTE_UPDATED[route.path] ?? SITE_BUILD_DATE,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
     ...(route.path === '/tools' ? { images: [hubImageUrl] } : {}),
@@ -49,7 +60,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const toolPages = getAllTools().map((tool) => ({
     url: `${baseUrl}/ai-tools/${tool.slug}`,
-    lastModified: SITE_BUILD_DATE,
+    // The date the tool's facts were last checked against its official source,
+    // when that is newer than the site-wide date.
+    lastModified: tool.sourceDate && tool.sourceDate > SITE_BUILD_DATE ? tool.sourceDate : SITE_BUILD_DATE,
     changeFrequency: 'monthly' as const,
     priority: 0.6,
   }))
@@ -69,5 +82,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     images: [toolImageUrl(tool.slug)],
   }))
 
-  return [...staticPages, ...dailyToolPages, ...toolPages, ...workflowPages]
+  // Category hubs link to every tool in them. Only categories with enough tools
+  // to be useful are listed (thinner ones are `noindex, follow`, see category-seo).
+  const directoryTools = getFallbackTools()
+  const categoryPages = ALL_CATEGORIES.filter(
+    (category) => getToolsForCategory(category.slug, directoryTools).tools.length >= INDEXABLE_CATEGORY_MIN_TOOLS
+  ).map((category) => ({
+    url: `${baseUrl}/ai-tools/category/${category.slug}`,
+    lastModified: '2026-12-08',
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }))
+
+  return [...staticPages, ...dailyToolPages, ...categoryPages, ...toolPages, ...workflowPages]
 }
