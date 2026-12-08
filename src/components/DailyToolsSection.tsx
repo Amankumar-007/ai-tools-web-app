@@ -190,14 +190,15 @@ export default function DailyToolsSection() {
           </Tile>
         </div>
 
-        <p className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm text-neutral-600 dark:text-neutral-400">
-          <span>Also:</span>
+        {/* Phones: one sliding row of pills. From 640px: a wrapped line of links. */}
+        <p className="-mx-5 mt-5 flex items-center gap-2 overflow-x-auto whitespace-nowrap px-5 pb-1 text-sm text-neutral-600 [scrollbar-width:none] dark:text-neutral-400 sm:mx-0 sm:mt-6 sm:flex-wrap sm:items-baseline sm:gap-x-5 sm:gap-y-2 sm:overflow-visible sm:whitespace-normal sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+          <span className="shrink-0">Also:</span>
           {more.map((tool) => (
             <Link
               key={tool.slug}
               href={`/tools/${tool.slug}`}
               prefetch={false}
-              className="font-medium text-neutral-950 underline decoration-neutral-950/25 underline-offset-4 transition-colors hover:decoration-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 dark:text-white dark:decoration-white/30 dark:hover:decoration-orange-400"
+              className="shrink-0 rounded-full border border-neutral-950/10 bg-white/60 px-3 py-1.5 font-medium text-neutral-950 no-underline decoration-neutral-950/25 underline-offset-4 transition-colors dark:border-white/10 dark:bg-white/[0.04] sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:underline dark:sm:bg-transparent hover:decoration-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 dark:text-white dark:decoration-white/30 dark:hover:decoration-orange-400"
             >
               {tool.name}
             </Link>

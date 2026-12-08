@@ -70,7 +70,7 @@ const MarqueeRow = ({ items, direction = "left", speed = 35 }: { items: typeof R
 
 export default function ProfessionalBentoMarquee() {
   return (
-    <section className="marquee-section relative w-full py-16 md:py-32 overflow-hidden bg-transparent">
+    <section className="marquee-section relative w-full py-10 md:py-32 overflow-hidden bg-transparent">
       {/* Header */}
       <div className="max-w-7xl mx-auto px-6 mb-8 md:mb-16 text-center relative z-20">
         <motion.div

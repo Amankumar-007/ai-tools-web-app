@@ -94,13 +94,13 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="relative w-full py-16 px-6 md:px-12 bg-white dark:bg-[#070709] transition-colors duration-500 overflow-hidden">
+    <section className="relative w-full py-12 px-5 sm:py-16 sm:px-6 md:px-12 bg-white dark:bg-[#070709] transition-colors duration-500 overflow-hidden">
       <div className="max-w-7xl mx-auto">
         
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-8 sm:gap-6 sm:mb-12">
           <div className="max-w-2xl">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
+            <h2 className="text-[1.75rem] sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
               Frequently Asked Questions
             </h2>
             <p className="text-slate-500 dark:text-slate-400 text-base leading-relaxed">

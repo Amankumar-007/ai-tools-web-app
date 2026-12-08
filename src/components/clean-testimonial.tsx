@@ -119,18 +119,18 @@ export function TestimonialSection() {
 
   return (
     <div className="relative group w-full py-2">
-      <div className="text-center mb-16">
-        <h2 className="text-4xl md:text-6xl font-bold tracking-tighter">
+      <div className="text-center mb-6 px-4 sm:mb-16 sm:px-0">
+        <h2 className="text-[1.75rem] sm:text-4xl md:text-6xl font-bold tracking-tighter">
           What Our Users Say
         </h2>
-        <p className="text-neutral-600 dark:text-neutral-400 mt-4 text-lg">
+        <p className="text-neutral-600 dark:text-neutral-400 mt-2 text-sm sm:mt-4 sm:text-lg">
           Join thousands of creators who are building the future with Fresh AI.
         </p>
       </div>
 
       <div
         ref={containerRef}
-        className="relative w-full max-w-5xl mx-auto py-10 px-8"
+        className="relative w-full max-w-5xl mx-auto px-5 pb-14 pt-16 sm:py-10 sm:px-8"
         style={{ cursor: "none" }}
         onMouseMove={handleMouseMove}
         onMouseEnter={() => setIsHovered(true)}
@@ -168,7 +168,7 @@ export function TestimonialSection() {
 
         {/* Floating index indicator */}
         <motion.div
-          className="absolute top-8 right-8 flex items-baseline gap-1 font-mono text-xs"
+          className="absolute top-4 right-5 sm:top-8 sm:right-8 flex items-baseline gap-1 font-mono text-xs"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ ...motionReveal, delay: 0.5 }}
@@ -188,7 +188,7 @@ export function TestimonialSection() {
 
         {/* Stacked avatar previews for other testimonials */}
         <motion.div
-          className="absolute top-8 left-8 flex -space-x-2"
+          className="absolute top-4 left-5 sm:top-8 sm:left-8 flex -space-x-2"
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.6 }}
           transition={{ ...motionReveal, delay: 0.6 }}
@@ -213,14 +213,14 @@ export function TestimonialSection() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.2 } }}
-              className="text-3xl md:text-5xl font-light leading-relaxed tracking-tight text-foreground"
+              className="min-h-[8.5rem] text-xl sm:min-h-0 sm:text-3xl md:text-5xl font-light leading-relaxed tracking-tight text-foreground"
             >
               <SplitText text={currentTestimonial.quote} />
             </motion.blockquote>
           </AnimatePresence>
 
           {/* Author with reveal line */}
-          <motion.div className="mt-12 relative" layout>
+          <motion.div className="mt-6 sm:mt-12 relative" layout>
             <div className="flex items-center gap-4">
               {/* Avatar container with all images stacked */}
               <div className="relative w-12 h-12">
@@ -274,7 +274,7 @@ export function TestimonialSection() {
           </motion.div>
 
           {/* Progress bar */}
-          <div className="mt-16 h-px bg-border relative overflow-hidden">
+          <div className="mt-8 sm:mt-16 h-px bg-border relative overflow-hidden">
             <motion.div
               className="absolute inset-y-0 left-0 bg-accent"
               initial={{ width: "0%" }}
@@ -286,12 +286,12 @@ export function TestimonialSection() {
 
         {/* Keyboard hint */}
         <motion.div
-          className="absolute bottom-8 left-8 flex items-center gap-2"
+          className="absolute bottom-4 left-5 sm:bottom-8 sm:left-8 flex items-center gap-2"
           initial={{ opacity: 0 }}
           animate={{ opacity: isHovered ? 0.4 : 0.2 }}
           transition={motionFade}
         >
-          <span className="text-[10px] text-neutral-600 dark:text-neutral-400 uppercase tracking-widest font-mono">Click anywhere</span>
+          <span className="text-[10px] text-neutral-600 dark:text-neutral-400 uppercase tracking-widest font-mono"><span className="sm:hidden">Tap for next</span><span className="hidden sm:inline">Click anywhere</span></span>
         </motion.div>
       </div>
     </div>

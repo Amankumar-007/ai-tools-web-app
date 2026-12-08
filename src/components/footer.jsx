@@ -63,12 +63,12 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="w-full bg-[#02040a] dark:bg-[#e6ebe0] text-white dark:text-black pt-24 pb-12 relative overflow-hidden font-sans">
+    <footer className="w-full bg-[#02040a] dark:bg-[#e6ebe0] text-white dark:text-black pt-14 pb-10 md:pt-24 md:pb-12 relative overflow-hidden font-sans">
       {/* Sharp top border with glow */}
       <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent shadow-[0_0_15px_rgba(99,102,241,0.3)]"></div>
 
-      <div className="max-w-7xl mx-auto px-8">
-        <div className="flex flex-col md:flex-row justify-between items-start gap-16 mb-24">
+      <div className="max-w-7xl mx-auto px-5 md:px-8">
+        <div className="flex flex-col md:flex-row justify-between items-start gap-10 mb-12 md:gap-16 md:mb-24">
           {/* Logo & Vision */}
           <div className="flex flex-col gap-6 max-w-xs">
             <Link href="/" className="flex items-center gap-3 text-2xl font-bold tracking-tighter hover:opacity-80 transition-opacity">
@@ -82,10 +82,10 @@ export default function Footer() {
           </div>
 
           {/* Minimalist Nav */}
-          <div className="flex flex-wrap gap-x-20 gap-y-12">
-            <div className="space-y-6">
+          <div className="grid w-full grid-cols-2 gap-x-6 gap-y-10 md:flex md:w-auto md:flex-wrap md:gap-x-20 md:gap-y-12">
+            <div className="space-y-3 md:space-y-6">
               <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-600">Product</h4>
-              <div className="flex flex-col gap-1 md:gap-4">
+              <div className="flex flex-col gap-0.5 md:gap-4">
                 {links.map((link) => (
                   <Link
                     key={link.name}
@@ -99,9 +99,9 @@ export default function Footer() {
               </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-3 md:space-y-6">
               <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-600">Daily Tools</h4>
-              <div className="flex flex-col gap-1 md:gap-4">
+              <div className="flex flex-col gap-0.5 md:gap-4">
                 {FEATURED_DAILY_TOOLS.slice(0, 8).map((tool) => (
                   <Link
                     key={tool.slug}
@@ -115,9 +115,9 @@ export default function Footer() {
               </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-3 md:space-y-6">
               <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-600">Connect</h4>
-              <div className="flex flex-col gap-1 md:gap-4">
+              <div className="flex flex-col gap-0.5 md:gap-4">
                 {socials.map((social, i) => (
                   <a
                     key={i}
@@ -138,7 +138,7 @@ export default function Footer() {
         </div>
 
         {/* Legal & Status */}
-        <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="pt-8 md:pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-8 text-[10px] font-bold tracking-[0.2em] text-neutral-400 dark:text-neutral-600">
             <span>© 2026 TOMATO AI INC.</span>
             <Link href="/privacy" className="hover:text-white dark:hover:text-black transition-colors">PRIVACY</Link>

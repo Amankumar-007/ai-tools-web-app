@@ -874,7 +874,14 @@
 
 /* small cards: the labels take two lines rather than clip */
 @container (max-width: 420px) {
+  /* a little narrower than the gap between card centres, so neighbours do not cover each other's labels */
+  .pcmp__field {
+    --pcmp-card-w: 17.2cqw;
+  }
+
   .pcmp__label {
+    right: 10%;
+    left: 10%;
     top: 7%;
     font-size: 10px;
     line-height: 1.1;

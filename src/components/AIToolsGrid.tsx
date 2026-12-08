@@ -63,7 +63,7 @@ const FeatureCard = ({
     <motion.div
       whileHover={{ scale: 1.03, boxShadow: "0 15px 35px rgba(0,0,0,0.2)" }}
       transition={motionFade}
-      className={`${bgColor} relative rounded-2xl shadow-xl cursor-pointer group min-h-[170px] h-full overflow-hidden`}
+      className={`${bgColor} relative rounded-2xl shadow-lg sm:shadow-xl cursor-pointer group min-h-[128px] sm:min-h-[170px] h-full overflow-hidden`}
     >
       <Link href={link} className="block h-full w-full" {...(link.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
         {/* Background Image */}
@@ -82,11 +82,11 @@ const FeatureCard = ({
         </div>
 
         {/* Content Overlay */}
-        <div className="relative z-10 p-5 flex flex-col justify-between h-full">
-          <h3 className="text-white font-bold text-lg sm:text-xl drop-shadow-md">
+        <div className="relative z-10 p-3.5 sm:p-5 flex flex-col justify-between h-full">
+          <h3 className="text-white font-bold text-[15px] leading-snug first-letter:uppercase sm:text-xl drop-shadow-md">
             {title}
           </h3>
-          <span className="mt-3 text-sm sm:text-base text-white bg-black/25 group-hover:bg-black/35 backdrop-blur-sm px-4 py-1.5 rounded-full transition-all duration-200 w-fit">
+          <span className="mt-3 text-xs sm:text-base font-medium text-white bg-black/25 group-hover:bg-black/35 backdrop-blur-sm px-3 py-1 sm:px-4 sm:py-1.5 rounded-full transition-all duration-200 w-fit">
             Get Started
           </span>
         </div>
@@ -97,13 +97,13 @@ const FeatureCard = ({
 
 export default function FeatureList() {
   return (
-    <section className="w-full px-4 sm:px-6 py-16">
+    <section className="w-full px-0 sm:px-6 py-10 sm:py-16">
       <div className="max-w-6xl mx-auto">
-        <h2 className="text-3xl sm:text-4xl font-bold text-center text-gray-900 dark:text-white mb-12">
+        <h2 className="text-2xl sm:text-4xl font-bold text-center text-gray-900 dark:text-white mb-6 sm:mb-12">
           Explore <span className="text-blue-600">AI Tools</span>
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
           {features.map((feature, index) => (
             <FeatureCard key={index} {...feature} priority={index === 0} />
           ))}
