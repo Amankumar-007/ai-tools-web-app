@@ -48,8 +48,8 @@ const SummarizationFileUploader: React.FC<SummarizationFileUploaderProps> = ({
       }
 
       onFileProcessed(text, fileType, file.name);
-    } catch (error: any) {
-      onError(error.message || 'Failed to process file');
+    } catch (error) {
+      onError((error instanceof Error && error.message) || 'Failed to process file');
     } finally {
       setIsProcessing(false);
     }
@@ -87,10 +87,10 @@ const SummarizationFileUploader: React.FC<SummarizationFileUploaderProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`relative border-2 border-dashed rounded-2xl p-12 transition-all duration-200 text-center ${
+      className={`relative border-2 border-dashed rounded-[1.25rem] px-6 py-12 sm:p-12 transition-all duration-200 text-center ${
         isDragging
           ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20'
-          : 'border-slate-300 hover:border-orange-400 bg-white dark:bg-slate-900/50'
+          : 'border-zinc-200 hover:border-zinc-300 dark:border-white/10 dark:hover:border-white/20'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       onClick={() => !disabled && !isProcessing && fileInputRef.current?.click()}
     >
@@ -117,10 +117,10 @@ const SummarizationFileUploader: React.FC<SummarizationFileUploaderProps> = ({
             </svg>
           )}
         </div>
-        <h3 className="text-xl font-semibold text-slate-800 dark:text-white mb-2">
+        <h3 className="text-xl font-semibold text-zinc-800 dark:text-white mb-2">
           {isProcessing ? 'Processing File...' : 'Upload Document for Summarization'}
         </h3>
-        <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-xs mx-auto">
+        <p className="text-zinc-500 dark:text-zinc-400 mb-6 max-w-xs mx-auto">
           {isProcessing 
             ? 'Extracting text from your file...'
             : 'Drag and drop PDF or text files here, or click to browse files.'
@@ -128,11 +128,11 @@ const SummarizationFileUploader: React.FC<SummarizationFileUploaderProps> = ({
         </p>
         <button
           disabled={disabled || isProcessing}
-          className="bg-orange-600 hover:bg-orange-700 disabled:bg-orange-300 text-white px-8 py-3 rounded-xl font-semibold transition-colors shadow-lg shadow-orange-200/50"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           {isProcessing ? 'Processing...' : 'Select Files'}
         </button>
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-4">
+        <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-4">
           Supported formats: PDF, TXT, and other text files
         </p>
       </div>

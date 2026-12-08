@@ -15,15 +15,15 @@ import { Tool } from '@/app/(routes)/ai-tools/AIToolsDirectoryClient';
 import CategoryIcon from '@/components/CategoryIcon';
 import MainNavbar from '@/components/MainNavbar';
 import { getCurrentUser, signOut, User } from '@/lib/supabase';
-import { getLogoFallbackChain } from '@/lib/logoHelper';
+import { getLogoFallbackChain, localLogoPath } from '@/lib/logoHelper';
 
 // --- Smart Logo with waterfall fallback ---
 const ToolLogo = ({ tool, size = 32, className = '' }: { tool: Tool; size?: number; className?: string }) => {
-  const chain = useMemo(() => getLogoFallbackChain(tool.website, tool.logo), [tool.website, tool.logo]);
+  const chain = useMemo(() => getLogoFallbackChain(tool.website, tool.logo, tool.slug), [tool.website, tool.logo, tool.slug]);
   const [srcIdx, setSrcIdx] = useState(0);
   const handleError = React.useCallback(() => {
-    setSrcIdx((prev) => (prev < chain.length - 1 ? prev + 1 : prev));
-  }, [chain.length]);
+    setSrcIdx((prev) => prev + 1);
+  }, []);
 
   const initial = tool.name?.[0]?.toUpperCase() || '?';
 
@@ -45,6 +45,7 @@ const ToolLogo = ({ tool, size = 32, className = '' }: { tool: Tool; size?: numb
       width={size}
       height={size}
       loading="lazy"
+      decoding="async"
       onError={handleError}
       className={`object-contain ${className}`}
       style={{ width: size, height: size, imageRendering: '-webkit-optimize-contrast' }}
@@ -596,7 +597,7 @@ export default function CategoryDetailClient({
                 {compareList.map((t) => (
                   <img
                     key={t.id}
-                    src={t.logo}
+                    src={localLogoPath(t.slug) ?? t.logo}
                     alt={t.name}
                     className="w-8 h-8 rounded-full border-2 border-slate-900 dark:border-white bg-white object-contain shadow-xs"
                   />

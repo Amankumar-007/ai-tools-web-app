@@ -16,6 +16,8 @@ import {
 import { toast } from 'sonner';
 import TopicNode from './TopicNode';
 import { authFetch } from '@/lib/auth-fetch';
+import ToolPageNavbar from '@/components/ToolPageNavbar';
+import { fieldClass, gradientText, HeroPill, PageBackdrop, pageShell, primaryButton, surface } from '@/components/ui/page-chrome';
 
 type Resource = { title: string; type?: string; url: string };
 type RoadmapStep = {
@@ -59,7 +61,7 @@ function layoutRoadmap(roadmap: Roadmap, direction: Direction) {
   const ids = new Set(nodes.map((node) => node.id));
   const edges = roadmap.edges.filter((edge) => ids.has(String(edge.source)) && ids.has(String(edge.target))).map((edge, index) => ({
     id: edge.id || `edge-${index}`, source: String(edge.source), target: String(edge.target),
-    type: 'smoothstep', style: { stroke: '#94a3b8', strokeWidth: 1.8 },
+    type: 'smoothstep', style: { stroke: '#a1a1aa', strokeWidth: 1.8 },
   }));
   return { nodes, edges };
 }
@@ -186,70 +188,79 @@ export default function RoadmapGeneratorPage() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  if (!roadmap) return (
+    <div className={pageShell}>
+      <PageBackdrop />
+      <div className="relative"><ToolPageNavbar /></div>
+      <main className="relative mx-auto max-w-3xl px-5 pb-24 pt-32 sm:pt-36">
+        <HeroPill>Roadmap studio · your next step starts here</HeroPill>
+        <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">A clear path from curious <span className={gradientText}>to capable.</span></h1>
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">Tell us what you want to learn. Get a visual plan with practical skills, projects, outcomes, and resources for every step.</p>
+        <form onSubmit={generateRoadmap} className={`${surface} mt-10 p-4 sm:p-6`}>
+          <label htmlFor="roadmap-goal" className="block text-sm font-semibold">What do you want to learn?</label>
+          <input ref={inputRef} id="roadmap-goal" value={prompt} onChange={(event) => setPrompt(event.target.value)} maxLength={500} placeholder="e.g. Build AI agents, learn Python, become a product designer..." className={`${fieldClass} mt-3 py-3`} />
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <label className="flex-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">Starting level<select value={level} onChange={(event) => setLevel(event.target.value)} className={`${fieldClass} mt-1 cursor-pointer dark:[color-scheme:dark]`}><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+            <label className="flex-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">Time available<select value={hours} onChange={(event) => setHours(event.target.value)} className={`${fieldClass} mt-1 cursor-pointer dark:[color-scheme:dark]`}><option>2 hours/week</option><option>5 hours/week</option><option>10 hours/week</option><option>20 hours/week</option></select></label>
+          </div>
+          <button type="submit" disabled={!prompt.trim() || isLoading} className={`${primaryButton} mt-5 w-full py-3`}>{isLoading ? <Loader2 size={17} className="animate-spin" /> : <Sparkles size={17} />}{isLoading ? 'Building your roadmap...' : 'Generate roadmap'}<ArrowRight size={17} /></button>
+          {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+        </form>
+        <div className="mt-10">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Start with an idea</p>
+          <div className="grid gap-3 sm:grid-cols-2">{examples.map((example) => <button key={example.title} type="button" onClick={() => { setPrompt(example.prompt); inputRef.current?.focus(); }} className={`${surface} group p-4 text-left transition-colors hover:border-zinc-300 dark:hover:border-white/15`}><span className="flex items-center justify-between text-sm font-semibold">{example.title}<ArrowRight size={16} className="text-zinc-400 transition group-hover:translate-x-1 group-hover:text-orange-500" /></span><span className="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{example.detail}</span></button>)}</div>
+        </div>
+        <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-zinc-500 dark:text-zinc-400"><span className="flex items-center gap-1.5"><Target size={14} className="text-orange-500" /> Actionable milestones</span><span className="flex items-center gap-1.5"><Check size={14} className="text-orange-500" /> Hands-on projects</span><span className="flex items-center gap-1.5"><BookOpen size={14} className="text-orange-500" /> Learning resources</span></div>
+      </main>
+    </div>
+  );
+
   return (
-    <div className={`flex flex-col overflow-hidden bg-[#f8fafc] text-slate-900 dark:bg-slate-950 dark:text-white ${roadmap ? "h-dvh" : "min-h-dvh"}`}>
-      <header className="z-10 shrink-0 border-b border-slate-200 bg-white/95 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/95 sm:px-6">
+    <div className="flex h-dvh flex-col overflow-hidden bg-zinc-50 font-sans text-zinc-900 dark:bg-[#09090b] dark:text-zinc-100">
+      <header className="z-10 shrink-0 border-b border-zinc-200 bg-white/80 backdrop-blur-xl px-4 py-3 dark:border-white/[0.07] dark:bg-[#09090b]/90 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href="/" aria-label="Back to home" className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"><ArrowLeft size={17} /></Link>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white"><Map size={18} /></span>
-            <div><p className="text-sm font-semibold leading-4">Roadmap Studio</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Turn a goal into a plan</p></div>
+            <Link href="/" aria-label="Back to home" className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/[0.06]"><ArrowLeft size={17} /></Link>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 text-white"><Map size={18} /></span>
+            <div><p className="text-sm font-semibold leading-4">Roadmap Studio</p><p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Turn a goal into a plan</p></div>
           </div>
-          {roadmap && <div className="flex items-center gap-2">
-            <button type="button" onClick={copyPlan} title="Copy roadmap" aria-label="Copy roadmap" className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"><Copy size={16} /></button>
-            <button type="button" onClick={downloadPlan} className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"><ArrowDownToLine size={16} /> <span className="hidden sm:inline">Export</span></button>
-            <button type="button" onClick={startNew} className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"><Plus size={16} /> New plan</button>
-          </div>}
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={copyPlan} title="Copy roadmap" aria-label="Copy roadmap" className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-white/10 dark:text-zinc-300 dark:hover:bg-white/[0.06]"><Copy size={16} /></button>
+            <button type="button" onClick={downloadPlan} className="flex items-center gap-2 rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/[0.06]"><ArrowDownToLine size={16} /> <span className="hidden sm:inline">Export</span></button>
+            <button type="button" onClick={startNew} className="flex items-center gap-2 rounded-xl bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"><Plus size={16} /> New plan</button>
+          </div>
         </div>
       </header>
 
-      {!roadmap ? <main className="min-h-0 flex-1 overflow-y-auto px-5 py-10 sm:py-16">
-        <div className="mx-auto max-w-3xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300"><Sparkles size={14} /> Your next step starts here</div>
-          <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-6xl">A clear path from <span className="text-blue-600 dark:text-blue-400">curious</span> to capable.</h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">Tell us what you want to learn. Get a visual plan with practical skills, projects, outcomes, and resources for every step.</p>
-          <form onSubmit={generateRoadmap} className="mt-9 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_55px_rgba(15,23,42,0.06)] dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-            <label htmlFor="roadmap-goal" className="block text-sm font-semibold">What do you want to learn?</label>
-            <input ref={inputRef} id="roadmap-goal" value={prompt} onChange={(event) => setPrompt(event.target.value)} maxLength={500} placeholder="e.g. Build AI agents, learn Python, become a product designer..." className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <label className="flex-1 text-xs font-medium text-slate-500 dark:text-slate-400">Starting level<select value={level} onChange={(event) => setLevel(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
-              <label className="flex-1 text-xs font-medium text-slate-500 dark:text-slate-400">Time available<select value={hours} onChange={(event) => setHours(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option>2 hours/week</option><option>5 hours/week</option><option>10 hours/week</option><option>20 hours/week</option></select></label>
-            </div>
-            <button type="submit" disabled={!prompt.trim() || isLoading} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{isLoading ? <Loader2 size={17} className="animate-spin" /> : <Sparkles size={17} />}{isLoading ? 'Building your roadmap...' : 'Generate roadmap'}<ArrowRight size={17} /></button>
-            {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
-          </form>
-          <div className="mt-10"><p className="mb-4 text-xs font-semibold uppercase tracking-widest text-slate-400">Start with an idea</p><div className="grid gap-3 sm:grid-cols-2">{examples.map((example) => <button key={example.title} type="button" onClick={() => { setPrompt(example.prompt); inputRef.current?.focus(); }} className="group rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-blue-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500"><span className="flex items-center justify-between text-sm font-semibold">{example.title}<ArrowRight size={16} className="text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-600" /></span><span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{example.detail}</span></button>)}</div></div>
-          <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400"><span className="flex items-center gap-1.5"><Target size={14} /> Actionable milestones</span><span className="flex items-center gap-1.5"><Check size={14} /> Hands-on projects</span><span className="flex items-center gap-1.5"><BookOpen size={14} /> Learning resources</span></div>
-        </div>
-      </main> : <main className="flex min-h-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950 sm:px-6">
-          <div className="min-w-0"><h1 className="truncate text-base font-semibold sm:text-lg">{roadmap.title}</h1><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{roadmap.nodes.length} steps · {projectCount} projects · {roadmap.estimatedTime || 'Flexible pace'}</p></div>
-          <div className="flex items-center gap-2"><button type="button" onClick={changeDirection} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"><LayoutGrid size={15} /> {direction === 'TB' ? 'Horizontal' : 'Vertical'}</button><button type="button" onClick={() => { setSelectedStepId(null); setShowMobilePanel(true); }} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900 lg:hidden"><List size={15} /> Steps</button></div>
+      <main className="flex min-h-0 flex-1 flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 bg-white px-4 py-3 dark:border-white/[0.07] dark:bg-[#09090b] sm:px-6">
+          <div className="min-w-0"><h1 className="truncate text-base font-semibold sm:text-lg">{roadmap.title}</h1><p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{roadmap.nodes.length} steps · {projectCount} projects · {roadmap.estimatedTime || 'Flexible pace'}</p></div>
+          <div className="flex items-center gap-2"><button type="button" onClick={changeDirection} className="flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-xs font-medium hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/[0.06]"><LayoutGrid size={15} /> {direction === 'TB' ? 'Horizontal' : 'Vertical'}</button><button type="button" onClick={() => { setSelectedStepId(null); setShowMobilePanel(true); }} className="flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-xs font-medium hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/[0.06] lg:hidden"><List size={15} /> Steps</button></div>
         </div>
         {error && <div role="alert" className="border-b border-red-200 bg-red-50 px-5 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{error}</div>}
         <div className="relative flex min-h-0 flex-1">
-          <div className="min-w-0 flex-1 bg-[#f8fafc] dark:bg-slate-950">
-            <ReactFlow key={flowKey} nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} nodesConnectable={false} nodesDraggable={false} edgesFocusable={false} onNodeClick={(_, node) => selectStep(node.id)} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.18, maxZoom: 1 }} minZoom={0.2} maxZoom={1.5} className="bg-[#f8fafc] dark:bg-slate-950">
-              <Background variant={BackgroundVariant.Dots} gap={24} size={1.2} color="#cbd5e1" />
-              <Controls className="!overflow-hidden !rounded-xl !border !border-slate-200 !bg-white !shadow-sm dark:!border-slate-700" />
-              <MiniMap pannable zoomable className="!rounded-xl !border !border-slate-200 !bg-white !shadow-sm dark:!border-slate-700" nodeColor={(node) => node.type === 'checkpoint' ? '#f59e0b' : '#3b82f6'} maskColor="rgba(248,250,252,0.7)" />
+          <div className="min-w-0 flex-1 bg-zinc-50 dark:bg-[#09090b]">
+            <ReactFlow key={flowKey} nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} nodesConnectable={false} nodesDraggable={false} edgesFocusable={false} onNodeClick={(_, node) => selectStep(node.id)} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.18, maxZoom: 1 }} minZoom={0.2} maxZoom={1.5} className="bg-zinc-50 dark:bg-[#09090b]">
+              <Background variant={BackgroundVariant.Dots} gap={24} size={1.2} color="#d4d4d8" />
+              <Controls className="!overflow-hidden !rounded-xl !border !border-zinc-200 !bg-white !shadow-sm dark:!border-zinc-700" />
+              <MiniMap pannable zoomable className="!rounded-xl !border !border-zinc-200 !bg-white !shadow-sm dark:!border-zinc-700" nodeColor={(node) => node.type === 'checkpoint' ? '#f59e0b' : '#f97316'} maskColor="rgba(161,161,170,0.25)" />
             </ReactFlow>
           </div>
-          <aside className={`${showMobilePanel ? 'absolute inset-0 z-20 flex' : 'hidden'} w-full flex-col overflow-y-auto border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:relative lg:inset-auto lg:flex lg:w-[360px]`} aria-label="Roadmap steps">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900"><div><p className="text-sm font-semibold">{selectedStep ? 'Step details' : 'Your learning path'}</p><p className="text-xs text-slate-500 dark:text-slate-400">{selectedStep ? 'What to learn and build' : 'Select a step to see more'}</p></div><button type="button" onClick={() => setShowMobilePanel(false)} aria-label="Close steps" className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"><X size={18} /></button></div>
+          <aside className={`${showMobilePanel ? 'absolute inset-0 z-20 flex' : 'hidden'} w-full flex-col overflow-y-auto border-l border-zinc-200 bg-white dark:border-white/[0.07] dark:bg-zinc-900 lg:relative lg:inset-auto lg:flex lg:w-[360px]`} aria-label="Roadmap steps">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-white px-5 py-4 dark:border-white/[0.07] dark:bg-zinc-900"><div><p className="text-sm font-semibold">{selectedStep ? 'Step details' : 'Your learning path'}</p><p className="text-xs text-zinc-500 dark:text-zinc-400">{selectedStep ? 'What to learn and build' : 'Select a step to see more'}</p></div><button type="button" onClick={() => setShowMobilePanel(false)} aria-label="Close steps" className="rounded-lg p-2 hover:bg-zinc-100 dark:hover:bg-white/[0.06] lg:hidden"><X size={18} /></button></div>
             {selectedStep ? <div className="p-5">
-              <button type="button" onClick={() => setSelectedStepId(null)} className="mb-5 flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"><ChevronLeft size={15} /> All steps</button>
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">{selectedStep.level || 'Learning step'}</span>
+              <button type="button" onClick={() => setSelectedStepId(null)} className="mb-5 flex items-center gap-1 text-xs font-medium text-orange-600 hover:underline dark:text-orange-400"><ChevronLeft size={15} /> All steps</button>
+              <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-semibold text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">{selectedStep.level || 'Learning step'}</span>
               <h2 className="mt-3 text-xl font-semibold leading-7">{selectedStep.label}</h2>
-              {selectedStep.description && <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{selectedStep.description}</p>}
+              {selectedStep.description && <p className="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{selectedStep.description}</p>}
               {selectedStep.outcome && <div className="mt-5 rounded-xl border border-emerald-100 bg-emerald-50 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/10"><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Outcome</p><p className="mt-2 text-sm text-emerald-900 dark:text-emerald-100">{selectedStep.outcome}</p></div>}
-              {selectedStep.skills?.length ? <section className="mt-6"><h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Skills to learn</h3><ul className="mt-3 space-y-2">{selectedStep.skills.map((skill, index) => <li key={`${skill}-${index}`} className="flex gap-2 text-sm text-slate-700 dark:text-slate-200"><Check size={15} className="mt-0.5 shrink-0 text-blue-600" />{skill}</li>)}</ul></section> : null}
-              {selectedStep.projects?.length ? <section className="mt-6"><h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Build to practice</h3><ul className="mt-3 space-y-2">{selectedStep.projects.map((project, index) => <li key={`${project}-${index}`} className="rounded-xl border border-slate-200 p-3 text-sm text-slate-700 dark:border-slate-700 dark:text-slate-200">{project}</li>)}</ul></section> : null}
-              {selectedStep.resources?.length ? <section className="mt-6"><h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Resources</h3><div className="mt-3 space-y-2">{selectedStep.resources.filter((resource) => /^https?:\/\//.test(resource.url)).map((resource, index) => <a key={`${resource.url}-${index}`} href={resource.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm text-blue-700 hover:bg-blue-50 dark:border-slate-700 dark:text-blue-300 dark:hover:bg-slate-800"><span className="min-w-0 truncate">{resource.title}</span><ExternalLink size={14} className="shrink-0" /></a>)}</div></section> : null}
-            </div> : <div className="p-4"><p className="mb-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{roadmap.description || 'Work through these steps at your own pace.'}</p><div className="mb-5 flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300"><span className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 dark:bg-slate-800"><Clock3 size={13} /> {roadmap.estimatedTime || 'Flexible pace'}</span><span className="rounded-full bg-slate-100 px-3 py-1.5 dark:bg-slate-800">{roadmap.level || 'All levels'}</span></div><div className="space-y-1">{roadmap.nodes.map((step, index) => <button key={String(step.id)} type="button" onClick={() => selectStep(String(step.id))} className="flex w-full items-start gap-3 rounded-xl px-2 py-3 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">{index + 1}</span><span className="min-w-0 flex-1"><span className="block text-sm font-medium leading-5">{step.label}</span><span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{step.level || 'Step'}</span></span><ArrowRight size={15} className="mt-1 shrink-0 text-slate-400" /></button>)}</div></div>}
+              {selectedStep.skills?.length ? <section className="mt-6"><h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Skills to learn</h3><ul className="mt-3 space-y-2">{selectedStep.skills.map((skill, index) => <li key={`${skill}-${index}`} className="flex gap-2 text-sm text-zinc-700 dark:text-zinc-200"><Check size={15} className="mt-0.5 shrink-0 text-orange-500" />{skill}</li>)}</ul></section> : null}
+              {selectedStep.projects?.length ? <section className="mt-6"><h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Build to practice</h3><ul className="mt-3 space-y-2">{selectedStep.projects.map((project, index) => <li key={`${project}-${index}`} className="rounded-xl border border-zinc-200 p-3 text-sm text-zinc-700 dark:border-white/10 dark:text-zinc-200">{project}</li>)}</ul></section> : null}
+              {selectedStep.resources?.length ? <section className="mt-6"><h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Resources</h3><div className="mt-3 space-y-2">{selectedStep.resources.filter((resource) => /^https?:\/\//.test(resource.url)).map((resource, index) => <a key={`${resource.url}-${index}`} href={resource.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 p-3 text-sm text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-white/10 dark:text-zinc-200 dark:hover:bg-white/[0.06]"><span className="min-w-0 truncate">{resource.title}</span><ExternalLink size={14} className="shrink-0" /></a>)}</div></section> : null}
+            </div> : <div className="p-4"><p className="mb-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{roadmap.description || 'Work through these steps at your own pace.'}</p><div className="mb-5 flex flex-wrap gap-2 text-xs text-zinc-600 dark:text-zinc-300"><span className="flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-1.5 dark:bg-white/[0.06]"><Clock3 size={13} /> {roadmap.estimatedTime || 'Flexible pace'}</span><span className="rounded-full bg-zinc-100 px-3 py-1.5 dark:bg-white/[0.06]">{roadmap.level || 'All levels'}</span></div><div className="space-y-1">{roadmap.nodes.map((step, index) => <button key={String(step.id)} type="button" onClick={() => selectStep(String(step.id))} className="flex w-full items-start gap-3 rounded-xl px-2 py-3 text-left transition hover:bg-zinc-50 dark:hover:bg-white/[0.06]"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-rose-500 text-xs font-semibold text-white">{index + 1}</span><span className="min-w-0 flex-1"><span className="block text-sm font-medium leading-5">{step.label}</span><span className="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{step.level || 'Step'}</span></span><ArrowRight size={15} className="mt-1 shrink-0 text-zinc-400" /></button>)}</div></div>}
           </aside>
         </div>
-      </main>}
+      </main>
     </div>
   );
 }

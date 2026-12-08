@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Check, Loader2 } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, CreditCard, Loader2, RefreshCcw, Sparkles, Timer } from 'lucide-react'
 import { toast } from 'sonner'
 
 import MainNavbar from '@/components/MainNavbar'
 import { NewsletterSignup } from '@/components/growth/newsletter-signup'
+import { gradientText, HeroPill, PageBackdrop, pageShell, SectionHeading, surface } from '@/components/ui/page-chrome'
 import { startCheckout } from '@/lib/billing/checkout-client'
 import { formatMoney, PLAN_RANK, type Currency, type Interval, type PaidPlanId, type PlanId } from '@/lib/billing/plans'
 import { getSummary } from '@/lib/growth/client'
@@ -99,9 +100,9 @@ export default function PricingClient({ plans, currency, billingReady }: { plans
     const same = mine === card.id
     const upgrade = mine !== null && PLAN_RANK[card.id] > PLAN_RANK[mine]
     const label = !billingReady ? 'Join the waitlist' : same ? `Renew ${card.name}` : upgrade ? `Upgrade to ${card.name}` : `Get ${card.name}`
-    const style = `flex w-full items-center justify-between rounded-full px-6 py-3 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-60 ${featured ? 'bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white' : 'bg-zinc-900 text-white dark:bg-white dark:text-black'}`
+    const style = `flex w-full items-center justify-between rounded-xl px-5 py-3 text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60 ${featured ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-[0_10px_30px_-10px_rgb(249_115_22/0.6)]' : 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'}`
     if (lower) {
-      return <button type="button" disabled className="flex w-full items-center justify-between rounded-full border border-zinc-200 px-6 py-3 text-sm font-medium opacity-60 dark:border-zinc-700">Included in your {mine === 'premium' ? 'Premium' : 'Pro'} plan</button>
+      return <button type="button" disabled className="flex w-full items-center justify-between rounded-xl border border-zinc-200 px-5 py-3 text-sm font-medium opacity-60 dark:border-white/10">Included in your {mine === 'premium' ? 'Premium' : 'Pro'} plan</button>
     }
     return (
       <div>
@@ -115,35 +116,45 @@ export default function PricingClient({ plans, currency, billingReady }: { plans
     )
   }
 
-  return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 font-sans text-zinc-900 transition-colors duration-500 dark:bg-[#09090b] dark:text-zinc-100">
-      <MainNavbar user={user} onSignOut={handleSignOut} onProtectedLink={handleProtectedLink} />
+  const TRUST = [
+    { icon: RefreshCcw, text: 'No auto-renew, nothing to cancel' },
+    { icon: CreditCard, text: 'UPI, cards and netbanking via Razorpay' },
+    { icon: Timer, text: 'Daily limits reset at midnight IST' },
+  ]
 
-      <main className="z-10 flex-grow">
-        <section className="mx-auto max-w-3xl px-6 pb-10 pt-32 text-center">
-          <h1 className="mb-5 text-4xl font-medium leading-tight tracking-tight md:text-6xl">Simple pricing. Start free.</h1>
-          <p className="text-base font-light text-zinc-500 dark:text-zinc-400 md:text-lg">
+  return (
+    <div className={`${pageShell} flex flex-col`}>
+      <MainNavbar user={user} onSignOut={handleSignOut} onProtectedLink={handleProtectedLink} />
+      <PageBackdrop height={760} />
+
+      <main className="relative z-10 flex-grow">
+        <section className="mx-auto max-w-3xl px-5 pb-10 pt-32 text-center sm:pt-36">
+          <HeroPill>Plans for every kind of use</HeroPill>
+          <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+            Simple pricing. <span className={`${gradientText} sm:whitespace-nowrap`}>Start free.</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
             Chat with PDFs and images, run AI tools, and explore 400+ tools in the directory. Upgrade only when you need higher daily limits.
             Pay once for 30 days or a year: no auto-renew, no surprise charges.
           </p>
 
-          <div role="group" aria-label="Billing period" className="mt-8 inline-flex rounded-full border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+          <div role="group" aria-label="Billing period" className="mt-8 inline-flex rounded-2xl border border-zinc-200/80 bg-white/80 p-1 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
             {(['month', 'year'] as const).map((value) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={interval === value}
                 onClick={() => setIntervalState(value)}
-                className={`rounded-full px-5 py-2 text-sm font-medium transition-colors ${interval === value ? 'bg-zinc-900 text-white dark:bg-white dark:text-black' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
+                className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-medium transition-colors ${interval === value ? 'bg-zinc-900 text-white shadow-sm dark:bg-white dark:text-zinc-900' : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'}`}
               >
                 {value === 'month' ? '30 days' : '1 year'}
-                {value === 'year' && <span className="ml-2 text-xs opacity-70">save {Math.max(...plans.map(yearlySaving))}%</span>}
+                {value === 'year' && <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${interval === 'year' ? 'bg-emerald-500 text-white' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'}`}>save {Math.max(...plans.map(yearlySaving))}%</span>}
               </button>
             ))}
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-6 py-8 md:grid-cols-3">
+        <section className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-5 px-5 py-8 md:grid-cols-3">
           {plans.map((card) => {
             const featured = card.id === 'pro'
             const isCurrent = (currentPlan ?? 'free') === card.id
@@ -151,26 +162,33 @@ export default function PricingClient({ plans, currency, billingReady }: { plans
             return (
               <div
                 key={card.id}
-                className={`relative flex flex-col rounded-3xl border p-8 ${featured ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black' : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/50'}`}
+                className={`relative flex flex-col rounded-3xl p-7 sm:p-8 ${featured
+                  ? 'border border-orange-500/40 bg-white shadow-[0_30px_80px_-40px_rgb(249_115_22/0.55)] ring-1 ring-orange-500/20 dark:bg-transparent dark:bg-gradient-to-b dark:from-orange-500/[0.09] dark:to-white/[0.02]'
+                  : surface}`}
               >
-                {featured && <span className="absolute -top-3 left-8 rounded-full bg-gradient-to-r from-orange-500 to-pink-600 px-3 py-1 text-xs font-semibold text-white">Most popular</span>}
-                <h2 className="text-lg font-medium">{card.name}</h2>
-                <p className={`mt-1 text-sm ${featured ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-500 dark:text-zinc-400'}`}>{card.tagline}</p>
-
-                <div className="mt-6 flex items-baseline gap-1">
-                  <span className="text-4xl font-semibold tracking-tight">{formatMoney(price, currency)}</span>
-                  <span className={`text-sm ${featured ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-500'}`}>{card.prices ? (interval === 'month' ? '/ 30 days' : '/ year') : 'forever'}</span>
+                {featured && <span className="absolute -top-3 left-7 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-3 py-1 text-xs font-semibold text-white shadow-sm"><Sparkles className="h-3 w-3" aria-hidden /> Most popular</span>}
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold">{card.name}</h2>
+                  {isCurrent && user && <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Current plan</span>}
                 </div>
-                {card.prices && interval === 'year' && (
-                  <p className={`mt-1 text-xs ${featured ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-500'}`}>
-                    about {formatMoney(Math.round(card.prices.year / 12 / 100) * 100, currency)} / month, paid once a year
-                  </p>
-                )}
+                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{card.tagline}</p>
 
-                <ul className="mb-8 mt-6 flex-grow space-y-3">
+                <div className="mt-6 flex items-baseline gap-1.5">
+                  <span className="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{formatMoney(price, currency)}</span>
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">{card.prices ? (interval === 'month' ? '/ 30 days' : '/ year') : 'forever'}</span>
+                </div>
+                <p className="mt-1 h-4 text-xs text-zinc-500 dark:text-zinc-400">
+                  {card.prices && interval === 'year' ? `about ${formatMoney(Math.round(card.prices.year / 12 / 100) * 100, currency)} / month, paid once a year` : card.prices ? 'Paid once, lasts 30 days' : 'No card needed'}
+                </p>
+
+                <div className="my-6 h-px bg-zinc-200/80 dark:bg-white/[0.07]" />
+
+                <ul className="mb-8 flex-grow space-y-3">
                   {card.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-3 text-sm">
-                      <Check size={16} className="mt-0.5 shrink-0" />
+                    <li key={feature} className="flex items-start gap-3 text-sm text-zinc-700 dark:text-zinc-300">
+                      <span className={`mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full ${featured ? 'bg-orange-500 text-white' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}`}>
+                        <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+                      </span>
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -180,7 +198,7 @@ export default function PricingClient({ plans, currency, billingReady }: { plans
                   <button
                     type="button"
                     onClick={() => router.push('/tomato-ai')}
-                    className="flex w-full items-center justify-between rounded-full border border-zinc-200 px-6 py-3 text-sm font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                    className="flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/20 dark:hover:bg-white/[0.06]"
                   >
                     {isCurrent ? 'Your current plan' : 'Start chatting free'} <ArrowRight size={16} />
                   </button>
@@ -192,14 +210,19 @@ export default function PricingClient({ plans, currency, billingReady }: { plans
           })}
         </section>
 
-        <p className="mx-auto max-w-2xl px-6 text-center text-xs text-zinc-500">
+        <ul className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 text-sm text-zinc-600 dark:text-zinc-400">
+          {TRUST.map(({ icon: Icon, text }) => (
+            <li key={text} className="inline-flex items-center gap-2"><Icon className="h-4 w-4 text-zinc-400" aria-hidden /> {text}</li>
+          ))}
+        </ul>
+        <p className="mx-auto mt-4 max-w-2xl px-5 text-center text-xs text-zinc-500">
           Daily limits reset at midnight IST. Bonus credits never expire. Every plan uses the same automatic best-model routing; paid plans raise your limits, nothing else.
           Payments are processed by Razorpay.
         </p>
 
         {!billingReady && (
-          <section id="waitlist" className="mx-auto mt-14 max-w-xl px-6">
-            <div className="rounded-3xl border border-zinc-200 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <section id="waitlist" className="mx-auto mt-14 max-w-xl px-5">
+            <div className={`${surface} p-7 sm:p-8`}>
               <NewsletterSignup
                 source="pricing-waitlist"
                 title="Paid plans open soon"
@@ -209,16 +232,16 @@ export default function PricingClient({ plans, currency, billingReady }: { plans
           </section>
         )}
 
-        <section className="mx-auto mt-20 max-w-3xl px-6 pb-24">
-          <h2 className="mb-6 text-center text-2xl font-medium tracking-tight">Questions</h2>
-          <div className="divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/50">
+        <section className="mx-auto mt-24 max-w-3xl px-5 pb-24" aria-labelledby="pricing-faq">
+          <SectionHeading center eyebrow="Questions" id="pricing-faq" title="Everything about plans" />
+          <div className={`${surface} divide-y divide-zinc-200/80 dark:divide-white/[0.06]`}>
             {FAQ.map((item) => (
-              <details key={item.q} className="group p-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium">
+              <details key={item.q} className="group px-5 sm:px-6 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-medium text-zinc-900 transition-colors hover:text-zinc-600 dark:text-white dark:hover:text-zinc-300">
                   {item.q}
-                  <span className="ml-4 text-zinc-400 transition-transform group-open:rotate-45">+</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden />
                 </summary>
-                <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">{item.a}</p>
+                <p className="-mt-1 pb-5 pr-8 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{item.a}</p>
               </details>
             ))}
           </div>

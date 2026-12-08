@@ -12,7 +12,7 @@ export default function GenericLoading() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0A0A0A] text-slate-900 dark:text-slate-100 font-sans selection:bg-slate-200 dark:selection:bg-slate-800 transition-colors duration-500">
+    <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 font-sans selection:bg-slate-200 dark:selection:bg-slate-800 transition-colors duration-500">
       <MainNavbar user={user} onSignOut={async () => {}} onProtectedLink={() => {}} />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24 animate-pulse">

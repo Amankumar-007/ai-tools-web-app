@@ -1,9 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock3, Search, X } from 'lucide-react';
+import ToolPageNavbar from '@/components/ToolPageNavbar';
+import {
+  chipClass, chipCount, chipRow, EmptyState, fieldClass, gradientText, HeroPill, PageBackdrop, pageShell, secondaryButton, SectionHeading, stickyBar, surface,
+} from '@/components/ui/page-chrome';
 import { agentWorkflows } from '@/app/data/agent-workflows';
+
+const HUES = ['#f97316', '#8b5cf6', '#0ea5e9', '#e11d48', '#10b981', '#f59e0b', '#6366f1', '#14b8a6'];
 
 const categories = ['All', ...new Set(agentWorkflows.map((workflow) => workflow.category))];
 
@@ -19,81 +25,89 @@ export default function AIWorkflowsPage() {
     );
   }, [category, query]);
 
-  return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="TomatoTool home">
-            <img src="/logo.png" alt="" className="h-8 w-8 object-contain" />
-            <span>tomato<span className="font-normal">Tool</span></span>
-          </Link>
-          <nav aria-label="Site navigation" className="flex items-center gap-5 text-sm text-slate-600 sm:gap-7">
-            <Link href="/ai-tools" className="hover:text-slate-950">AI tools</Link>
-            <Link href="/prompts" className="hover:text-slate-950">Prompts</Link>
-            <Link href="/trending" className="hidden hover:text-slate-950 sm:block">Trending</Link>
-          </nav>
-        </div>
-      </header>
+  const totalSteps = agentWorkflows.reduce((count, workflow) => count + workflow.steps.length, 0);
+  const clearAll = () => { setQuery(''); setCategory('All'); };
 
-      <main className="mx-auto max-w-7xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
-        <section className="max-w-3xl">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">AI workflow guides</span>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-slate-950 sm:text-6xl">Build a better way to work.</h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+  return (
+    <div className={pageShell}>
+      <PageBackdrop />
+      <div className="relative"><ToolPageNavbar /></div>
+
+      <main className="relative mx-auto max-w-7xl px-5 pb-24 pt-32 sm:pt-36">
+        <header className="max-w-3xl">
+          <HeroPill>AI workflow guides</HeroPill>
+          <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+            Build a better <span className={gradientText}>way to work.</span>
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
             Practical, step-by-step guides for using AI in real work. Choose a workflow, gather what you need, follow the steps, and check the result before sharing it.
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-slate-600">
-            <span><strong className="text-slate-950">{agentWorkflows.length}</strong> guides</span>
-            <span><strong className="text-slate-950">{categories.length - 1}</strong> topics</span>
-            <span><strong className="text-slate-950">{agentWorkflows.reduce((count, workflow) => count + workflow.steps.length, 0)}</strong> build steps</span>
-          </div>
-        </section>
+          <dl className="mt-8 grid max-w-md grid-cols-3 divide-x divide-zinc-200/80 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/60 backdrop-blur dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-white/[0.02]">
+            {[[agentWorkflows.length, 'guides'], [categories.length - 1, 'topics'], [totalSteps, 'build steps']].map(([value, label]) => (
+              <div key={label} className="px-4 py-3">
+                <dt className="sr-only">{label}</dt>
+                <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+                <dd className="text-xs text-zinc-500 dark:text-zinc-400">{label}</dd>
+              </div>
+            ))}
+          </dl>
+        </header>
 
-        <section aria-label="Find workflows" className="mt-12">
-          <div className="flex max-w-2xl items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
-            <Search size={19} className="shrink-0 text-slate-400" aria-hidden="true" />
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search workflows, tasks, or steps" aria-label="Search workflows" className="h-14 min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400" />
-            {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="rounded p-1 text-slate-400 hover:text-slate-900"><X size={17} /></button>}
+        <section aria-label="Find workflows" className={`${stickyBar} mt-12`}>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search workflows, tasks, or steps" aria-label="Search workflows" className={`${fieldClass} pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden`} />
+            {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-white/10 dark:hover:text-white"><X className="h-4 w-4" /></button>}
           </div>
-          <div className="mt-7 flex flex-wrap gap-2" aria-label="Workflow categories">
+          <div className={`${chipRow} mt-2.5`} role="group" aria-label="Workflow categories">
             {categories.map((item) => {
               const count = item === 'All' ? agentWorkflows.length : agentWorkflows.filter((workflow) => workflow.category === item).length;
-              return <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item}
-                className={`rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${category === item ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'}`}>
-                {item} <span className={category === item ? 'ml-1 text-slate-300' : 'ml-1 text-slate-400'}>{count}</span>
-              </button>;
+              return (
+                <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={chipClass(category === item)}>
+                  {item} <span className={chipCount(category === item)}>{count}</span>
+                </button>
+              );
             })}
           </div>
         </section>
 
-        <section aria-labelledby="workflow-results" className="mt-12">
-          <div className="mb-6 border-b border-slate-200 pb-4">
-            <h2 id="workflow-results" className="text-xl font-semibold tracking-tight">{category === 'All' ? 'Explore workflows' : `${category} workflows`}</h2>
-            <p className="mt-1 text-sm text-slate-500">{matches.length} {matches.length === 1 ? 'guide' : 'guides'} found</p>
-          </div>
-          {matches.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {matches.map((workflow) => {
-              const Icon = workflow.icon;
-              return <Link key={workflow.slug} href={`/ai-workflows/${workflow.slug}`} className="group flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><Icon size={21} /></div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">{workflow.category}</span>
-                </div>
-                <h3 className="mt-5 text-xl font-semibold tracking-tight text-slate-950 group-hover:text-blue-700">{workflow.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{workflow.description}</p>
-                <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
-                  {workflow.steps.slice(0, 3).map((step, index) => <div key={step.id} className="flex gap-2"><span className="font-medium text-blue-600">0{index + 1}</span><span>{step.title}</span></div>)}
-                </div>
-                <div className="mt-auto flex items-center justify-between gap-3 pt-6">
-                  <span className="flex items-center gap-2 text-xs text-slate-500"><Clock3 size={14} /> {workflow.estimatedTime} <span aria-hidden="true">·</span> {workflow.difficulty}</span>
-                  <span className="flex items-center gap-1 text-sm font-semibold text-blue-700">View guide <ArrowRight size={15} /></span>
-                </div>
-              </Link>;
-            })}
-          </div> : <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-            <p className="font-medium">No workflows found</p><p className="mt-2 text-sm text-slate-500">Try a different search or topic.</p>
-            <button type="button" onClick={() => { setQuery(''); setCategory('All'); }} className="mt-5 text-sm font-semibold text-blue-700 hover:underline">Clear filters</button>
-          </div>}
+        <section aria-labelledby="workflow-results">
+          <SectionHeading
+            eyebrow={category === 'All' ? 'Browse the guides' : 'Topic'}
+            id="workflow-results"
+            title={category === 'All' ? 'Explore workflows' : `${category} workflows`}
+            aside={`${matches.length} ${matches.length === 1 ? 'guide' : 'guides'} found`}
+          />
+          {matches.length ? (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {matches.map((workflow, i) => {
+                const Icon = workflow.icon;
+                const hue = HUES[i % HUES.length];
+                return (
+                  <Link key={workflow.slug} href={`/ai-workflows/${workflow.slug}`} style={{ '--tool': hue, '--tool-soft': `${hue}1a`, '--tool-ring': `${hue}40` } as CSSProperties}
+                    className={`${surface} group flex flex-col p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--tool-ring)] hover:shadow-[0_16px_40px_-22px_var(--tool)] dark:hover:border-[var(--tool-ring)]`}>
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--tool-soft)] text-[var(--tool)] transition-colors group-hover:bg-[var(--tool)] group-hover:text-white"><Icon size={20} /></span>
+                      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-300">{workflow.category}</span>
+                    </div>
+                    <h3 className="mt-5 text-lg font-semibold tracking-tight">{workflow.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{workflow.description}</p>
+                    <ol className="mt-5 space-y-2 border-t border-zinc-200/70 pt-4 text-sm text-zinc-600 dark:border-white/[0.06] dark:text-zinc-400">
+                      {workflow.steps.slice(0, 3).map((step, index) => (
+                        <li key={step.id} className="flex gap-2.5"><span className="font-mono text-xs font-semibold leading-5 text-[var(--tool)]">0{index + 1}</span><span>{step.title}</span></li>
+                      ))}
+                    </ol>
+                    <div className="mt-auto flex items-center justify-between gap-3 pt-6">
+                      <span className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400"><Clock3 size={14} /> {workflow.estimatedTime} <span aria-hidden="true">·</span> {workflow.difficulty}</span>
+                      <span className="flex items-center gap-1 text-sm font-medium text-zinc-500 transition-colors group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-white">View guide <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyState title="No workflows found" hint="Try a different search or topic." action={<button type="button" onClick={clearAll} className={secondaryButton}>Clear filters</button>} />
+          )}
         </section>
       </main>
     </div>

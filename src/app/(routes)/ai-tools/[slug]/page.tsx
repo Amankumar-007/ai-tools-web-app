@@ -67,7 +67,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
   if (!tool) notFound()
 
   const content = getToolContent(slug)
-  const logoUrl = getToolLogoUrl(tool.website)
+  const logoUrl = getToolLogoUrl(tool.website, tool.slug)
   const pricingBadge = PRICING_BADGE[tool.pricing] || PRICING_BADGE.Freemium
 
   const hostname = (() => {
@@ -135,7 +135,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
           <div className="relative flex flex-col sm:flex-row sm:items-center gap-6">
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white dark:bg-white shadow-md border border-slate-200/60 dark:border-white/10 flex items-center justify-center p-4 shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logoUrl} alt={`${tool.name} logo`} className="w-full h-full object-contain" />
+              <img src={logoUrl} alt={`${tool.name} logo`} width={64} height={64} decoding="async" className="w-full h-full object-contain" />
             </div>
 
             <div className="min-w-0">
@@ -374,7 +374,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
                 >
                   <div className="w-11 h-11 rounded-xl border border-slate-100 dark:border-slate-800 p-2 flex items-center justify-center shrink-0 bg-white dark:bg-[#0B0F1A]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={getToolLogoUrl(r.website)} alt="" width={28} height={28} loading="lazy" decoding="async" className="w-full h-full object-contain" />
+                    <img src={getToolLogoUrl(r.website, r.slug)} alt="" width={28} height={28} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">

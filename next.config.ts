@@ -176,6 +176,17 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Tool logos (scripts/fetch-logos.mjs) change rarely: a month, refreshed in the background. Listed after the
+        // generic image rule so this value wins.
+        source: '/logos/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000, stale-while-revalidate=86400',
+          },
+        ],
+      },
     ]
   },
   async redirects() {

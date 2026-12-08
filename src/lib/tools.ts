@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { getToolContent as getToolContentEntry, type ToolContentEntry } from '@/data/tool-content'
+import { localLogoPath } from '@/lib/logoHelper'
 
 export interface DirectoryTool {
   id: number
@@ -36,7 +37,10 @@ export function getToolContent(slug: string): ToolContentEntry | undefined {
   return getToolContentEntry(slug)
 }
 
-export function getToolLogoUrl(website: string): string {
+/** The tool's saved logo (public/logos, see scripts/fetch-logos.mjs), or Google's favicon when none was saved. */
+export function getToolLogoUrl(website: string, slug?: string): string {
+  const local = localLogoPath(slug)
+  if (local) return local
   try {
     return `https://www.google.com/s2/favicons?domain=${new URL(website).hostname}&sz=128`
   } catch {

@@ -1,78 +1,21 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useCallback } from "react";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { motionReveal } from "@/lib/motion";
-import Link from "next/link";
-import Image from "next/image";
-import { useTheme } from "next-themes";
-import ThemeToggleButton from "@/components/ui/theme-toggle-button";
-import { getCurrentUser, signOut } from "@/lib/supabase";
 import { authFetch } from "@/lib/auth-fetch";
-import { Particles } from "@/components/ui/particles";
+import ToolPageNavbar from "@/components/ToolPageNavbar";
+import { gradientText, HeroPill, PageBackdrop, pageShell, primaryButton, secondaryButton, surface } from "@/components/ui/page-chrome";
 
-import { AppState, AnalysisResult } from "../../../types/types";
+import { AppState } from "../../../types/types";
 import FileUploader from "../../../components/FileUploader";
 import ProcessingOverlay from "../../../components/ProcessingOverlay";
 import ResultsSection from "../../../components/ResultsSection";
 import { extractTextFromPdf } from "../../../services/pdfService";
-import { Sparkles, ChevronLeft, AlertTriangle, Zap, ShieldCheck, Edit } from "lucide-react";
-
-// Define types for user
-interface User {
-  subscription_tier?: string;
-}
+import { ChevronLeft, AlertTriangle, Zap, ShieldCheck, Edit, Copy } from "lucide-react";
 
 export default function ResumeAnalyzer() {
-  // --- Navbar & UI State ---
-  const [user, setUser] = useState<User | null>(null);
-  const router = useRouter();
-  const [navOpen, setNavOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const { theme } = useTheme();
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      const currentUser = await getCurrentUser();
-      setUser(currentUser);
-    };
-    fetchUser();
-  }, []);
-
-  // Scroll listener
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-      if (navOpen) {
-        setNavOpen(false);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [navOpen]);
-
-  const handleProtectedLink = (
-    e: React.MouseEvent<HTMLAnchorElement | HTMLDivElement>,
-    href: string
-  ) => {
-    e.preventDefault();
-    if (!user) {
-      router.push(`/login?redirect=${encodeURIComponent(href)}`);
-    } else {
-      router.push(href);
-    }
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
-    setUser(null);
-    router.push("/");
-  };
-
   // --- Resume Analyzer State & Logic ---
   const [state, setState] = useState<AppState & { optimizedResume?: string }>({
     status: "idle",
@@ -83,7 +26,7 @@ export default function ResumeAnalyzer() {
   const [jobDescription, setJobDescription] = useState("");
   const [resumeText, setResumeText] = useState("");
   // Stores the structured JSON from the structuring step for use in optimize
-  const [structuredResumeData, setStructuredResumeData] = useState<Record<string, any> | null>(null);
+  const [structuredResumeData, setStructuredResumeData] = useState<Record<string, unknown> | null>(null);
 
   const handleFileSelect = useCallback(async (file: File) => {
     setState((prev) => ({
@@ -112,7 +55,7 @@ export default function ResumeAnalyzer() {
         body: JSON.stringify({ rawText: text }),
       });
 
-      let structuredData: Record<string, any>;
+      let structuredData: Record<string, unknown>;
       if (!structureRes.ok) {
         // Graceful fallback: wrap raw text so analysis can still run
         console.warn("Structuring step failed, using raw text fallback");
@@ -142,12 +85,12 @@ export default function ResumeAnalyzer() {
         status: "completed",
         result: analysis,
       }));
-    } catch (err: any) {
+    } catch (err) {
       console.error("Analysis Pipeline Error:", err);
       setState((prev) => ({
         ...prev,
         status: "error",
-        error: err.message || "An unexpected error occurred during analysis.",
+        error: (err instanceof Error && err.message) || "An unexpected error occurred during analysis.",
       }));
     }
   }, [jobDescription]);
@@ -177,11 +120,11 @@ export default function ResumeAnalyzer() {
         status: "completed",
         optimizedResume: data.optimizedText,
       }));
-    } catch (err: any) {
+    } catch (err) {
       setState((prev) => ({
         ...prev,
         status: "error",
-        error: err.message,
+        error: err instanceof Error ? err.message : "Resume optimization failed",
       }));
     }
   };
@@ -198,181 +141,12 @@ export default function ResumeAnalyzer() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-slate-50 dark:bg-black transition-colors duration-300">
-      {/* Background Decor */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <Particles
-          className="h-full w-full opacity-30"
-          quantity={80}
-          ease={80}
-          color={theme === 'dark' ? '#F97316' : '#EA580C'} // Orange tint particles
-          refresh
-        />
-      </div>
-      <div
-        aria-hidden
-        className="fixed inset-0 -z-10 hidden dark:block"
-        style={{
-          backgroundImage: "url('/art/generated-image-dark.webp')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          opacity: 0.4
-        }}
-      />
-
-      {/* --- Navbar (Copied & Adapted) --- */}
-      <motion.nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${isScrolled ? "py-2 bg-white/80 dark:bg-black/80 backdrop-blur-md shadow-sm" : "py-4"
-          }`}
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={motionReveal}
-      >
-        <div className="flex items-center justify-between px-4 md:px-6 relative max-w-7xl mx-auto w-full">
-          {/* Logo */}
-          <div className="flex items-center z-30">
-            <Link href="/" className="flex items-center gap-2">
-              <Image
-                src="/logo.png"
-                alt="QuickAI Logo"
-                width={40}
-                height={40}
-                priority
-                className="w-8 h-8 md:w-10 md:h-10"
-              />
-              <span className="font-bold tracking-wide bg-gradient-to-r from-[#ff512f] to-[#dd2476] bg-clip-text text-transparent text-lg md:text-2xl font-[Montserrat]">
-                tomato<span className="font-light">Tool</span>
-              </span>
-            </Link>
-          </div>
-
-          {/* Navigation Links - Desktop Only */}
-          <div className="hidden md:flex items-center gap-1 bg-white/50 dark:bg-white/5 border border-white/20 dark:border-white/10 shadow-lg shadow-orange-500/5 backdrop-blur-md rounded-full px-4 py-2">
-            <Link
-              href="/ai-tools"
-              onClick={(e) => handleProtectedLink(e, "/ai-tools")}
-              className="px-4 py-2 rounded-full text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-white/10 transition-all"
-            >
-              AI Tools
-            </Link>
-            <Link
-              href="/#categories"
-              className="px-4 py-2 rounded-full text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-white/10 transition-all"
-            >
-              Categories
-            </Link>
-            <Link
-              href="/pricing"
-              className="px-4 py-2 rounded-full text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-white/10 transition-all"
-            >
-              Pricing
-            </Link>
-          </div>
-
-          {/* Right Side Actions */}
-          <div className="flex items-center space-x-2 md:space-x-3 z-30">
-            <ThemeToggleButton variant="circle-blur" start="top-right" />
-
-            {/* Hamburger for mobile */}
-            <button
-              className="md:hidden flex items-center p-2 text-gray-600 dark:text-gray-300"
-              onClick={() => setNavOpen(!navOpen)}
-              aria-label="Toggle navigation"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d={navOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"}
-                />
-              </svg>
-            </button>
-
-            {user ? (
-              <div className="hidden md:flex items-center gap-3">
-                <span className="text-xs font-semibold bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 px-3 py-1 rounded-full border border-orange-200 dark:border-orange-800">
-                  {user.subscription_tier || 'Free'}
-                </span>
-                <button
-                  onClick={handleSignOut}
-                  className="text-sm font-medium text-gray-600 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 transition-colors"
-                >
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <div className="hidden md:flex items-center gap-3">
-                <Link href="/login" className="text-sm font-medium text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors">Login</Link>
-                <Link href="/register" className="px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-red-600 text-white text-sm font-medium shadow-lg shadow-orange-500/30 hover:shadow-orange-500/50 hover:scale-105 transition-all">Get Started</Link>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Mobile Navigation Dropdown */}
-        <AnimatePresence>
-          {navOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden bg-white dark:bg-black border-b border-slate-200 dark:border-slate-800 overflow-hidden"
-            >
-              <div className="flex flex-col p-4 space-y-2">
-                <Link
-                  href="/ai-tools"
-                  onClick={(e) => { setNavOpen(false); handleProtectedLink(e, "/ai-tools"); }}
-                  className="px-4 py-3 rounded-xl text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-white/10"
-                >
-                  AI Tools
-                </Link>
-                <Link
-                  href="/#categories"
-                  onClick={() => setNavOpen(false)}
-                  className="px-4 py-3 rounded-xl text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-white/10"
-                >
-                  Categories
-                </Link>
-                <Link
-                  href="/pricing"
-                  onClick={() => setNavOpen(false)}
-                  className="px-4 py-3 rounded-xl text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-white/10"
-                >
-                  Pricing
-                </Link>
-                {user ? (
-                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 mt-2">
-                    <div className="flex items-center justify-between px-4 mb-4">
-                      <span className="text-sm text-slate-500">Tier: {user.subscription_tier || 'Free'}</span>
-                    </div>
-                    <button
-                      onClick={handleSignOut}
-                      className="w-full text-left px-4 py-3 rounded-xl text-red-500 font-medium hover:bg-red-50 dark:hover:bg-red-900/10"
-                    >
-                      Logout
-                    </button>
-                  </div>
-                ) : (
-                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 mt-2 grid grid-cols-2 gap-3">
-                    <Link href="/login" onClick={() => setNavOpen(false)} className="flex items-center justify-center px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-medium">Login</Link>
-                    <Link href="/register" onClick={() => setNavOpen(false)} className="flex items-center justify-center px-4 py-3 rounded-xl bg-orange-600 text-white text-sm font-medium">Register</Link>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.nav>
+    <div className={pageShell}>
+      <PageBackdrop />
+      <div className="relative"><ToolPageNavbar /></div>
 
       {/* --- Main Content with Modern & Orange Styling --- */}
-      <main className="relative pt-24 md:pt-32 pb-20 px-4 md:px-6 max-w-7xl mx-auto z-10">
+      <main className="relative mx-auto max-w-7xl px-5 pb-24 pt-32 sm:pt-36">
 
         {state.status === "idle" || state.status === "error" ? (
           <div className="max-w-4xl mx-auto">
@@ -380,15 +154,13 @@ export default function ResumeAnalyzer() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={motionReveal}
-              className="text-center mb-8 md:mb-16"
+              className="mb-10 text-center md:mb-14"
             >
-              <span className="inline-block py-1 px-3 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-4 border border-orange-200 dark:border-orange-800">
-                AI-Powered Resume Analysis
-              </span>
-              <h1 className="text-3xl md:text-6xl font-extrabold text-slate-900 dark:text-white mb-4 md:mb-6 tracking-tight leading-tight">
-                Optimize your resume for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600">modern job market</span>
+              <HeroPill>AI resume analysis · ATS score in seconds</HeroPill>
+              <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+                Optimize your resume <span className={gradientText}>for the modern job market.</span>
               </h1>
-              <p className="text-base md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
                 Add your job description and resume to get an instant ATS score and professional feedback tailored to your target role.
               </p>
             </motion.div>
@@ -399,19 +171,20 @@ export default function ResumeAnalyzer() {
               transition={{ ...motionReveal, delay: 0.2 }}
               className="space-y-4 md:space-y-6"
             >
-              <div className="bg-white dark:bg-slate-900/50 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-2xl shadow-orange-500/10 border border-slate-100 dark:border-slate-800 backdrop-blur-sm">
-                <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 px-1">
-                  Target Job Description (Optional)
+              <div className={`${surface} p-4 md:p-6`}>
+                <label htmlFor="job-description" className="mb-2 flex items-center justify-between px-1 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+                  Target job description <span className="text-xs font-normal text-zinc-400">Optional</span>
                 </label>
                 <textarea
-                  className="w-full h-32 md:h-40 p-4 rounded-xl md:rounded-2xl bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-orange-500 outline-none transition-all resize-none text-slate-800 dark:text-slate-200 text-sm md:text-base"
+                  id="job-description"
+                  className="h-32 w-full resize-none rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-800 outline-none transition-colors placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-4 focus:ring-zinc-900/5 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-200 dark:placeholder:text-zinc-500 dark:focus:border-white/25 md:h-40 md:text-base"
                   placeholder="Paste the job description here to get a tailored ATS score and matching analysis..."
                   value={jobDescription}
                   onChange={(e) => setJobDescription(e.target.value)}
                 />
               </div>
 
-              <div className="bg-white dark:bg-slate-900/50 rounded-2xl md:rounded-3xl p-1 shadow-2xl shadow-orange-500/10 border border-slate-100 dark:border-slate-800 backdrop-blur-sm">
+              <div className={`${surface} p-2`}>
                 <FileUploader onFileSelect={handleFileSelect} disabled={false} />
               </div>
             </motion.div>
@@ -420,37 +193,37 @@ export default function ResumeAnalyzer() {
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
-                className="mt-6 md:mt-8 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3 text-red-700 dark:text-red-300"
+                className="mt-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300 md:mt-8"
               >
                 <AlertTriangle className="w-6 h-6 shrink-0" />
                 <div className="overflow-hidden">
-                  <h4 className="font-bold text-sm">Analysis Failed</h4>
+                  <h4 className="text-sm font-semibold">Analysis failed</h4>
                   <p className="text-xs md:text-sm">{state.error}</p>
                 </div>
               </motion.div>
             )}
 
-            <div className="mt-12 md:mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            <div className="mt-12 grid grid-cols-1 gap-4 md:mt-16 md:grid-cols-3">
               {[
                 {
                   title: "Instant Scoring",
                   desc: "Real-time evaluation based on 100+ professional data points.",
                   icon: (
-                    <Zap className="w-6 h-6 text-orange-600" />
+                    <Zap className="h-5 w-5" />
                   )
                 },
                 {
                   title: "ATS Compatibility",
                   desc: "Ensures your resume is readable by automated hiring systems.",
                   icon: (
-                    <ShieldCheck className="w-6 h-6 text-orange-600" />
+                    <ShieldCheck className="h-5 w-5" />
                   )
                 },
                 {
                   title: "Actionable Points",
                   desc: "Clear, specific instructions on how to rewrite weak sections.",
                   icon: (
-                    <Edit className="w-6 h-6 text-orange-600" />
+                    <Edit className="h-5 w-5" />
                   )
                 }
               ].map((item, i) => (
@@ -460,13 +233,13 @@ export default function ResumeAnalyzer() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ ...motionReveal, delay: Math.min(i, 6) * 0.035 }}
-                  className="p-5 md:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-orange-200 dark:hover:border-orange-800 transition-colors shadow-lg shadow-gray-100/50 dark:shadow-none"
+                  className={`${surface} p-5 md:p-6`}
                 >
-                  <div className="w-10 h-10 md:w-12 md:h-12 bg-orange-50 dark:bg-orange-900/20 rounded-xl flex items-center justify-center mb-4">
+                  <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400">
                     {item.icon}
                   </div>
-                  <h4 className="font-bold text-slate-800 dark:text-white mb-2 text-sm md:text-base">{item.title}</h4>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs md:text-sm">{item.desc}</p>
+                  <h4 className="mb-1.5 font-semibold text-zinc-900 dark:text-zinc-100">{item.title}</h4>
+                  <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{item.desc}</p>
                 </motion.div>
               ))}
             </div>
@@ -480,34 +253,35 @@ export default function ResumeAnalyzer() {
           >
             <div className="flex flex-col md:flex-row gap-4 md:justify-between md:items-center mb-6 md:mb-8">
               <button
+                type="button"
                 onClick={resetAnalysis}
-                className="flex items-center gap-2 text-sm md:text-base text-slate-600 dark:text-slate-400 hover:text-orange-600 dark:hover:text-orange-400 transition-colors font-medium"
+                className={secondaryButton}
               >
                 <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
                 Analyze Another
               </button>
-              <h2 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">
+              <h2 className="text-2xl font-semibold tracking-tight">
                 {state.optimizedResume ? "Optimized Resume" : "Analysis Results"}
               </h2>
             </div>
 
             {state.optimizedResume ? (
-              <div className="bg-white dark:bg-slate-900 rounded-2xl md:rounded-3xl p-4 md:p-8 shadow-xl border border-slate-100 dark:border-slate-800">
+              <div className={`${surface} p-4 md:p-8`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                  <h3 className="text-lg md:text-xl font-bold text-slate-800 dark:text-white">Your Tailored Resume</h3>
+                  <h3 className="text-lg font-semibold">Your tailored resume</h3>
                   <button
+                    type="button"
                     onClick={() => {
-                      if (typeof window !== 'undefined' && navigator.clipboard) {
-                        navigator.clipboard.writeText(state.optimizedResume || "");
-                        alert("Resume copied to clipboard!");
-                      }
+                      navigator.clipboard?.writeText(state.optimizedResume || "")
+                        .then(() => toast.success("Resume copied to clipboard"))
+                        .catch(() => toast.error("Couldn't copy. Select the text and copy it instead."));
                     }}
-                    className="w-full sm:w-auto px-6 py-2.5 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition-colors text-sm font-bold shadow-lg shadow-orange-500/20"
+                    className={`${primaryButton} w-full sm:w-auto`}
                   >
-                    Copy to Clipboard
+                    <Copy className="h-4 w-4" /> Copy to clipboard
                   </button>
                 </div>
-                <div className="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 font-mono text-xs md:text-sm whitespace-pre-wrap bg-slate-50 dark:bg-black/30 p-4 md:p-6 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-x-auto">
+                <div className="max-w-none overflow-x-auto whitespace-pre-wrap rounded-2xl border border-zinc-200/80 bg-zinc-50 p-4 font-mono text-xs text-zinc-700 dark:border-white/[0.06] dark:bg-black/30 dark:text-zinc-300 md:p-6 md:text-sm">
                   {state.optimizedResume}
                 </div>
               </div>
@@ -526,12 +300,6 @@ export default function ResumeAnalyzer() {
         <ProcessingOverlay status={state.status as "extracting" | "structuring" | "analyzing" | "optimizing"} />
       )}
 
-      {/* Footer */}
-      <footer className="mt-20 border-t border-slate-200 dark:border-slate-800 py-12 text-center relative z-10 mx-4">
-        <p className="text-slate-400 text-xs md:text-sm">
-          © {new Date().getFullYear()} Resume Intelligence. Built with Gemini AI.
-        </p>
-      </footer>
     </div>
   );
 }

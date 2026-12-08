@@ -21,19 +21,19 @@ const ProcessingOverlay: React.FC<ProcessingOverlayProps> = ({ status }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 flex items-center justify-center p-6">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 max-w-sm w-full shadow-2xl text-center border border-slate-100 dark:border-slate-800">
+    <div className="fixed inset-0 bg-zinc-950/50 backdrop-blur-md z-50 flex items-center justify-center p-6">
+      <div className="bg-white dark:bg-zinc-900 rounded-3xl p-10 max-w-sm w-full shadow-2xl text-center border border-zinc-100 dark:border-white/10">
         <div className="mb-8">
           <TomatoLoader />
         </div>
-        <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+        <h2 className="text-2xl font-bold text-zinc-800 dark:text-white mb-2">
           {titles[status]}
         </h2>
-        <p className="text-slate-500 dark:text-slate-400">
+        <p className="text-zinc-500 dark:text-zinc-400">
           {descriptions[status]}
         </p>
-        <div className="mt-8 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div className={`h-full bg-red-500 transition-all duration-1000 ${status === 'extracting' ? 'w-1/4' :
+        <div className="mt-8 h-1.5 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+          <div className={`h-full bg-gradient-to-r from-orange-500 to-rose-500 transition-all duration-1000 ${status === 'extracting' ? 'w-1/4' :
             status === 'structuring' ? 'w-2/4' :
               status === 'analyzing' ? 'w-3/4' : 'w-full'
             }`}></div>

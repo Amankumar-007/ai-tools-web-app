@@ -18,46 +18,40 @@ export interface ToolAboutContent {
 // search engine (and a first-time visitor) needs, and ships FAQ structured
 // data alongside it.
 export default function ToolPageAbout({ content, forceLight = false }: { content: ToolAboutContent; forceLight?: boolean }) {
+  // `forceLight` keeps the block light on pages that have no dark theme.
+  const d = (cls: string) => (forceLight ? '' : cls)
+  const card = `rounded-3xl border border-zinc-200/80 bg-white ${d('dark:border-white/[0.07] dark:bg-white/[0.025]')}`
   return (
-    <section className={`border-t border-slate-200 bg-white ${forceLight ? '' : 'dark:border-white/10 dark:bg-[#070709]'}`}>
+    <section className={`border-t border-zinc-200/80 bg-zinc-50 font-sans text-zinc-900 ${d('dark:border-white/[0.06] dark:bg-[#09090b] dark:text-zinc-100')}`}>
       <JsonLd data={faqPageStructuredData(content.faqs)} />
-      <div className="max-w-3xl mx-auto px-6 py-16">
-        <h2 className={`text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-6 ${forceLight ? '' : 'dark:text-white'}`}>
-          {content.heading}
-        </h2>
-
-        <div className="flex flex-col gap-4 mb-12">
-          {content.intro.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)} className={`text-slate-600 leading-relaxed ${forceLight ? '' : 'dark:text-slate-300'}`}>
-              {paragraph}
-            </p>
-          ))}
+      <div className="mx-auto max-w-4xl px-5 py-20">
+        <p className={`text-xs font-semibold uppercase tracking-wider text-orange-600 ${d('dark:text-orange-400')}`}>Overview</p>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{content.heading}</h2>
+        <div className={`mt-4 flex flex-col gap-4 text-[15px] leading-relaxed text-zinc-600 ${d('dark:text-zinc-400')}`}>
+          {content.intro.map((paragraph) => <p key={paragraph.slice(0, 40)}>{paragraph}</p>)}
         </div>
 
-        <h3 className={`text-xl font-semibold text-slate-900 mb-6 ${forceLight ? '' : 'dark:text-white'}`}>How to use it</h3>
-        <ol className="flex flex-col gap-6 mb-12">
+        <h3 className="mt-14 text-xl font-semibold tracking-tight">How to use it</h3>
+        <ol className={`mt-5 grid gap-3 ${content.steps.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           {content.steps.map((step, index) => (
-            <li key={step.title} className="flex gap-4">
-              <span className={`flex-shrink-0 w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm font-bold ${forceLight ? '' : 'dark:bg-white dark:text-slate-900'}`}>
-                {index + 1}
-              </span>
-              <div>
-                <h4 className={`font-semibold text-slate-900 mb-1 ${forceLight ? '' : 'dark:text-white'}`}>{step.title}</h4>
-                <p className={`text-slate-600 leading-relaxed ${forceLight ? '' : 'dark:text-slate-300'}`}>{step.text}</p>
-              </div>
+            <li key={step.title} className={`${card} p-5`}>
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-orange-500 to-rose-500 text-sm font-semibold text-white">{index + 1}</span>
+              <h4 className="mt-4 font-semibold">{step.title}</h4>
+              <p className={`mt-1.5 text-sm leading-relaxed text-zinc-600 ${d('dark:text-zinc-400')}`}>{step.text}</p>
             </li>
           ))}
         </ol>
 
-        <h3 className={`text-xl font-semibold text-slate-900 mb-6 ${forceLight ? '' : 'dark:text-white'}`}>
-          Frequently asked questions
-        </h3>
-        <div className="flex flex-col gap-6">
-          {content.faqs.map((faq) => (
-            <div key={faq.question}>
-              <h4 className={`font-semibold text-slate-900 mb-2 ${forceLight ? '' : 'dark:text-white'}`}>{faq.question}</h4>
-              <p className={`text-slate-600 leading-relaxed ${forceLight ? '' : 'dark:text-slate-300'}`}>{faq.answer}</p>
-            </div>
+        <h3 className="mt-14 text-xl font-semibold tracking-tight">Frequently asked questions</h3>
+        <div className={`${card} mt-5 divide-y divide-zinc-200/80 ${d('dark:divide-white/[0.06]')}`}>
+          {content.faqs.map((faq, i) => (
+            <details key={faq.question} open={i === 0} className="group px-5 sm:px-6 [&_summary::-webkit-details-marker]:hidden">
+              <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-medium transition-colors hover:text-zinc-600 ${d('dark:hover:text-zinc-300')}`}>
+                <h4>{faq.question}</h4>
+                <svg className="h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              <p className={`-mt-1 pb-5 pr-8 text-sm leading-relaxed text-zinc-600 ${d('dark:text-zinc-400')}`}>{faq.answer}</p>
+            </details>
           ))}
         </div>
       </div>

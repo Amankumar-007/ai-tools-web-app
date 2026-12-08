@@ -14,7 +14,7 @@ export default function PromptsLayout({ children }: { children: React.ReactNode 
   return (
     <>
       {children}
-      <ToolPageAbout content={TOOL_PAGE_ABOUT['/prompts']} forceLight />
+      <ToolPageAbout content={TOOL_PAGE_ABOUT['/prompts']} />
     </>
   )
 }

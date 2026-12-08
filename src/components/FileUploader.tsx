@@ -42,11 +42,15 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onFileSelect, disabled }) =
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`relative border-2 border-dashed rounded-2xl p-12 transition-all duration-200 text-center ${
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-label="Upload your resume as a PDF"
+      onKeyDown={(e) => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fileInputRef.current?.click(); } }}
+      className={`relative rounded-[1.25rem] border-2 border-dashed px-6 py-12 text-center outline-none transition-colors duration-200 focus-visible:ring-4 focus-visible:ring-orange-500/20 sm:p-12 ${
         isDragging
-          ? 'border-blue-500 bg-blue-50'
-          : 'border-slate-300 hover:border-blue-400 bg-white'
-      } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          ? 'border-orange-500 bg-orange-50 dark:bg-orange-500/10'
+          : 'border-zinc-200 hover:border-zinc-300 dark:border-white/10 dark:hover:border-white/20'
+      } ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
       onClick={() => !disabled && fileInputRef.current?.click()}
     >
       <input
@@ -57,25 +61,22 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onFileSelect, disabled }) =
         className="hidden"
         disabled={disabled}
       />
-      
+
       <div className="flex flex-col items-center">
-        <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-          <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-lg shadow-orange-500/20">
+          <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
         </div>
-        <h3 className="text-xl font-semibold text-slate-800 mb-2">
-          Upload your Resume
+        <h3 className="mb-1.5 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+          Upload your resume
         </h3>
-        <p className="text-slate-500 mb-6 max-w-xs mx-auto">
-          Drag and drop your PDF here, or click to browse files from your computer.
+        <p className="mx-auto mb-6 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
+          Drag and drop a PDF here, or click to choose a file from your computer.
         </p>
-        <button
-          disabled={disabled}
-          className="bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
-        >
-          Select PDF File
-        </button>
+        <span className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+          Select PDF file
+        </span>
       </div>
     </div>
   );

@@ -6,6 +6,8 @@ import { agentWorkflows } from '@/app/data/agent-workflows';
 import { createPageMetadata, SITE_URL } from '@/metadata-utils';
 import JsonLd, { breadcrumbListStructuredData, howToStructuredData } from '@/components/JsonLd';
 import WorkflowSteps from './WorkflowSteps';
+import ToolPageNavbar from '@/components/ToolPageNavbar';
+import { PageBackdrop, pageShell, SectionHeading, surface } from '@/components/ui/page-chrome';
 
 export async function generateStaticParams() {
   return agentWorkflows.map((workflow) => ({ slug: workflow.slug }));
@@ -30,7 +32,7 @@ export default async function WorkflowDetail({ params }: { params: Promise<{ slu
   const Icon = workflow.icon;
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
+    <div className={pageShell}>
       <JsonLd data={breadcrumbListStructuredData([
         { name: 'Home', url: SITE_URL },
         { name: 'AI Workflows', url: `${SITE_URL}/ai-workflows` },
@@ -42,64 +44,55 @@ export default async function WorkflowDetail({ params }: { params: Promise<{ slu
         steps: workflow.steps.map((step) => ({ name: step.title, text: `${step.description} ${step.content}` })),
       })} />
 
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="TomatoTool home">
-            <img src="/logo.png" alt="" className="h-8 w-8 object-contain" />
-            <span>tomato<span className="font-normal">Tool</span></span>
-          </Link>
-          <nav aria-label="Site navigation" className="flex items-center gap-5 text-sm text-slate-600 sm:gap-7">
-            <Link href="/ai-workflows" className="hover:text-slate-950">All workflows</Link>
-            <Link href="/prompts" className="hover:text-slate-950">Prompts</Link>
-          </nav>
-        </div>
-      </header>
+      <PageBackdrop height={560} />
+      <div className="relative"><ToolPageNavbar /></div>
 
-      <main className="mx-auto max-w-5xl px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
-        <Link href="/ai-workflows" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"><ArrowLeft size={16} /> All workflows</Link>
-        <div className="mt-9 flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><Icon size={23} /></span>
-          <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600">{workflow.category}</span>
-        </div>
-        <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">{workflow.title}</h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">{workflow.description}</p>
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
-          <span className="flex items-center gap-2"><Clock3 size={16} /> {workflow.estimatedTime}</span>
-          <span>{workflow.difficulty}</span>
-          <span>{workflow.steps.length} steps</span>
-        </div>
+      <main className="relative mx-auto max-w-5xl px-5 pb-24 pt-28 sm:pt-32">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+          <Link href="/ai-workflows" className="inline-flex items-center gap-1.5 transition-colors hover:text-zinc-900 dark:hover:text-white"><ArrowLeft size={15} /> All workflows</Link>
+        </nav>
+        <header className="mt-8">
+          <div className="flex items-center gap-3">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-[0_8px_20px_-8px_rgb(249_115_22/0.7)]"><Icon size={22} /></span>
+            <span className="rounded-full border border-zinc-200/80 bg-white/70 px-3 py-1 text-xs font-medium text-zinc-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">{workflow.category}</span>
+          </div>
+          <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{workflow.title}</h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">{workflow.description}</p>
+          <div className="mt-6 flex flex-wrap gap-2 text-sm">
+            {[<><Clock3 size={14} /> {workflow.estimatedTime}</>, workflow.difficulty, `${workflow.steps.length} steps`].map((item, i) => (
+              <span key={i} className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/80 bg-white/70 px-3 py-1 text-zinc-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400">{item}</span>
+            ))}
+          </div>
+        </header>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <section className="rounded-xl border border-slate-200 bg-white p-6">
+          <section className={`${surface} p-6`}>
             <h2 className="text-base font-semibold">Before you start</h2>
             <ul className="mt-4 space-y-3">
-              {workflow.prerequisites.map((item) => <li key={item} className="flex items-start gap-2.5 text-sm leading-6 text-slate-600"><CheckCircle2 size={16} className="mt-1 shrink-0 text-blue-600" />{item}</li>)}
+              {workflow.prerequisites.map((item) => <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-500" />{item}</li>)}
             </ul>
           </section>
-          <section className="rounded-xl border border-slate-200 bg-white p-6">
+          <section className={`${surface} p-6`}>
             <h2 className="text-base font-semibold">What you will make</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{workflow.outcome}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
-              <span className="rounded-md bg-slate-100 px-2.5 py-1.5">{workflow.architecture.trigger}</span>
-              <span aria-hidden="true">→</span>
-              <span className="rounded-md bg-slate-100 px-2.5 py-1.5">{workflow.architecture.brain}</span>
-              <span aria-hidden="true">→</span>
-              <span className="rounded-md bg-slate-100 px-2.5 py-1.5">{workflow.architecture.action}</span>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{workflow.outcome}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-medium">
+              {[workflow.architecture.trigger, workflow.architecture.brain, workflow.architecture.action].map((part, i) => (
+                <span key={i} className="contents">
+                  {i > 0 && <span aria-hidden="true" className="text-zinc-400">→</span>}
+                  <span className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-300">{part}</span>
+                </span>
+              ))}
             </div>
           </section>
         </div>
 
         <section aria-labelledby="steps-heading" className="mt-16">
-          <div className="mb-7 border-b border-slate-200 pb-4">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Build guide</span>
-            <h2 id="steps-heading" className="mt-2 text-2xl font-semibold tracking-tight">Follow the steps</h2>
-            <p className="mt-2 text-sm text-slate-600">Work through each step in order. Review the final output before you share or publish it.</p>
-          </div>
+          <SectionHeading eyebrow="Build guide" id="steps-heading" title="Follow the steps" aside="Work through each step in order. Review the final output before you share or publish it." />
           <WorkflowSteps steps={workflow.steps} workflowId={workflow.slug} />
         </section>
 
-        <div className="mt-14 border-t border-slate-200 pt-7">
-          <Link href="/ai-workflows" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline"><ArrowLeft size={16} /> Explore more workflows</Link>
+        <div className="mt-14 border-t border-zinc-200/80 pt-7 dark:border-white/[0.07]">
+          <Link href="/ai-workflows" className="inline-flex items-center gap-2 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"><ArrowLeft size={16} /> Explore more workflows</Link>
         </div>
       </main>
     </div>

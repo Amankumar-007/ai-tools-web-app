@@ -14,7 +14,7 @@ export default function AiWorkflowsLayout({ children }: { children: React.ReactN
   return (
     <>
       {children}
-      <ToolPageAbout content={TOOL_PAGE_ABOUT['/ai-workflows']} forceLight />
+      <ToolPageAbout content={TOOL_PAGE_ABOUT['/ai-workflows']} />
     </>
   )
 }

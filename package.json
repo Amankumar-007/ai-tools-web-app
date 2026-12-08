@@ -9,6 +9,7 @@
     "build": "next build",
     "seo:indexnow": "node scripts/indexnow.cjs",
     "refresh:ai-videos": "node scripts/fetch-ai-videos.cjs",
+    "logos": "node scripts/fetch-logos.mjs",
     "start": "next start",
     "lint": "next lint"
   },

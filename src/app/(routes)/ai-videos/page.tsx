@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { ArrowUpRight, Clock3, Play, Search, X } from 'lucide-react';
+import ToolPageNavbar from '@/components/ToolPageNavbar';
+import {
+  chipClass, chipCount, chipRow, EmptyState, fieldClass, gradientText, HeroPill, PageBackdrop, pageShell, secondaryButton, SectionHeading, stickyBar, surface,
+} from '@/components/ui/page-chrome';
 import videoData from '../../../../public/data/ai-videos.json';
 
 interface Video {
@@ -65,87 +68,90 @@ export default function AIVideosPage() {
   const chooseCategory = (value: string) => { setCategory(value); setVisibleCount(PAGE_SIZE); };
   const clearFilters = () => { setQuery(''); setCategory('All'); setDuration('Any length'); setVisibleCount(PAGE_SIZE); };
 
-  return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="TomatoTool home">
-            <img src="/logo.png" alt="" className="h-8 w-8 object-contain" />
-            <span>tomato<span className="font-normal">Tool</span></span>
-          </Link>
-          <nav aria-label="Site navigation" className="flex items-center gap-5 text-sm text-slate-600 sm:gap-7">
-            <Link href="/ai-tools" className="hover:text-slate-950">AI tools</Link>
-            <Link href="/ai-workflows" className="hover:text-slate-950">Workflows</Link>
-            <Link href="/prompts" className="hidden hover:text-slate-950 sm:block">Prompts</Link>
-          </nav>
-        </div>
-      </header>
+  const filtersOn = Boolean(query || category !== 'All' || duration !== 'Any length');
 
-      <main className="mx-auto max-w-7xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
-        <section className="max-w-3xl">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Watch and learn</span>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-slate-950 sm:text-6xl">AI videos for every skill level.</h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+  return (
+    <div className={pageShell}>
+      <PageBackdrop />
+      <div className="relative"><ToolPageNavbar /></div>
+
+      <main className="relative mx-auto max-w-7xl px-5 pb-24 pt-32 sm:pt-36">
+        <header className="max-w-3xl">
+          <HeroPill>Watch and learn · {catalog.length.toLocaleString()} videos</HeroPill>
+          <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+            AI videos <span className={gradientText}>for every skill level.</span>
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
             Explore {catalog.length.toLocaleString()} videos across {categories.length - 1} topics. Find a quick walkthrough, a practical tutorial, or a deeper course on the tools you want to learn.
           </p>
-        </section>
+        </header>
 
-        <section aria-label="Find videos" className="mt-11">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="flex max-w-2xl flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
-              <Search size={19} className="shrink-0 text-slate-400" aria-hidden="true" />
-              <input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }} placeholder="Search videos, creators, or topics" aria-label="Search AI videos" className="h-14 min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400" />
-              {query && <button type="button" onClick={() => { setQuery(''); setVisibleCount(PAGE_SIZE); }} aria-label="Clear search" className="rounded p-1 text-slate-400 hover:text-slate-900"><X size={17} /></button>}
+        <section aria-label="Find videos" className={`${stickyBar} mt-12`}>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
+              <input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }} placeholder="Search videos, creators, or topics" aria-label="Search AI videos" className={`${fieldClass} pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden`} />
+              {query && <button type="button" onClick={() => { setQuery(''); setVisibleCount(PAGE_SIZE); }} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-white/10 dark:hover:text-white"><X className="h-4 w-4" /></button>}
             </div>
-            <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-600 sm:w-48">
-              <Clock3 size={17} className="shrink-0 text-slate-400" aria-hidden="true" />
+            <label className="relative sm:w-48">
+              <Clock3 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
               <span className="sr-only">Video length</span>
-              <select value={duration} onChange={(event) => { setDuration(event.target.value); setVisibleCount(PAGE_SIZE); }} className="h-14 min-w-0 flex-1 bg-transparent text-slate-800 outline-none">
+              <select value={duration} onChange={(event) => { setDuration(event.target.value); setVisibleCount(PAGE_SIZE); }} className={`${fieldClass} cursor-pointer pl-10 dark:[color-scheme:dark]`}>
                 {['Any length', 'Under 10 min', '10–30 min', 'Over 30 min'].map((value) => <option key={value} value={value}>{value}</option>)}
               </select>
             </label>
           </div>
-          <div className="mt-7 flex flex-wrap gap-2" aria-label="Video categories">
-            {categories.map((item) => <button key={item} type="button" onClick={() => chooseCategory(item)} aria-pressed={category === item}
-              className={`rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${category === item ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'}`}>
-              {item} <span className={category === item ? 'ml-1 text-slate-300' : 'ml-1 text-slate-400'}>{categoryCounts[item]}</span>
-            </button>)}
+          <div className={`${chipRow} mt-2.5`} role="group" aria-label="Video categories">
+            {categories.map((item) => (
+              <button key={item} type="button" onClick={() => chooseCategory(item)} aria-pressed={category === item} className={chipClass(category === item)}>
+                {item} <span className={chipCount(category === item)}>{categoryCounts[item]}</span>
+              </button>
+            ))}
           </div>
         </section>
 
-        <section aria-labelledby="video-results" className="mt-12">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
-            <div><h2 id="video-results" className="text-xl font-semibold tracking-tight">{category === 'All' ? 'Explore videos' : `${category} videos`}</h2><p className="mt-1 text-sm text-slate-500">{filtered.length.toLocaleString()} {filtered.length === 1 ? 'video' : 'videos'} found</p></div>
-            {(query || category !== 'All' || duration !== 'Any length') && <button type="button" onClick={clearFilters} className="text-sm font-semibold text-blue-700 hover:underline">Clear filters</button>}
-          </div>
+        <section aria-labelledby="video-results">
+          <SectionHeading
+            eyebrow={category === 'All' ? 'Browse the library' : 'Topic'}
+            id="video-results"
+            title={category === 'All' ? 'Explore videos' : `${category} videos`}
+            aside={<span className="flex items-center gap-3">{filtered.length.toLocaleString()} {filtered.length === 1 ? 'video' : 'videos'} found{filtersOn && <button type="button" onClick={clearFilters} className="font-semibold text-orange-600 hover:underline dark:text-orange-400">Clear filters</button>}</span>}
+          />
           {filtered.length ? <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.slice(0, visibleCount).map((video) => <button key={video.videoId} type="button" onClick={() => setSelected(video)} className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md" aria-label={`Play ${video.title}`}>
-                <div className="relative aspect-video bg-slate-200">
-                  <img src={video.thumbnail} alt="" loading="lazy" className="h-full w-full object-cover" onError={(event) => {
-                    if (event.currentTarget.src.endsWith('/mqdefault.jpg')) event.currentTarget.style.display = 'none';
-                    else event.currentTarget.src = `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`;
-                  }} />
-                  <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white">{video.duration}</span>
-                  <span className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-950 opacity-90 shadow-sm transition-transform group-hover:scale-110"><Play size={16} fill="currentColor" /></span>
-                </div>
-                <div className="p-4">
-                  <span className="text-xs font-semibold text-blue-700">{video.category}</span>
-                  <h3 className="mt-2 line-clamp-2 min-h-12 text-sm font-semibold leading-6 text-slate-950 group-hover:text-blue-700">{video.title}</h3>
-                  <p className="mt-3 truncate border-t border-slate-100 pt-3 text-xs text-slate-500">{video.author}</p>
-                </div>
-              </button>)}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filtered.slice(0, visibleCount).map((video) => (
+                <button key={video.videoId} type="button" onClick={() => setSelected(video)} aria-label={`Play ${video.title}`}
+                  className={`${surface} group overflow-hidden text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-[0_12px_40px_-16px_rgba(0,0,0,0.18)] dark:hover:border-white/15 dark:hover:bg-white/[0.04]`}>
+                  <div className="relative m-2 aspect-video overflow-hidden rounded-2xl bg-zinc-200 dark:bg-white/[0.05]">
+                    <img src={video.thumbnail} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" onError={(event) => {
+                      if (event.currentTarget.src.endsWith('/mqdefault.jpg')) event.currentTarget.style.display = 'none';
+                      else event.currentTarget.src = `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`;
+                    }} />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                    <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white backdrop-blur">{video.duration}</span>
+                    <span className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 scale-90 place-items-center rounded-full bg-white/95 text-zinc-950 opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100"><Play size={17} fill="currentColor" className="ml-0.5" /></span>
+                  </div>
+                  <div className="px-4 pb-4 pt-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">{video.category}</span>
+                    <h3 className="mt-1.5 line-clamp-2 min-h-[2.75rem] text-sm font-semibold leading-snug text-zinc-900 dark:text-zinc-100">{video.title}</h3>
+                    <p className="mt-3 truncate border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-white/[0.06] dark:text-zinc-400">{video.author}</p>
+                  </div>
+                </button>
+              ))}
             </div>
-            {visibleCount < filtered.length && <div className="mt-10 flex justify-center"><button type="button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)} className="rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 hover:border-slate-500 hover:bg-slate-50">Show more videos</button></div>}
-          </> : <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center"><p className="font-medium">No videos found</p><p className="mt-2 text-sm text-slate-500">Try another search, category, or length.</p><button type="button" onClick={clearFilters} className="mt-5 text-sm font-semibold text-blue-700 hover:underline">Clear filters</button></div>}
+            {visibleCount < filtered.length && <div className="mt-10 flex justify-center"><button type="button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)} className={secondaryButton}>Show more videos</button></div>}
+          </> : <EmptyState title="No videos found" hint="Try another search, topic, or length." action={<button type="button" onClick={clearFilters} className={secondaryButton}>Clear filters</button>} />}
         </section>
       </main>
 
-      {selected && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 sm:p-8" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}>
-        <div role="dialog" aria-modal="true" aria-label={selected.title} className="w-full max-w-5xl overflow-hidden rounded-xl bg-white shadow-2xl">
-          <div className="flex items-center justify-between gap-4 px-4 py-3"><p className="truncate text-sm font-semibold text-slate-900">{selected.title}</p><button type="button" onClick={() => setSelected(null)} aria-label="Close video" className="rounded p-1 text-slate-600 hover:bg-slate-100"><X size={20} /></button></div>
+      {selected && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-8" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}>
+        <div role="dialog" aria-modal="true" aria-label={selected.title} className="w-full max-w-5xl overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-2xl dark:border-white/10 dark:bg-zinc-900">
+          <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+            <div className="min-w-0"><p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">{selected.title}</p><p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{selected.author} · {selected.duration}</p></div>
+            <button type="button" onClick={() => setSelected(null)} aria-label="Close video" className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"><X size={20} /></button>
+          </div>
           <div className="aspect-video bg-black"><iframe src={`https://www.youtube-nocookie.com/embed/${selected.videoId}?autoplay=1&rel=0`} title={selected.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div>
-          <a href={`https://www.youtube.com/watch?v=${selected.videoId}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-end gap-1 px-4 py-3 text-sm font-medium text-blue-700 hover:underline">Open on YouTube <ArrowUpRight size={14} /></a>
+          <a href={`https://www.youtube.com/watch?v=${selected.videoId}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-end gap-1 px-5 py-3 text-sm font-medium text-orange-600 hover:underline dark:text-orange-400">Open on YouTube <ArrowUpRight size={14} /></a>
         </div>
       </div>}
     </div>

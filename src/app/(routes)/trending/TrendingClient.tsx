@@ -1,18 +1,22 @@
 "use client";
 
 import {
-  TrendingUp,
-  Globe,
-  Clock,
+  ArrowRight,
   ArrowUpRight,
-  Filter,
+  Clock,
+  GitFork,
+  Github,
+  Globe,
+  Newspaper,
   Star,
-  GitFork
+  TrendingUp,
+  Zap,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import MainNavbar from '@/components/MainNavbar';
+import { gradientText, HeroPill, PageBackdrop, pageShell, SectionHeading, surface } from '@/components/ui/page-chrome';
 import { getCurrentUser, signOut, User } from "@/lib/supabase";
 
 // --- TYPES ---
@@ -61,6 +65,15 @@ interface TrendingClientProps {
   lastUpdated: string;
 }
 
+const FILTERS = ['All', 'Dev', 'IDE', 'Creative', 'Productivity'];
+
+// The colours GitHub uses for the most common languages, so the dots look familiar.
+const LANG_COLORS: Record<string, string> = {
+  TypeScript: '#3178c6', JavaScript: '#f1e05a', Python: '#3572A5', Rust: '#dea584', Go: '#00ADD8', Java: '#b07219',
+  'C++': '#f34b7d', C: '#555555', 'C#': '#178600', Swift: '#F05138', Kotlin: '#A97BFF', Ruby: '#701516', PHP: '#4F5D95',
+  Shell: '#89e051', HTML: '#e34c26', CSS: '#563d7c', Vue: '#41b883', Dart: '#00B4AB', 'Jupyter Notebook': '#DA5B0B', Zig: '#ec915c',
+};
+
 function formatCount(n: number): string {
   if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`;
   return String(n);
@@ -68,16 +81,10 @@ function formatCount(n: number): string {
 
 export default function TrendingClient({ initialTools, initialNews, initialRepos, totalRepoCount, lastUpdated }: TrendingClientProps) {
   const [activeFilter, setActiveFilter] = useState('All');
-  const [tools, setTools] = useState<Tool[]>(initialTools);
   const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      setUser(await getCurrentUser());
-    };
-    fetchUser();
-  }, []);
+  useEffect(() => { getCurrentUser().then(setUser); }, []);
 
   const handleSignOut = async () => {
     await signOut();
@@ -90,10 +97,9 @@ export default function TrendingClient({ initialTools, initialNews, initialRepos
     router.push(user ? href : `/login?redirect=${encodeURIComponent(href)}`);
   };
 
-  const handleFilter = (category: string) => {
-    setActiveFilter(category);
-    setTools(category === 'All' ? initialTools : initialTools.filter(t => t.category === category));
-  };
+  const tools = useMemo(() => (activeFilter === 'All' ? initialTools : initialTools.filter((t) => t.category === activeFilter)), [activeFilter, initialTools]);
+  const filterCounts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f, f === 'All' ? initialTools.length : initialTools.filter((t) => t.category === f).length])), [initialTools]);
+  const maxScore = useMemo(() => Math.max(1, ...initialTools.map((t) => t.trendScore)), [initialTools]);
 
   const [live, setLive] = useState(false);
   useEffect(() => { setLive(true); }, []);
@@ -113,141 +119,147 @@ export default function TrendingClient({ initialTools, initialNews, initialRepos
     }
   };
 
-  return (
-    <div className="min-h-screen bg-white dark:bg-[#0A0A0A] text-slate-900 dark:text-slate-100 font-sans selection:bg-slate-200 dark:selection:bg-slate-800 transition-colors duration-500">
-      <MainNavbar user={user} onSignOut={handleSignOut} onProtectedLink={handleProtectedLink} />
+  const jump = [
+    { id: 'news', label: 'AI news', count: initialNews?.length ?? 0, icon: Newspaper },
+    { id: 'repos', label: 'GitHub repos', count: totalRepoCount, icon: Github },
+    { id: 'tools', label: 'Trending tools', count: initialTools.length, icon: Zap },
+  ];
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24">
+  const lead = initialNews?.[0];
+
+  return (
+    <div className={pageShell}>
+      <MainNavbar user={user} onSignOut={handleSignOut} onProtectedLink={handleProtectedLink} />
+      <PageBackdrop />
+
+      <main className="relative mx-auto max-w-6xl px-5 pb-24 pt-32 sm:pt-36">
 
         {/* HERO */}
-        <div className="mb-20 max-w-3xl">
-          <div className="inline-flex items-center gap-2 text-xs font-mono text-slate-500 mb-6 uppercase tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Live Market Data
-            <span className="normal-case text-slate-400">&middot; Updated {formatTimeAgo(lastUpdated)}</span>
-          </div>
-          <h1 className="text-4xl sm:text-6xl font-medium tracking-tight mb-6">
-            Trending AI Tools <span className="text-slate-400">&</span> News.
+        <header className="max-w-3xl">
+          <HeroPill dot="bg-emerald-500">Live · updated {formatTimeAgo(lastUpdated)}</HeroPill>
+          <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+            Trending AI tools <span className={gradientText}>&amp; news.</span>
           </h1>
-          <p className="text-lg text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
             Recent developer activity, community discussions, and AI news in one place.
           </p>
-        </div>
+          <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-2">
+            {jump.map(({ id, label, count, icon: Icon }) => (
+              <a key={id} href={`#${id}`} className="inline-flex items-center gap-2 rounded-full border border-zinc-200/80 bg-white/80 px-3.5 py-1.5 text-sm text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/20 dark:hover:text-white">
+                <Icon className="h-3.5 w-3.5 text-zinc-400" aria-hidden />
+                {label}
+                <span className="text-xs tabular-nums text-zinc-400 dark:text-zinc-500">{count}</span>
+              </a>
+            ))}
+          </nav>
+        </header>
 
         {/* NEWS SECTION */}
-        <div className="mb-24">
-          <div className="flex items-end justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-8">
-            <h2 className="text-xl font-medium">Latest Intelligence</h2>
-            <a href="https://techcrunch.com/category/artificial-intelligence/" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 transition-colors">
-              Source: TechCrunch <ArrowUpRight size={14} />
-            </a>
-          </div>
+        <section id="news" className="mt-20 scroll-mt-28" aria-labelledby="news-heading">
+          <SectionHeading
+            eyebrow="Latest intelligence"
+            id="news-heading"
+            title="AI news"
+            aside={<a href="https://techcrunch.com/category/artificial-intelligence/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium transition-colors hover:text-zinc-900 dark:hover:text-white">Source: TechCrunch <ArrowUpRight className="h-3.5 w-3.5" /></a>}
+          />
 
-          {initialNews && initialNews.length > 0 ? (
+          {lead ? (
             <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-              {/* Featured News */}
-              <a href={initialNews[0].link} target="_blank" rel="noopener noreferrer" className="group lg:col-span-2 flex flex-col sm:flex-row gap-6">
-                <div className="w-full sm:w-1/2 aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900">
-                  {initialNews[0].image ? (
-                    <img
-                      src={initialNews[0].image}
-                      alt={initialNews[0].title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-800">
-                      <Globe size={28} className="text-slate-400" />
-                    </div>
-                  )}
-                </div>
-                <div className="w-full sm:w-1/2 flex flex-col justify-center">
-                  <div className="flex items-center gap-3 text-xs font-mono text-slate-500 mb-3">
-                    <span>{initialNews[0].source}</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1.5"><Clock size={12} /> {formatTimeAgo(initialNews[0].pubDate)}</span>
+              <div className="grid gap-4 lg:grid-cols-3">
+                {/* Featured story */}
+                <a href={lead.link} target="_blank" rel="noopener noreferrer" className={`${surface} group flex flex-col overflow-hidden transition-colors hover:border-zinc-300 sm:flex-row lg:col-span-2 dark:hover:border-white/[0.14]`}>
+                  <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-zinc-100 sm:aspect-auto sm:w-1/2 dark:bg-white/[0.04]">
+                    {lead.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={lead.image}
+                        alt={lead.title}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                      />
+                    ) : (
+                      <div className="flex h-full min-h-[200px] w-full items-center justify-center"><Globe className="h-7 w-7 text-zinc-400" /></div>
+                    )}
                   </div>
-                  <h3 className="text-2xl font-medium leading-tight mb-3 group-hover:text-red-500 transition-colors">
-                    {initialNews[0].title}
-                  </h3>
-                  <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed line-clamp-3">
-                    {initialNews[0].snippet}
-                  </p>
-                </div>
-              </a>
+                  <div className="flex flex-col justify-center p-6 sm:p-7">
+                    <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                      <span className="rounded-full bg-orange-500/10 px-2 py-0.5 font-medium text-orange-700 dark:text-orange-300">Top story</span>
+                      <span>{lead.source}</span>
+                      <span aria-hidden>·</span>
+                      <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {formatTimeAgo(lead.pubDate)}</span>
+                    </div>
+                    <h3 className="mt-3 text-xl font-semibold leading-snug tracking-tight transition-colors group-hover:text-orange-600 sm:text-2xl dark:group-hover:text-orange-400">
+                      {lead.title}
+                    </h3>
+                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{lead.snippet}</p>
+                  </div>
+                </a>
 
-              {/* Sidebar News */}
-              <div className="flex flex-col gap-8">
-                {initialNews.slice(1, 4).map((news) => (
-                  <a href={news.link} target="_blank" rel="noopener noreferrer" key={news.id} className="group flex flex-col gap-2">
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-                      <span className="text-slate-900 dark:text-slate-300">{news.source}</span>
-                      <span>•</span>
-                      <span>{formatTimeAgo(news.pubDate)}</span>
-                    </div>
-                    <h4 className="text-base font-medium leading-snug group-hover:text-red-500 transition-colors line-clamp-2">
-                      {news.title}
-                    </h4>
-                  </a>
-                ))}
+                {/* Side stories */}
+                <div className={`${surface} flex flex-col divide-y divide-zinc-200/80 dark:divide-white/[0.06]`}>
+                  {initialNews.slice(1, 4).map((news) => (
+                    <a href={news.link} target="_blank" rel="noopener noreferrer" key={news.id} className="group flex flex-1 flex-col justify-center gap-1.5 p-5 transition-colors first:rounded-t-3xl last:rounded-b-3xl hover:bg-zinc-50 dark:hover:bg-white/[0.02]">
+                      <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <span className="font-medium text-zinc-700 dark:text-zinc-300">{news.source}</span>
+                        <span aria-hidden>·</span>
+                        <span>{formatTimeAgo(news.pubDate)}</span>
+                      </div>
+                      <h4 className="line-clamp-2 text-[15px] font-medium leading-snug transition-colors group-hover:text-orange-600 dark:group-hover:text-orange-400">{news.title}</h4>
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
-            {initialNews.length > 4 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
-                {initialNews.slice(4).map((news) => (
-                  <a href={news.link} target="_blank" rel="noopener noreferrer" key={news.id} className="group rounded-lg border border-slate-200 dark:border-slate-800 p-5 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 mb-3">
-                      <span>{news.source}</span><span>&middot;</span><span>{formatTimeAgo(news.pubDate)}</span>
-                    </div>
-                    <h3 className="font-medium leading-snug group-hover:text-red-500 transition-colors line-clamp-2">{news.title}</h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-3 line-clamp-2">{news.snippet}</p>
-                  </a>
-                ))}
-              </div>
-            )}
+
+              {initialNews.length > 4 && (
+                <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {initialNews.slice(4).map((news) => (
+                    <a href={news.link} target="_blank" rel="noopener noreferrer" key={news.id} className={`${surface} group flex flex-col p-5 transition-all hover:-translate-y-0.5 hover:border-zinc-300 dark:hover:border-white/[0.14]`}>
+                      <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <span className="font-medium text-zinc-700 dark:text-zinc-300">{news.source}</span><span aria-hidden>·</span><span>{formatTimeAgo(news.pubDate)}</span>
+                      </div>
+                      <h3 className="mt-2.5 line-clamp-2 font-medium leading-snug transition-colors group-hover:text-orange-600 dark:group-hover:text-orange-400">{news.title}</h3>
+                      <p className="mt-2 line-clamp-2 text-sm text-zinc-500 dark:text-zinc-400">{news.snippet}</p>
+                    </a>
+                  ))}
+                </div>
+              )}
             </>
           ) : (
-            <div className="py-12 text-slate-500 font-mono text-sm">No recent news available.</div>
+            <div className={`${surface} py-12 text-center text-sm text-zinc-500`}>No recent news available.</div>
           )}
-        </div>
+        </section>
 
         {/* GITHUB TRENDING REPOS */}
-        <div className="mb-24">
-          <div className="flex items-end justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-8">
-            <h2 className="text-xl font-medium">Trending on GitHub</h2>
-            <span className="text-sm font-medium text-slate-500">Last 7 days &middot; by stars</span>
-          </div>
+        <section id="repos" className="mt-24 scroll-mt-28" aria-labelledby="repos-heading">
+          <SectionHeading eyebrow="Developer activity" id="repos-heading" title="Trending on GitHub" aside="Last 7 days · by stars" />
 
           {initialRepos && initialRepos.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {initialRepos.map((repo) => (
                   <a
                     href={repo.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     key={repo.id}
-                    className="group flex flex-col gap-3 p-5 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors"
+                    className={`${surface} group flex flex-col p-5 transition-all hover:-translate-y-0.5 hover:border-zinc-300 dark:hover:border-white/[0.14]`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <img src={repo.ownerAvatar} alt={repo.owner} className="w-5 h-5 rounded-full flex-shrink-0" />
-                      <span className="text-xs font-mono text-slate-500 truncate">{repo.owner}</span>
+                    <div className="flex min-w-0 items-center gap-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={repo.ownerAvatar} alt="" width={20} height={20} loading="lazy" className="h-5 w-5 shrink-0 rounded-full ring-1 ring-zinc-200 dark:ring-white/10" />
+                      <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">{repo.owner}</span>
+                      <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-zinc-300 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-900 dark:text-zinc-600 dark:group-hover:text-white" aria-hidden />
                     </div>
-                    <h3 className="text-base font-medium leading-snug group-hover:text-red-500 transition-colors truncate">
-                      {repo.name}
-                    </h3>
-                    <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed line-clamp-2 flex-1">
-                      {repo.description}
-                    </p>
-                    <div className="flex items-center gap-4 text-xs font-mono text-slate-500 pt-1">
+                    <h3 className="mt-3 truncate text-base font-semibold">{repo.name}</h3>
+                    <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{repo.description}</p>
+                    <div className="mt-4 flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
                       {repo.language && (
-                        <span className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-red-500" /> {repo.language}
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-full" style={{ background: LANG_COLORS[repo.language] ?? '#a1a1aa' }} /> {repo.language}
                         </span>
                       )}
-                      <span className="flex items-center gap-1"><Star size={12} /> {formatCount(repo.stars)}</span>
-                      <span className="flex items-center gap-1"><GitFork size={12} /> {formatCount(repo.forks)}</span>
+                      <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 text-amber-500" /> {formatCount(repo.stars)}</span>
+                      <span className="inline-flex items-center gap-1"><GitFork className="h-3.5 w-3.5" /> {formatCount(repo.forks)}</span>
                     </div>
                   </a>
                 ))}
@@ -255,97 +267,87 @@ export default function TrendingClient({ initialTools, initialNews, initialRepos
 
               {totalRepoCount > initialRepos.length && (
                 <div className="mt-8 flex justify-center">
-                  <Link
-                    href="/trending/repos"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-800 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors"
-                  >
-                    View more repos <ArrowUpRight size={14} />
+                  <Link href="/trending/repos" className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-white/20 dark:hover:text-white">
+                    View all {totalRepoCount} repos <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               )}
             </>
           ) : (
-            <div className="py-12 text-slate-500 font-mono text-sm">No trending repos available right now.</div>
+            <div className={`${surface} py-12 text-center text-sm text-zinc-500`}>No trending repos available right now.</div>
           )}
-        </div>
+        </section>
 
         {/* TOOLS LEADERBOARD */}
-        <div>
-          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-8 gap-4">
-            <h2 className="text-xl font-medium">Trending Tools</h2>
+        <section id="tools" className="mt-24 scroll-mt-28" aria-labelledby="tools-heading">
+          <SectionHeading eyebrow="Leaderboard" id="tools-heading" title="Trending tools" />
 
-            <div className="flex items-center gap-4 text-sm font-medium">
-              <Filter size={14} className="text-slate-400" />
-              {['All', 'Dev', 'IDE', 'Creative', 'Productivity'].map((filter) => (
+          <div role="group" aria-label="Filter tools" className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+            {FILTERS.map((filter) => {
+              const on = activeFilter === filter;
+              return (
                 <button
                   key={filter}
-                  onClick={() => handleFilter(filter)}
-                  className={`py-2 px-1 transition-colors ${activeFilter === filter ? 'text-slate-900 dark:text-white' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setActiveFilter(filter)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900' : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:border-white/20 dark:hover:text-white'}`}
                 >
                   {filter}
+                  <span className={`text-xs tabular-nums ${on ? 'opacity-70' : 'text-zinc-400 dark:text-zinc-500'}`}>{filterCounts[filter]}</span>
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
 
-          <div className="flex flex-col">
-            {tools.map((tool, idx) => (
-              <a href={`https://${tool.website}`} target="_blank" rel="noopener noreferrer" key={tool.id} className="group flex flex-col sm:flex-row items-start sm:items-center py-5 border-b border-slate-100 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors px-2 -mx-2 rounded-lg">
-
-                {/* Rank & Identity */}
-                <div className="flex items-center gap-4 sm:w-[35%] min-w-0 mb-3 sm:mb-0">
-                  <span className="font-mono text-slate-400 w-6 text-sm">{idx + 1}</span>
-                  <div className="w-10 h-10 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center flex-shrink-0">
-                    <img src={`https://www.google.com/s2/favicons?domain=${tool.website}&sz=64`} alt={tool.name} className="w-5 h-5 object-contain grayscale group-hover:grayscale-0 transition-all opacity-80 group-hover:opacity-100" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <h3 className="text-base font-medium truncate group-hover:text-red-500 transition-colors">
-                      {tool.name}
-                    </h3>
-                    <div className="flex items-center gap-2 text-xs font-mono text-slate-500 mt-0.5">
-                      <span>{tool.category}</span>
+          <div className={`${surface} overflow-hidden`}>
+            <div className="hidden grid-cols-[2.5rem_minmax(0,1.2fr)_minmax(0,1.6fr)_8rem_9rem] items-center gap-4 border-b border-zinc-200/80 px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:grid dark:border-white/[0.06] dark:text-zinc-500">
+              <span>#</span><span>Tool</span><span>What it does</span><span className="text-right">Signal</span><span className="text-right">Score</span>
+            </div>
+            <ol className="divide-y divide-zinc-200/70 dark:divide-white/[0.06]">
+              {tools.map((tool, idx) => (
+                <li key={tool.id}>
+                  <a href={`https://${tool.website}`} target="_blank" rel="noopener noreferrer" className="group grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-4 transition-colors hover:bg-zinc-50 sm:px-5 md:grid-cols-[2.5rem_minmax(0,1.2fr)_minmax(0,1.6fr)_8rem_9rem] md:gap-4 dark:hover:bg-white/[0.02]">
+                    <span className={`font-mono text-sm tabular-nums ${idx < 3 ? 'font-semibold text-orange-600 dark:text-orange-400' : 'text-zinc-400 dark:text-zinc-500'}`}>{String(idx + 1).padStart(2, '0')}</span>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white ring-1 ring-zinc-200/80 dark:ring-white/10">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`https://www.google.com/s2/favicons?domain=${tool.website}&sz=64`} alt="" width={22} height={22} loading="lazy" decoding="async" className="h-[22px] w-[22px] object-contain" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-semibold transition-colors group-hover:text-orange-600 dark:group-hover:text-orange-400">{tool.name}</h3>
+                        <span className="text-xs text-zinc-500 dark:text-zinc-400">{tool.category}</span>
+                      </div>
                     </div>
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div className="sm:w-[45%] w-full sm:px-4 mb-3 sm:mb-0">
-                  <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed truncate">
-                    {tool.description}
-                  </p>
-                </div>
-
-                {/* Stats */}
-                <div className="flex items-center justify-end gap-6 w-full sm:w-[20%] text-sm">
-                  <div className="flex flex-col items-end">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase">Signal</span>
-                    <span className="font-mono flex items-center gap-1 text-slate-700 dark:text-slate-300">
-                      <TrendingUp size={12} className="text-emerald-500" /> {tool.growth}
+                    <p className="col-span-3 col-start-2 row-start-2 truncate text-sm text-zinc-500 md:col-span-1 md:col-start-auto md:row-start-auto dark:text-zinc-400">{tool.description}</p>
+                    <span className="inline-flex items-center justify-end gap-1 justify-self-end rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium tabular-nums text-emerald-700 md:justify-self-end dark:text-emerald-300">
+                      <TrendingUp className="h-3 w-3" aria-hidden /> {tool.growth}
                     </span>
-                  </div>
-
-                  <div className="flex flex-col items-end">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase">Score</span>
-                    <span className="font-mono text-slate-900 dark:text-white">
-                      {tool.trendScore}
-                    </span>
-                  </div>
-                </div>
-
-              </a>
-            ))}
-
+                    <div className="hidden items-center justify-end gap-2.5 md:flex">
+                      <span className="h-1.5 w-16 overflow-hidden rounded-full bg-zinc-100 dark:bg-white/[0.06]">
+                        <span className="block h-full rounded-full bg-gradient-to-r from-orange-500 to-rose-500" style={{ width: `${Math.round((tool.trendScore / maxScore) * 100)}%` }} />
+                      </span>
+                      <span className="w-8 text-right font-mono text-sm tabular-nums text-zinc-900 dark:text-white">{tool.trendScore}</span>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ol>
             {tools.length === 0 && (
-              <div className="py-12 text-slate-500 font-mono text-sm">No tools found matching this category.</div>
+              <div className="py-12 text-center text-sm text-zinc-500">No tools found matching this category.</div>
             )}
           </div>
-        </div>
+        </section>
 
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 py-12 mt-12 bg-slate-50 dark:bg-[#0A0A0A]">
-        <div className="max-w-6xl mx-auto px-4 text-slate-400 text-xs font-mono">
+      <footer className="relative border-t border-zinc-200/80 py-10 dark:border-white/[0.07]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 text-xs text-zinc-500 dark:text-zinc-400">
           <p>&copy; {new Date().getFullYear()} TomatoAi. All rights reserved.</p>
+          <div className="flex gap-5">
+            <Link href="/ai-tools" className="hover:text-zinc-900 dark:hover:text-white">AI tools directory</Link>
+            <Link href="/tools" className="hover:text-zinc-900 dark:hover:text-white">Daily tools</Link>
+          </div>
         </div>
       </footer>
     </div>

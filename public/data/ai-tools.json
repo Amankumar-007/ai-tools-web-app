@@ -6208,5 +6208,740 @@
       "Accessibility",
       "Mobile App"
     ]
+  },
+  {
+    "id": 407,
+    "slug": "adobe-express",
+    "name": "Adobe Express",
+    "category": "Design",
+    "website": "https://www.adobe.com/express/",
+    "pricing": "Freemium",
+    "description": "Design, photo and video app with AI for quick social posts, flyers, logos and short videos.",
+    "features": [
+      "Templates",
+      "Generative Fill",
+      "Video Editing",
+      "Brand Kits"
+    ]
+  },
+  {
+    "id": 408,
+    "slug": "vapi",
+    "name": "Vapi",
+    "category": "Voice AI",
+    "website": "https://vapi.ai",
+    "pricing": "Freemium",
+    "description": "Developer platform to build, test and deploy voice AI agents that talk on calls.",
+    "features": [
+      "Voice Agents",
+      "Phone Calls",
+      "API",
+      "Testing"
+    ]
+  },
+  {
+    "id": 409,
+    "slug": "lemlist",
+    "name": "lemlist",
+    "category": "Sales",
+    "website": "https://www.lemlist.com",
+    "pricing": "Paid",
+    "description": "Outbound platform that finds verified contacts and runs personalised campaigns across channels.",
+    "features": [
+      "Lead Database",
+      "Email Sequences",
+      "LinkedIn Outreach",
+      "Personalisation"
+    ]
+  },
+  {
+    "id": 410,
+    "slug": "instantly-ai",
+    "name": "Instantly",
+    "category": "Sales",
+    "website": "https://instantly.ai",
+    "pricing": "Freemium",
+    "description": "Cold email outreach with a B2B lead database, deliverability tools and an AI-powered CRM.",
+    "features": [
+      "Cold Email",
+      "Lead Database",
+      "Deliverability",
+      "AI CRM"
+    ]
+  },
+  {
+    "id": 411,
+    "slug": "attio",
+    "name": "Attio",
+    "category": "CRM",
+    "website": "https://attio.com",
+    "pricing": "Freemium",
+    "description": "AI-native CRM that builds pipeline and tracks deals and accounts with automations.",
+    "features": [
+      "Pipeline",
+      "Data Enrichment",
+      "Automations",
+      "AI Agents"
+    ]
+  },
+  {
+    "id": 412,
+    "slug": "mintlify",
+    "name": "Mintlify",
+    "category": "Documentation",
+    "website": "https://www.mintlify.com",
+    "pricing": "Freemium",
+    "description": "Documentation platform that keeps developer docs up to date and readable by AI agents.",
+    "features": [
+      "Docs Hosting",
+      "AI Assistant",
+      "API Reference",
+      "Auto Updates"
+    ]
+  },
+  {
+    "id": 413,
+    "slug": "augment-code",
+    "name": "Augment Code",
+    "category": "Coding",
+    "website": "https://www.augmentcode.com",
+    "pricing": "Paid",
+    "description": "Coding agents that understand large codebases and help teams ship software together.",
+    "features": [
+      "Codebase Context",
+      "Coding Agents",
+      "Code Review",
+      "IDE Plugins"
+    ]
+  },
+  {
+    "id": 414,
+    "slug": "superwhisper",
+    "name": "Superwhisper",
+    "category": "Voice to Text",
+    "website": "https://superwhisper.com",
+    "pricing": "Freemium",
+    "description": "Dictation app that turns speech into text in any app, offline or in the cloud, in 100+ languages.",
+    "features": [
+      "Dictation",
+      "Offline Mode",
+      "100+ Languages",
+      "Custom Modes"
+    ]
+  },
+  {
+    "id": 415,
+    "slug": "bland-ai",
+    "name": "Bland",
+    "category": "Voice AI",
+    "website": "https://www.bland.ai",
+    "pricing": "Paid",
+    "description": "Enterprise platform to build and monitor human-sounding AI phone agents.",
+    "features": [
+      "Phone Agents",
+      "Self-Hosted Models",
+      "Low Latency",
+      "Monitoring"
+    ]
+  },
+  {
+    "id": 416,
+    "slug": "fotor",
+    "name": "Fotor",
+    "category": "Image Editing",
+    "website": "https://www.fotor.com",
+    "pricing": "Freemium",
+    "description": "Online photo editor with AI retouching, background removal, effects and design templates.",
+    "features": [
+      "Photo Editing",
+      "AI Retouch",
+      "Background Remover",
+      "Templates"
+    ]
+  },
+  {
+    "id": 417,
+    "slug": "tavus",
+    "name": "Tavus",
+    "category": "AI Video",
+    "website": "https://www.tavus.io",
+    "pricing": "Freemium",
+    "description": "Real-time AI humans that see, hear and talk face to face, built with an API or no-code tools.",
+    "features": [
+      "Real-Time Avatars",
+      "Conversational Video",
+      "API",
+      "No-Code Builder"
+    ]
+  },
+  {
+    "id": 418,
+    "slug": "kittl",
+    "name": "Kittl",
+    "category": "Design",
+    "website": "https://www.kittl.com",
+    "pricing": "Freemium",
+    "description": "AI-first design platform with image models, pro editing tools, mockups and curated assets.",
+    "features": [
+      "Image Generation",
+      "Vector Editing",
+      "Mockups",
+      "Templates"
+    ]
+  },
+  {
+    "id": 419,
+    "slug": "raycast",
+    "name": "Raycast",
+    "category": "Productivity",
+    "website": "https://www.raycast.com",
+    "pricing": "Freemium",
+    "description": "Launcher for Mac and Windows to open apps, ask AI and run thousands of extensions.",
+    "features": [
+      "Launcher",
+      "AI Chat",
+      "Extensions",
+      "Snippets"
+    ]
+  },
+  {
+    "id": 420,
+    "slug": "amp",
+    "name": "Amp",
+    "category": "Coding",
+    "website": "https://ampcode.com",
+    "pricing": "Freemium",
+    "description": "Coding agent that runs in the cloud or on your machine, with shared team workspaces.",
+    "features": [
+      "Coding Agent",
+      "Cloud Runs",
+      "Team Spaces",
+      "CLI"
+    ]
+  },
+  {
+    "id": 421,
+    "slug": "relume",
+    "name": "Relume",
+    "category": "Website Builder",
+    "website": "https://www.relume.ai",
+    "pricing": "Freemium",
+    "description": "AI website builder for small businesses, with hosting, your own domain and SSL included.",
+    "features": [
+      "AI Site Builder",
+      "Hosting",
+      "Custom Domain",
+      "Templates"
+    ]
+  },
+  {
+    "id": 422,
+    "slug": "mubert",
+    "name": "Mubert",
+    "category": "Music Generation",
+    "website": "https://mubert.com",
+    "pricing": "Freemium",
+    "description": "AI music generator that makes royalty-free tracks from text prompts for videos and projects.",
+    "features": [
+      "Text to Music",
+      "Royalty-Free",
+      "Stems",
+      "API"
+    ]
+  },
+  {
+    "id": 423,
+    "slug": "10web",
+    "name": "10Web",
+    "category": "Website Builder",
+    "website": "https://10web.io",
+    "pricing": "Freemium",
+    "description": "AI builder that plans, builds and hosts websites, online stores and web apps.",
+    "features": [
+      "AI Website Builder",
+      "E-commerce",
+      "Hosting",
+      "WordPress"
+    ]
+  },
+  {
+    "id": 424,
+    "slug": "retell-ai",
+    "name": "Retell AI",
+    "category": "Voice AI",
+    "website": "https://www.retellai.com",
+    "pricing": "Paid",
+    "description": "Platform for AI voice agents that answer and make calls, book appointments and qualify leads.",
+    "features": [
+      "Voice Agents",
+      "Inbound Calls",
+      "Outbound Calls",
+      "Human Handoff"
+    ]
+  },
+  {
+    "id": 425,
+    "slug": "miro-ai",
+    "name": "Miro AI",
+    "category": "Productivity",
+    "website": "https://miro.com/ai/",
+    "pricing": "Freemium",
+    "description": "AI on the Miro whiteboard for brainstorming, diagrams, summaries and team planning.",
+    "features": [
+      "Whiteboard",
+      "Diagrams",
+      "Summaries",
+      "Collaboration"
+    ]
+  },
+  {
+    "id": 426,
+    "slug": "durable",
+    "name": "Durable",
+    "category": "Website Builder",
+    "website": "https://durable.com",
+    "pricing": "Paid",
+    "description": "AI business builder that makes a website, handles SEO and manages customers and marketing.",
+    "features": [
+      "AI Website",
+      "SEO",
+      "CRM",
+      "Marketing Tools"
+    ]
+  },
+  {
+    "id": 427,
+    "slug": "lets-enhance",
+    "name": "Let's Enhance",
+    "category": "Image Enhancement",
+    "website": "https://letsenhance.io",
+    "pricing": "Freemium",
+    "description": "AI image upscaler and enhancer that sharpens photos and improves quality online or by API.",
+    "features": [
+      "Upscaling",
+      "Sharpening",
+      "Batch Editing",
+      "API"
+    ]
+  },
+  {
+    "id": 428,
+    "slug": "soundraw",
+    "name": "SOUNDRAW",
+    "category": "Music Generation",
+    "website": "https://soundraw.io",
+    "pricing": "Freemium",
+    "description": "AI music generator for royalty-free beats with control over every instrument and stems.",
+    "features": [
+      "Beat Generation",
+      "Instrument Control",
+      "Stems",
+      "Royalty-Free"
+    ]
+  },
+  {
+    "id": 429,
+    "slug": "google-stitch",
+    "name": "Stitch",
+    "category": "Design",
+    "website": "https://stitch.google.com",
+    "pricing": "Free",
+    "description": "Google tool that generates mobile and web app UI designs from a prompt or sketch.",
+    "features": [
+      "UI Generation",
+      "Mobile & Web",
+      "Design Export",
+      "Prompt to UI"
+    ]
+  },
+  {
+    "id": 430,
+    "slug": "sarvam-ai",
+    "name": "Sarvam",
+    "category": "LLM Models",
+    "website": "https://www.sarvam.ai",
+    "pricing": "Freemium",
+    "description": "Indian AI platform with models for Indian languages, translation, speech and chat.",
+    "features": [
+      "Indian Languages",
+      "Translation",
+      "Speech",
+      "APIs"
+    ]
+  },
+  {
+    "id": 431,
+    "slug": "greptile",
+    "name": "Greptile",
+    "category": "Coding",
+    "website": "https://www.greptile.com",
+    "pricing": "Paid",
+    "description": "AI code reviewer that understands your whole codebase and catches bugs in pull requests.",
+    "features": [
+      "PR Reviews",
+      "Codebase Context",
+      "Bug Detection",
+      "GitHub & GitLab"
+    ]
+  },
+  {
+    "id": 432,
+    "slug": "fal-ai",
+    "name": "fal",
+    "category": "AI Development",
+    "website": "https://fal.ai",
+    "pricing": "Freemium",
+    "description": "API platform with 1,500+ models for fast image, video and audio generation.",
+    "features": [
+      "Model APIs",
+      "Serverless GPUs",
+      "Image & Video",
+      "Fast Inference"
+    ]
+  },
+  {
+    "id": 433,
+    "slug": "jules",
+    "name": "Jules",
+    "category": "Coding",
+    "website": "https://jules.google",
+    "pricing": "Freemium",
+    "description": "Google's autonomous coding agent that fixes bugs and handles tasks in your repository.",
+    "features": [
+      "Coding Agent",
+      "GitHub Integration",
+      "Bug Fixes",
+      "Async Tasks"
+    ]
+  },
+  {
+    "id": 434,
+    "slug": "tactiq",
+    "name": "Tactiq",
+    "category": "Meeting Assistant",
+    "website": "https://tactiq.io",
+    "pricing": "Freemium",
+    "description": "AI note taker for Google Meet, Zoom and Teams with live transcripts and summaries.",
+    "features": [
+      "Live Transcripts",
+      "Summaries",
+      "Action Items",
+      "Chrome Extension"
+    ]
+  },
+  {
+    "id": 435,
+    "slug": "glass-health",
+    "name": "Glass Health",
+    "category": "Medical AI",
+    "website": "https://glass.health",
+    "pricing": "Freemium",
+    "description": "Clinical AI for doctors, grounded in medical evidence, for diagnosis and care plans.",
+    "features": [
+      "Clinical Reasoning",
+      "Evidence-Based",
+      "Care Plans",
+      "Differential Diagnosis"
+    ]
+  },
+  {
+    "id": 436,
+    "slug": "beatoven-ai",
+    "name": "Beatoven.ai",
+    "category": "Music Generation",
+    "website": "https://www.beatoven.ai",
+    "pricing": "Freemium",
+    "description": "AI music generator for royalty-free background music for videos, podcasts and games.",
+    "features": [
+      "Background Music",
+      "Royalty-Free",
+      "Mood Control",
+      "Sound Effects"
+    ]
+  },
+  {
+    "id": 437,
+    "slug": "msty",
+    "name": "Msty",
+    "category": "AI Chat",
+    "website": "https://msty.ai",
+    "pricing": "Freemium",
+    "description": "Private AI app to chat with local or online models, with workspaces, agents and knowledge.",
+    "features": [
+      "Local Models",
+      "Workspaces",
+      "Knowledge Stacks",
+      "Agents"
+    ]
+  },
+  {
+    "id": 438,
+    "slug": "hebbia",
+    "name": "Hebbia",
+    "category": "Finance",
+    "website": "https://www.hebbia.com",
+    "pricing": "Paid",
+    "description": "AI platform for finance that analyses documents for asset managers, banks and law firms.",
+    "features": [
+      "Document Analysis",
+      "Due Diligence",
+      "Research",
+      "Enterprise"
+    ]
+  },
+  {
+    "id": 439,
+    "slug": "taplio",
+    "name": "Taplio",
+    "category": "Social Media",
+    "website": "https://taplio.com",
+    "pricing": "Paid",
+    "description": "AI tool for LinkedIn growth: find ideas, write in your voice and schedule posts.",
+    "features": [
+      "Post Ideas",
+      "AI Writing",
+      "Scheduling",
+      "Analytics"
+    ]
+  },
+  {
+    "id": 440,
+    "slug": "anythingllm",
+    "name": "AnythingLLM",
+    "category": "AI Chat",
+    "website": "https://anythingllm.com",
+    "pricing": "Free",
+    "description": "Free, private AI assistant that runs on your device and chats with your documents.",
+    "features": [
+      "On-Device",
+      "Document Chat",
+      "Local Models",
+      "No Account"
+    ]
+  },
+  {
+    "id": 441,
+    "slug": "supermemory",
+    "name": "supermemory",
+    "category": "AI Development",
+    "website": "https://supermemory.ai",
+    "pricing": "Freemium",
+    "description": "Memory layer that lets AI agents remember users and knowledge across sessions.",
+    "features": [
+      "Agent Memory",
+      "Context Retrieval",
+      "API",
+      "Integrations"
+    ]
+  },
+  {
+    "id": 442,
+    "slug": "kaedim",
+    "name": "Kaedim",
+    "category": "3D Generation",
+    "website": "https://www.kaedim3d.com",
+    "pricing": "Paid",
+    "description": "AI-powered service that produces production-ready 3D assets for game studios and brands.",
+    "features": [
+      "3D Assets",
+      "Game Art",
+      "Image to 3D",
+      "Studio Pipelines"
+    ]
+  },
+  {
+    "id": 443,
+    "slug": "firebase-studio",
+    "name": "Firebase Studio",
+    "category": "No-Code Development",
+    "website": "https://firebase.studio",
+    "pricing": "Free",
+    "description": "Web workspace to build and ship full-stack apps with Gemini, from prompt to deploy.",
+    "features": [
+      "App Prototyping",
+      "Gemini",
+      "Cloud IDE",
+      "Deploy"
+    ]
+  },
+  {
+    "id": 444,
+    "slug": "mem0",
+    "name": "Mem0",
+    "category": "AI Development",
+    "website": "https://mem0.ai",
+    "pricing": "Freemium",
+    "description": "Memory and context layer that helps AI agents remember each user across sessions.",
+    "features": [
+      "Agent Memory",
+      "Personalisation",
+      "Open Source",
+      "API"
+    ]
+  },
+  {
+    "id": 445,
+    "slug": "jan-ai",
+    "name": "Jan",
+    "category": "AI Chat",
+    "website": "https://www.jan.ai",
+    "pricing": "Free",
+    "description": "Open-source ChatGPT alternative that runs AI models locally or connects to cloud models.",
+    "features": [
+      "Local Models",
+      "Open Source",
+      "Offline",
+      "Cloud Models"
+    ]
+  },
+  {
+    "id": 446,
+    "slug": "letta",
+    "name": "Letta",
+    "category": "AI Agents",
+    "website": "https://www.letta.com",
+    "pricing": "Freemium",
+    "description": "Platform for stateful AI agents that remember everything and keep learning over time.",
+    "features": [
+      "Stateful Agents",
+      "Long-Term Memory",
+      "Open Source",
+      "API"
+    ]
+  },
+  {
+    "id": 447,
+    "slug": "gpt4all",
+    "name": "GPT4All",
+    "category": "LLM Models",
+    "website": "https://www.nomic.ai/gpt4all",
+    "pricing": "Free",
+    "description": "Free desktop app to run open-source AI models privately on your own computer.",
+    "features": [
+      "Local Models",
+      "Private",
+      "Document Chat",
+      "Desktop App"
+    ]
+  },
+  {
+    "id": 448,
+    "slug": "lex",
+    "name": "Lex",
+    "category": "Writing Assistant",
+    "website": "https://lex.page",
+    "pricing": "Freemium",
+    "description": "AI word processor that helps writers draft, edit and get feedback on their work.",
+    "features": [
+      "AI Editor",
+      "Feedback",
+      "Drafting",
+      "Collaboration"
+    ]
+  },
+  {
+    "id": 449,
+    "slug": "firecrawl",
+    "name": "Firecrawl",
+    "category": "Data Collection",
+    "website": "https://www.firecrawl.dev",
+    "pricing": "Freemium",
+    "description": "API that turns websites into clean data for AI agents, with crawling, search and scraping.",
+    "features": [
+      "Web Scraping",
+      "Crawling",
+      "Search API",
+      "LLM-Ready Data"
+    ]
+  },
+  {
+    "id": 450,
+    "slug": "praktika",
+    "name": "Praktika",
+    "category": "Language Learning",
+    "website": "https://praktika.ai",
+    "pricing": "Freemium",
+    "description": "Language learning app where AI tutors hold spoken lessons and conversations with you.",
+    "features": [
+      "AI Tutors",
+      "Speaking Practice",
+      "Personal Lessons",
+      "Mobile App"
+    ]
+  },
+  {
+    "id": 451,
+    "slug": "qdrant",
+    "name": "Qdrant",
+    "category": "AI Development",
+    "website": "https://qdrant.tech",
+    "pricing": "Freemium",
+    "description": "Open-source vector search engine for semantic search and AI retrieval, self-hosted or cloud.",
+    "features": [
+      "Vector Search",
+      "Open Source",
+      "Cloud",
+      "Filtering"
+    ]
+  },
+  {
+    "id": 452,
+    "slug": "open-webui",
+    "name": "Open WebUI",
+    "category": "AI Platform",
+    "website": "https://openwebui.com",
+    "pricing": "Free",
+    "description": "Self-hosted AI chat platform that connects to any model and can be extended with code.",
+    "features": [
+      "Self-Hosted",
+      "Any Model",
+      "Plugins",
+      "Open Source"
+    ]
+  },
+  {
+    "id": 453,
+    "slug": "weaviate",
+    "name": "Weaviate",
+    "category": "AI Development",
+    "website": "https://weaviate.io",
+    "pricing": "Freemium",
+    "description": "AI-native vector database for search, RAG and agent apps, open source or cloud.",
+    "features": [
+      "Vector Database",
+      "Hybrid Search",
+      "RAG",
+      "Open Source"
+    ]
+  },
+  {
+    "id": 454,
+    "slug": "zep",
+    "name": "Zep",
+    "category": "AI Development",
+    "website": "https://www.getzep.com",
+    "pricing": "Freemium",
+    "description": "Context and memory layer that gives AI agents governed access to company knowledge.",
+    "features": [
+      "Agent Memory",
+      "Knowledge Graph",
+      "Context Retrieval",
+      "Enterprise"
+    ]
+  },
+  {
+    "id": 455,
+    "slug": "bardeen",
+    "name": "Bardeen",
+    "category": "Sales",
+    "website": "https://www.bardeen.ai",
+    "pricing": "Freemium",
+    "description": "Agentic web scraper that sources leads, qualifies them with AI and enriches contacts.",
+    "features": [
+      "Lead Sourcing",
+      "Web Scraping",
+      "AI Qualification",
+      "Enrichment"
+    ]
   }
 ]

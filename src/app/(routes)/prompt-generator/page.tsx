@@ -22,6 +22,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import MainNavbar from "@/components/MainNavbar";
+import { chipClass, gradientText, HeroPill, PageBackdrop, pageShell, primaryButton, secondaryButton, surface } from "@/components/ui/page-chrome";
 import { getCurrentUser, signOut } from "@/lib/supabase";
 import { authFetch } from "@/lib/auth-fetch";
 import { useRouter } from "next/navigation";
@@ -251,212 +252,128 @@ export default function PromptGeneratorPage() {
   };
 
   return (
-    <div className="min-h-screen dark:bg-[#050505] bg-neutral-50 dark:text-white text-neutral-900 selection:bg-orange-500/30 font-sans transition-colors duration-300 py-15">
+    <div className={pageShell}>
       <MainNavbar
         user={user}
         onSignOut={handleSignOut}
         onProtectedLink={handleProtectedLink}
       />
+      <PageBackdrop height={680} />
 
-      {/* Dynamic Mesh Background */}
-      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] dark:bg-orange-600/20 bg-orange-200/40 rounded-full blur-[160px] animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] dark:bg-red-600/10 bg-red-200/20 rounded-full blur-[160px]" />
-      </div>
-
-      <div className="relative z-10 container mx-auto max-w-4xl px-4 py-8 md:py-20 text-center">
-
-        {/* Navigation / Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col items-center mb-8 md:mb-10"
-        >
-
-
-          <h1 className="text-3xl md:text-6xl font-black mb-4 md:mb-6 tracking-tight leading-[1.1] italic px-2">
-            GENERATE <span className="text-orange-500">PERFECTION</span>
+      <main className="relative mx-auto max-w-4xl px-5 pb-24 pt-32 sm:pt-36">
+        <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center">
+          <HeroPill>AI prompt generator</HeroPill>
+          <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+            Turn an idea into the <span className={`${gradientText} sm:whitespace-nowrap`}>perfect prompt.</span>
           </h1>
-
-          <p className="text-sm md:text-lg text-gray-400 max-w-xl mx-auto font-light leading-relaxed px-4">
-            Elevate your AI interactions with <span className="text-white font-medium">expertly structured prompts</span> engineered for high-precision results.
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
+            Describe what you want, and get an expertly structured prompt engineered for precise results from any AI model.
           </p>
-        </motion.div>
+        </motion.header>
 
-        {/* Control Center */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="max-w-4xl mx-auto relative mb-12 md:mb-20 z-30"
-        >
-          <div className="bg-white/90 dark:bg-[#0f0f0f]/80 backdrop-blur-2xl border border-neutral-200 dark:border-white/5 rounded-2xl md:rounded-[2rem] p-4 md:p-6 shadow-2xl dark:ring-1 dark:ring-white/5 relative z-30">
-            {/* Subtle polish */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-500/20 to-transparent" />
-
-            <div className="flex flex-col gap-4 md:gap-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-orange-500/10 flex items-center justify-center border border-orange-500/20 text-orange-500">
-                    <MessageSquare className="w-3.5 h-3.5" />
-                  </div>
-                  <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] dark:text-white/40 text-neutral-400">Instruction Input</h2>
-                </div>
-                <div className="w-full sm:w-auto">
-                  <ModelPicker selectedModel={selectedModel} onSelect={setSelectedModel} />
-                </div>
+        {/* Input */}
+        <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="relative z-30 mt-10" aria-label="Describe your prompt">
+          <div className={`${surface} p-4 shadow-[0_24px_70px_-35px_rgba(0,0,0,0.25)] sm:p-5 dark:shadow-none`}>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400"><MessageSquare className="h-4 w-4" /></span>
+                <h2 className="text-sm font-semibold">What should the prompt do?</h2>
               </div>
+              <ModelPicker selectedModel={selectedModel} onSelect={setSelectedModel} />
+            </div>
 
-              <div className="relative">
-                <textarea
-                  ref={textareaRef}
-                  placeholder="Describe your goal... e.g., 'A research assistant for quantum physics'"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  disabled={loading}
-                  className="w-full min-h-[80px] md:min-h-[100px] bg-transparent dark:text-white text-neutral-900 placeholder-neutral-300 dark:placeholder-white/5 text-lg md:text-xl px-0 py-1 resize-none focus:outline-none focus:ring-0 custom-scrollbar font-normal leading-relaxed"
-                />
+            <textarea
+              ref={textareaRef}
+              placeholder="Describe your goal, e.g. 'A research assistant for quantum physics'"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              disabled={loading}
+              aria-label="Describe your goal"
+              className="custom-scrollbar mt-4 min-h-[110px] w-full resize-none rounded-2xl border border-zinc-200/80 bg-zinc-50/60 px-4 py-3 text-base leading-relaxed text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white dark:border-white/[0.06] dark:bg-black/20 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-white/20 dark:focus:bg-black/30"
+            />
+
+            <div className="mt-4 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-orange-500" /> Powered by OpenRouter</span>
+                <span className="h-3 w-px bg-zinc-200 dark:bg-white/10" aria-hidden />
+                <span className="font-mono">8K+ context</span>
               </div>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between pt-4 md:pt-6 border-t dark:border-white/5 border-neutral-100 gap-4">
-                <div className="flex items-center gap-4 text-[10px] md:text-xs dark:text-white/30 text-neutral-400 font-medium overflow-hidden">
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <Zap className="w-3 h-3 text-orange-500" />
-                    Powered by OpenRouter
-                  </div>
-                  <div className="flex items-center gap-1.5 font-mono shrink-0">
-                    8K+ Context
-                  </div>
-                </div>
-
-                <Button
-                  onClick={handleGenerate}
-                  disabled={loading || !topic.trim()}
-                  className="bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black rounded-xl px-6 py-4 md:py-5 h-auto transition-all duration-300 shadow-xl shadow-orange-500/10 flex items-center justify-center gap-2.5 group"
-                >
-                  {loading ? (
-                    <div className="flex items-center gap-2.5">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider">{steps[currentStep]}</span>
-                    </div>
-                  ) : (
-                    <>
-                      <span className="text-[10px] md:text-[11px] font-black uppercase tracking-widest">Engineer Prompt</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </>
-                  )}
-                </Button>
-              </div>
+              <Button onClick={handleGenerate} disabled={loading || !topic.trim()} className={`${primaryButton} group h-auto`}>
+                {loading ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" /> {steps[currentStep]}</>
+                ) : (
+                  <>Generate prompt <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></>
+                )}
+              </Button>
             </div>
           </div>
 
           {error && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-4 md:mt-6 flex justify-center"
-            >
-              <div className="flex items-center gap-2 px-4 py-2 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs md:text-sm">
-                <X className="w-3.5 h-3.5" />
-                {error}
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 flex justify-center">
+              <div role="alert" className="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-600 dark:text-red-400">
+                <X className="h-4 w-4" /> {error}
               </div>
             </motion.div>
           )}
-        </motion.div>
+        </motion.section>
 
-        {/* Output Area */}
+        {/* Output */}
         <AnimatePresence mode="wait">
           {generatedPrompt ? (
-            <motion.div
-              key="result"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              className="max-w-4xl mx-auto"
-            >
-              <div className="bg-white dark:bg-[#0f0f0f] border border-neutral-200 dark:border-white/5 rounded-2xl md:rounded-[2rem] overflow-hidden shadow-[0_40px_100px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_40px_100px_-20px_rgba(0,0,0,0.8)] text-left">
-                {/* Visual Header */}
-                <div className="h-1 bg-gradient-to-r from-orange-600 via-orange-400 to-orange-600" />
-
-                {/* Control Bar */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between px-4 py-4 md:px-6 md:py-5 border-b dark:border-white/5 border-neutral-100 gap-4">
+            <motion.section key="result" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="mt-10" aria-label="Generated prompt">
+              <div className={`${surface} overflow-hidden text-left`}>
+                <div className="h-1 bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500" />
+                <div className="flex flex-col items-stretch justify-between gap-3 border-b border-zinc-200/80 px-4 py-4 sm:flex-row sm:items-center sm:px-6 dark:border-white/[0.06]">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-orange-500/5 dark:bg-white/5 flex items-center justify-center border border-orange-500/10 dark:border-white/10 shrink-0">
-                      <Wand2 className="w-4 h-4 text-orange-500" />
-                    </div>
-                    <div className="text-left">
-                      <h3 className="text-[10px] font-black uppercase tracking-widest dark:text-white/80 text-neutral-800">Optimized Blueprint</h3>
-                      <p className="text-[9px] dark:text-white/20 text-neutral-400 mt-0.5">Zero-shot instruction architecture</p>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400"><Wand2 className="h-4 w-4" /></span>
+                    <div>
+                      <h3 className="text-sm font-semibold">Your prompt</h3>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">Copy it into any AI chat, or save it as a file</p>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-2 sm:self-center self-end">
-                    <button
-                      onClick={handleGenerate}
-                      className="p-2.5 bg-neutral-100 dark:bg-white/5 hover:bg-neutral-200 dark:hover:bg-white/10 rounded-xl transition-all border border-neutral-200 dark:border-white/5 dark:text-white/40 text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
-                      title="Regenerate"
-                    >
-                      <RefreshCcw className="w-4 h-4" />
+                  <div className="flex items-center gap-2 self-end sm:self-center">
+                    <button type="button" onClick={handleGenerate} className={`${secondaryButton} px-2.5`} title="Regenerate" aria-label="Regenerate">
+                      <RefreshCcw className="h-4 w-4" />
                     </button>
                     <button
+                      type="button"
                       onClick={handleCopy}
-                      className={cn(
-                        "flex items-center gap-2 px-3 md:px-5 py-2.5 rounded-xl font-bold text-[10px] md:text-[11px] transition-all border",
-                        copyStatus
-                          ? "bg-green-600 text-white border-green-500"
-                          : "bg-neutral-100 dark:bg-white/5 hover:bg-neutral-200 dark:hover:bg-white/10 dark:text-white text-neutral-700 border-neutral-200 dark:border-white/10"
-                      )}
+                      className={cn(secondaryButton, copyStatus && "border-emerald-600 bg-emerald-600 text-white hover:text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:text-zinc-950")}
                     >
-                      {copyStatus ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                      <span className="hidden sm:inline">{copyStatus ? "Copied" : "Copy"}</span>
-                      <span className="sm:hidden">{copyStatus ? "Done" : "Copy"}</span>
+                      {copyStatus ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                      {copyStatus ? "Copied" : "Copy"}
                     </button>
-                    <button
-                      onClick={handleDownload}
-                      className="flex items-center gap-2 px-3 md:px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-[10px] md:text-[11px] transition-all"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      <span>Save</span>
+                    <button type="button" onClick={handleDownload} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90">
+                      <Download className="h-4 w-4" /> Save
                     </button>
                   </div>
                 </div>
-
-                {/* Content */}
-                <div className="px-5 py-6 md:px-12 md:py-10 max-h-[60vh] md:max-h-[70vh] overflow-y-auto custom-scrollbar selection:bg-orange-500/50 text-left">
-                  <div className="prose dark:prose-invert prose-orange max-w-none text-sm md:text-base">
+                <div className="custom-scrollbar max-h-[60vh] overflow-y-auto px-5 py-6 text-left selection:bg-orange-500/40 md:max-h-[70vh] md:px-10 md:py-8">
+                  <div className="prose prose-orange max-w-none text-sm md:text-base dark:prose-invert">
                     {formatPrompt(generatedPrompt)}
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </motion.section>
           ) : !loading && (
-            <motion.div
-              key="suggestions"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="mt-8 md:mt-12 text-center"
-            >
-              <div className="flex flex-wrap justify-center gap-2 md:gap-3">
+            <motion.div key="suggestions" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-8 text-center">
+              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Try one of these</p>
+              <div className="flex flex-wrap justify-center gap-2">
                 {[
                   "Senior Software Architect for Microservices",
                   "Ghostwriter for a Cyberpunk Sci-Fi Novel",
                   "Expert SEO Consultant for E-commerce",
                   "Advanced Python Educator for Kids"
-                ].map((s, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setTopic(s)}
-                    className="px-4 py-2.5 md:px-6 md:py-3 bg-neutral-200/50 dark:bg-white/5 hover:bg-orange-500/10 border border-neutral-200 dark:border-white/5 hover:border-orange-500/20 rounded-xl md:rounded-2xl text-neutral-500 dark:text-white/30 hover:text-orange-600 dark:hover:text-orange-400 transition-all text-[11px] md:text-sm font-medium"
-                  >
-                    {s}
+                ].map((s) => (
+                  <button key={s} type="button" onClick={() => setTopic(s)} className={chipClass(false)}>
+                    <Sparkles className="h-3.5 w-3.5 text-orange-500" /> {s}
                   </button>
                 ))}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-
-      </div>
-
+      </main>
 
       <style jsx global>{`
         .custom-scrollbar::-webkit-scrollbar {
@@ -480,9 +397,6 @@ export default function PromptGeneratorPage() {
         }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
           background: rgba(255, 255, 255, 0.1);
-        }
-        h2, h1, h3 {
-           font-family: var(--font-montserrat), sans-serif;
         }
       `}</style>
     </div>
