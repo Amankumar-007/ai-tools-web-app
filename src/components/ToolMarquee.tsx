@@ -6,19 +6,19 @@ import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 
 const ROW_1 = [
-  { name: "ChatGPT", domain: "openai.com", slug: "chatgpt" },
-  { name: "Claude", domain: "anthropic.com", slug: "claude" },
-  { name: "Gemini", domain: "google.com", slug: "gemini" },
-  { name: "Perplexity", domain: "perplexity.ai", slug: "perplexity" },
-  { name: "Midjourney", domain: "midjourney.com", slug: "midjourney" },
+  { name: "ChatGPT", icon: "/icons/models/chatgpt.svg", slug: "chatgpt" },
+  { name: "Claude", icon: "/icons/models/claude-color.svg", slug: "claude" },
+  { name: "Gemini", icon: "/icons/models/gemini-color.svg", slug: "gemini" },
+  { name: "Perplexity", icon: "/icons/models/perplexity-color.svg", slug: "perplexity" },
+  { name: "Midjourney", icon: "/icons/models/midjourney.svg", slug: "midjourney" },
 ];
 
 const ROW_2 = [
-  { name: "Mistral", domain: "mistral.ai", slug: "mistral-le-chat" },
-  { name: "Jasper", domain: "jasper.ai", slug: "jasper-ai" },
-  { name: "Copy.ai", domain: "copy.ai", slug: "copy-ai" },
-  { name: "Grok", domain: "x.ai", slug: "grok" },
-  { name: "Meta AI", domain: "meta.com", slug: "meta-ai" },
+  { name: "Mistral", icon: "/icons/models/mistral-color.svg", slug: "mistral-le-chat" },
+  { name: "Jasper", icon: "/logos/jasper-ai.webp", slug: "jasper-ai" },
+  { name: "Copy.ai", icon: "/logos/copy-ai.webp", slug: "copy-ai" },
+  { name: "Grok", icon: "/icons/models/grok.svg", slug: "grok" },
+  { name: "Meta AI", icon: "/icons/models/meta-color.svg", slug: "meta-ai" },
 ];
 
 // Each logo links to that tool's review page, so the home page passes visitors (and crawlers) straight into the
@@ -34,13 +34,14 @@ const LogoCard = ({ tool, copy }: { tool: (typeof ROW_1)[0]; copy: boolean }) =>
       <div className="relative flex-shrink-0">
         <div className="absolute inset-0 bg-red-500/10 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         <img
-          src={`https://www.google.com/s2/favicons?domain=${tool.domain}&sz=128`}
+          src={tool.icon}
           alt=""
           width={40}
           height={40}
           loading="lazy"
           decoding="async"
-          className="relative w-8 h-8 md:w-10 md:h-10 object-contain transition-all duration-500"
+          // Single-colour marks are black: flip them to white on the dark theme.
+          className={`relative w-8 h-8 md:w-10 md:h-10 object-contain transition-all duration-500 ${/\/(grok|midjourney)\.svg$/.test(tool.icon) ? "dark:invert" : ""}`}
         />
       </div>
       <span className="text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white font-bold text-base md:text-xl tracking-tight transition-colors duration-500 whitespace-nowrap">

@@ -32,10 +32,18 @@ function qrCell(x: number, y: number): boolean {
   return (x * 5 + y * 3 + x * y) % 4 < 2
 }
 
+// Every dark cell becomes one square of a single SVG path, so the picture is one element instead of 225.
+const QR_PATH = Array.from({ length: QR_SIZE * QR_SIZE }, (_, i) => [i % QR_SIZE, Math.floor(i / QR_SIZE)] as const)
+  .filter(([x, y]) => qrCell(x, y))
+  .map(([x, y]) => `M${x} ${y}h1v1h-1z`)
+  .join("")
+
 function MiniQr() {
   return (
-    <div className="grid h-14 w-14 shrink-0 rounded-md bg-white p-1.5 dark:bg-neutral-100" style={{ gridTemplateColumns: `repeat(${QR_SIZE}, 1fr)` }} aria-hidden="true">
-      {Array.from({ length: QR_SIZE * QR_SIZE }, (_, i) => <span key={i} className={qrCell(i % QR_SIZE, Math.floor(i / QR_SIZE)) ? "bg-neutral-950" : ""} />)}
+    <div className="h-14 w-14 shrink-0 rounded-md bg-white p-1.5 dark:bg-neutral-100" aria-hidden="true">
+      <svg viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`} className="h-full w-full" shapeRendering="crispEdges">
+        <path d={QR_PATH} className="fill-neutral-950" />
+      </svg>
     </div>
   )
 }

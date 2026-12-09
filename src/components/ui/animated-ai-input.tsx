@@ -11,27 +11,27 @@ const AI_MODELS = [
     {
         name: "ChatGPT",
         placeholder: "How can I help you today?",
-        icon: "https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com",
+        icon: "/icons/models/chatgpt.svg",
     },
     {
         name: "Claude",
         placeholder: "Ask me anything...",
-        icon: "https://www.google.com/s2/favicons?sz=64&domain=claude.ai",
+        icon: "/icons/models/claude-color.svg",
     },
     {
         name: "Gemini",
         placeholder: "What's on your mind?",
-        icon: "https://www.google.com/s2/favicons?sz=64&domain=gemini.google.com",
+        icon: "/icons/models/gemini-color.svg",
     },
     {
         name: "Perplexity",
         placeholder: "Search anything...",
-        icon: "https://www.google.com/s2/favicons?sz=64&domain=perplexity.ai",
+        icon: "/icons/models/perplexity-color.svg",
     },
     {
         name: "DeepSeek",
         placeholder: "Translate this paragraph into French",
-        icon: "https://www.google.com/s2/favicons?sz=64&domain=deepseek.com",
+        icon: "/icons/models/deepseek-color.svg",
     },
 ];
 

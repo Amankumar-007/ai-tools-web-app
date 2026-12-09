@@ -129,9 +129,13 @@ export default function FAQSection() {
               return (
                 <div 
                   key={idx}
+                  // Teaser rows behind "Load more" fade out with a mask (not opacity) and are hidden from
+                  // screen readers and keyboard; the button reveals them as real content.
+                  aria-hidden={isBlurred || undefined}
+                  inert={isBlurred || undefined}
                   className={`flex gap-4 group transition-all duration-500 ${
                     isBlurred 
-                      ? 'blur-[2px] opacity-20 pointer-events-none select-none' 
+                      ? 'blur-[2px] pointer-events-none select-none [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.3),transparent)]' 
                       : 'cursor-pointer'
                   }`}
                   onClick={() => !isBlurred && toggleFAQ(idx)}

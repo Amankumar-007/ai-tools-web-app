@@ -288,7 +288,7 @@ export function TestimonialSection() {
         <motion.div
           className="absolute bottom-4 left-5 sm:bottom-8 sm:left-8 flex items-center gap-2"
           initial={{ opacity: 0 }}
-          animate={{ opacity: isHovered ? 0.4 : 0.2 }}
+          animate={{ opacity: isHovered ? 1 : 0.85 }}
           transition={motionFade}
         >
           <span className="text-[10px] text-neutral-600 dark:text-neutral-400 uppercase tracking-widest font-mono"><span className="sm:hidden">Tap for next</span><span className="hidden sm:inline">Click anywhere</span></span>

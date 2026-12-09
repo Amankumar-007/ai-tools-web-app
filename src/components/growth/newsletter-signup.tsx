@@ -102,7 +102,7 @@ export function NewsletterSignup({
         </form>
       )}
       {state === "error" && <p role="alert" className="mt-2 text-sm text-red-500">{message}</p>}
-      {state !== "done" && <p className={cn("mt-2 text-xs", footer ? "text-neutral-500" : dark ? "text-white/40" : "text-zinc-500")}>No spam. One-click unsubscribe.</p>}
+      {state !== "done" && <p className={cn("mt-2 text-xs", footer ? "text-neutral-400 dark:text-neutral-600" : dark ? "text-white/40" : "text-zinc-500")}>No spam. One-click unsubscribe.</p>}
     </div>
   )
 }

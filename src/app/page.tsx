@@ -127,7 +127,7 @@ export default function Home() {
           <h1 className="text-[2.15rem] xs:text-3xl sm:text-4xl md:text-5xl lg:text-[3.8rem] font-bold tracking-tight mb-3 sm:mb-4 max-w-4xl mx-auto leading-[1.16] sm:leading-[1.15] text-neutral-950 dark:text-white">
             <span className="block sm:inline">Everything AI. </span>
             <span className="inline-block">
-              With<span className="inline-flex items-center justify-center align-middle mx-[0.02em] -translate-y-[0.05em]"><img src="/logo.png" alt="" aria-hidden="true" width={44} height={44} fetchPriority="high" className="w-[0.72em] h-[0.72em] object-contain inline-block" /><span className="sr-only">o</span></span>ut the{" "}
+              With<span className="inline-flex items-center justify-center align-middle mx-[0.02em] -translate-y-[0.05em]"><img src="/logo-128.webp" alt="" aria-hidden="true" width={44} height={44} fetchPriority="high" className="w-[0.72em] h-[0.72em] object-contain inline-block" /><span className="sr-only">o</span></span>ut the{" "}
             </span>{" "}
             <span className="relative inline-block whitespace-nowrap font-serif italic font-normal text-blue-600 dark:text-blue-400 px-1 sm:px-2">
               47 Open Tabs.
@@ -302,20 +302,29 @@ export default function Home() {
           )}
         </motion.div>
         {/* <WorkflowSection /> */}
-        <VeniceSection />
+        {/* Below-the-fold blocks skip layout and paint until they near the screen; their HTML is still sent in full. */}
+        <div className="[content-visibility:auto] [contain-intrinsic-size:auto_2300px]">
+          <VeniceSection />
+        </div>
         {/* <FeatureStepsDemo /> */}
       </main>
 
 
       <main className="w-full">
 
-        <AgentManager />
-        <section className="w-full bg-neutral-50/50 dark:bg-neutral-900/10 py-8 sm:py-10 border-y border-neutral-100 dark:border-neutral-800/50">
+        <div className="[content-visibility:auto] [contain-intrinsic-size:auto_1000px]">
+          <AgentManager />
+        </div>
+        <section className="w-full bg-neutral-50/50 dark:bg-neutral-900/10 py-8 sm:py-10 border-y border-neutral-100 dark:border-neutral-800/50 [content-visibility:auto] [contain-intrinsic-size:auto_560px]">
           <TestimonialSection />
         </section>
 
-        <FAQSection />
-        <Footer />
+        <div className="[content-visibility:auto] [contain-intrinsic-size:auto_900px]">
+          <FAQSection />
+        </div>
+        <div className="[content-visibility:auto] [contain-intrinsic-size:auto_1100px]">
+          <Footer />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}

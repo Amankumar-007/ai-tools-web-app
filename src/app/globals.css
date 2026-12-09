@@ -209,16 +209,6 @@
   }
 }
 
-.page-enter {
-  animation: page-enter var(--motion-quick) var(--motion-fade);
-}
-
-@keyframes page-enter {
-  /* Starts visible enough that the main content counts as painted at once, instead of after the fade. */
-  from { opacity: 0.4; }
-  to { opacity: 1; }
-}
-
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;

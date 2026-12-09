@@ -84,7 +84,7 @@ export default function Footer() {
           {/* Minimalist Nav */}
           <div className="grid w-full grid-cols-2 gap-x-6 gap-y-10 md:flex md:w-auto md:flex-wrap md:gap-x-20 md:gap-y-12">
             <div className="space-y-3 md:space-y-6">
-              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-600">Product</h4>
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-600">Product</h4>
               <div className="flex flex-col gap-0.5 md:gap-4">
                 {links.map((link) => (
                   <Link
@@ -100,7 +100,7 @@ export default function Footer() {
             </div>
 
             <div className="space-y-3 md:space-y-6">
-              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-600">Daily Tools</h4>
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-600">Daily Tools</h4>
               <div className="flex flex-col gap-0.5 md:gap-4">
                 {FEATURED_DAILY_TOOLS.slice(0, 8).map((tool) => (
                   <Link
@@ -116,7 +116,7 @@ export default function Footer() {
             </div>
 
             <div className="space-y-3 md:space-y-6">
-              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-600">Connect</h4>
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-600">Connect</h4>
               <div className="flex flex-col gap-0.5 md:gap-4">
                 {socials.map((social, i) => (
                   <a
