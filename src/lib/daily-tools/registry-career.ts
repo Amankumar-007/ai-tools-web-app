@@ -7,13 +7,13 @@ const AI_EDGE = ['12 languages incl. Hinglish', 'One-click refine', 'History sta
 
 export const CAREER_TOOLS: Array<Omit<DailyTool, 'color'>> = [
   {
-    slug: 'resume-builder', name: 'Resume Builder', tagline: 'Design a resume in 6 looks, with a live preview. PDF and Word.', category: 'Career & Resume', kind: 'local', icon: 'FileUser',
-    description: 'Build a professional resume in minutes: six designs, your choice of colour and font, live A4 preview, one-click PDF and Word download. Free, no sign-up, nothing uploaded.',
+    slug: 'resume-builder', promise: 'Free, No Watermark', privacy: 'Your resume is made in your browser and saved only on your device. The optional AI writing help sends only the text for that box, never your name or contact details.', name: 'Resume Builder', tagline: 'Design a resume in 6 looks, with a live preview. PDF and Word.', category: 'Career & Resume', kind: 'local', icon: 'FileUser',
+    description: 'Build a professional resume in minutes: six designs, your choice of colour and font, live A4 preview, one-click PDF and Word download, and optional AI help with the wording. Free, no watermark.',
     keywords: ['resume builder', 'free resume maker', 'resume maker India', 'CV maker', 'resume templates', 'resume PDF download', 'fresher resume format', 'ATS friendly resume'],
-    edge: [...PRIVATE, '6 designs, any colour', 'Real text PDF, clickable links', 'Word download too'],
+    edge: ['Saved only on your device', 'No sign-in to build and download', '6 designs, any colour', 'Real text PDF, clickable links', 'Word download too'],
     intro: [
       'Fill in your details once and see your resume update live as an A4 page. Pick one of six designs (Classic, Modern, Banner, Sidebar, Minimal or Executive), choose a colour and a font, and download it as a PDF or an editable Word file. There is no watermark, no sign-up and no payment.',
-      'The PDF is made of real, selectable text, not a picture, so job portals and recruiters can read it, and your email, phone and LinkedIn links are clickable. Your resume is made inside your browser and saved only on your device: nothing is uploaded. Freshers can show education first; the page suggests fixes such as adding numbers to your bullet points.',
+      'The PDF is made of real, selectable text, not a picture, so job portals and recruiters can read it, and your email, phone and LinkedIn links are clickable. Your resume is made inside your browser and saved only on your device. If you want help with the wording, sign in and press an AI button to draft your summary, sharpen a job\'s points or pull out your skills: only that text is sent, never your name or contact details. Freshers can show education first; the page suggests fixes such as adding numbers to your bullet points.',
     ],
     steps: [
       { title: 'Choose a design and colour', text: 'Click a look, pick a colour, and choose compact, normal or roomy spacing.' },
@@ -22,7 +22,7 @@ export const CAREER_TOOLS: Array<Omit<DailyTool, 'color'>> = [
     ],
     faqs: [
       { question: 'Will job portals and ATS software read this resume?', answer: 'The PDF contains real text in a normal reading order, which is what most systems need. Single-column designs (Classic, Modern, Banner, Minimal, Executive) are the safest. The two-column Sidebar design is read less reliably by some portals, so use a single-column one for online applications.' },
-      { question: 'Is it really free? Is there a watermark?', answer: 'Yes, it is free, with no watermark and no account. Your resume never leaves your device.' },
+      { question: 'Is it really free? Is there a watermark?', answer: 'Yes, it is free, with no watermark. You need no account to build and download a resume; only the optional AI writing help asks you to sign in. Your resume stays on your device unless you press an AI button, and then only the text for that box is sent, without your name or contact details.' },
       { question: 'Can I write in Hindi or another Indian language?', answer: 'The PDF designs use standard fonts that draw English and other Western letters only, and the page warns you if a character cannot be drawn. The Word download keeps every script, so use it for Hindi, Tamil and others.' },
       { question: 'Is my resume saved?', answer: 'It is saved in this browser on this device only, so you can come back to it. Clearing your browser data removes it. Download a copy of anything important.' },
       { question: 'How long should my resume be?', answer: 'One page is best for up to about 10 years of experience, and two pages at most for senior roles. The page tells you if you run over and offers a compact spacing option.' },

@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { motionReveal } from "@/lib/motion";
-import { authFetch } from "@/lib/auth-fetch";
-import { escapeHtml } from "@/lib/security/html";
+import { postAiTool } from "@/lib/ai-tool-request";
+import { useDraft } from "@/lib/use-draft";
+import { countWords, MAX_QUESTION_CHARS, MAX_SUMMARY_CHARS, MIN_SUMMARY_CHARS, readingMinutes, type SummaryFeature, type SummaryLength, type SummaryStyle } from "@/lib/ai/summarize";
+import { LANGUAGES } from "@/lib/daily-tools/languages";
+import AiToolNotice from "@/components/AiToolNotice";
 import ToolPageNavbar from "@/components/ToolPageNavbar";
-import { fieldClass, gradientText, HeroPill, PageBackdrop, pageShell, primaryButton, secondaryButton, surface } from "@/components/ui/page-chrome";
+import { chipClass, fieldClass, gradientText, HeroPill, PageBackdrop, pageShell, primaryButton, secondaryButton, surface } from "@/components/ui/page-chrome";
 import {
   FileText,
   Sparkles,
@@ -16,16 +21,19 @@ import {
   Check,
   X,
   ChevronLeft,
-  Edit3,
+  Download,
+  HelpCircle,
   LucideIcon,
+  RefreshCcw,
   Upload,
   Loader2,
 } from "lucide-react";
 import SummarizationFileUploader from "@/components/SummarizationFileUploader";
 
+const TomatoMarkdown = dynamic(() => import("@/components/TomatoMarkdown"), { loading: () => null });
+
 // Types
-type SummaryType = "general" | "bullet" | "executive" | "academic";
-type FeatureId = "summary" | "keywords" | "questions" | "analysis";
+type FeatureId = Exclude<SummaryFeature, "ask">;
 type Feature = {
   id: FeatureId;
   name: string;
@@ -34,8 +42,8 @@ type Feature = {
   color: string;
 };
 
-type ResultsState = Record<FeatureId, string | undefined>;
-type LoadingState = Record<FeatureId, boolean | undefined>;
+type Answer = { result: string; words: number; sourceWords: number };
+type QuestionAnswer = { question: string; answer: string };
 
 const features: Feature[] = [
   {
@@ -68,161 +76,115 @@ const features: Feature[] = [
   },
 ];
 
-const summaryTypes: { value: SummaryType; label: string }[] = [
-  { value: "general", label: "General Summary" },
-  { value: "bullet", label: "Bullet Points" },
-  { value: "executive", label: "Executive Summary" },
-  { value: "academic", label: "Academic Summary" },
+const summaryTypes: { value: SummaryStyle; label: string }[] = [
+  { value: "general", label: "General summary" },
+  { value: "bullet", label: "Bullet points" },
+  { value: "executive", label: "Executive summary" },
+  { value: "academic", label: "Academic summary" },
+  { value: "simple", label: "Explain simply" },
+];
+const lengths: { value: SummaryLength; label: string }[] = [
+  { value: "short", label: "Short" },
+  { value: "medium", label: "Medium" },
+  { value: "detailed", label: "Detailed" },
 ];
 
-const initialResultsState: ResultsState = {
-  summary: undefined,
-  keywords: undefined,
-  questions: undefined,
-  analysis: undefined,
-};
-
-const initialLoadingState: LoadingState = {
-  summary: false,
-  keywords: false,
-  questions: false,
-  analysis: false,
-};
-
 export default function SummarizationPage() {
-  // --- Summarization State & Logic ---
-  const [inputText, setInputText] = useState<string>("");
-  const [results, setResults] = useState<ResultsState>(initialResultsState);
-  const [loading, setLoading] = useState<LoadingState>(initialLoadingState);
-  const [activeFeature, setActiveFeature] = useState<FeatureId | null>(null);
-  const [summaryType, setSummaryType] = useState<SummaryType>("general");
-  const [copied, setCopied] = useState<FeatureId | "">("");
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
+  const [inputText, setInputText] = useDraft("tomato_summarizer_text");
+  const [view, setView] = useState<"form" | "result">("form");
+  const [results, setResults] = useState<Partial<Record<FeatureId, Answer>>>({});
+  const [questions, setQuestions] = useState<QuestionAnswer[]>([]);
+  const [question, setQuestion] = useState("");
+  const [busy, setBusy] = useState<SummaryFeature | null>(null);
+  const [activeFeature, setActiveFeature] = useState<FeatureId>("summary");
+  const [summaryType, setSummaryType] = useState<SummaryStyle>("general");
+  const [length, setLength] = useState<SummaryLength>("medium");
+  const [language, setLanguage] = useState("auto");
+  const [copied, setCopied] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<Array<{ name: string; type: 'pdf' | 'text'; text: string }>>([]);
   const [showFileUploader, setShowFileUploader] = useState<boolean>(false);
-  const [status, setStatus] = useState<"idle" | "extracting" | "processing" | "completed" | "error">("idle");
-  const [error, setError] = useState<string | null>(null);
-  const [processingStep, setProcessingStep] = useState<string>("");
+  const [error, setError] = useState<unknown>(null);
+  const request = useRef<AbortController | null>(null);
+
+  const wordCount = countWords(inputText);
+  const tooLong = inputText.trim().length > MAX_SUMMARY_CHARS;
+  const tooShort = inputText.trim().length < MIN_SUMMARY_CHARS;
 
   const handleFileUpload = (text: string, fileType: 'pdf' | 'text', fileName: string) => {
     setUploadedFiles(prev => [...prev, { name: fileName, type: fileType, text }]);
     setInputText(prev => prev + (prev ? '\n\n' : '') + text);
     setShowFileUploader(false);
-  };
-
-  const handleFileUploadError = (error: string) => {
-    setError(error);
-    setStatus("error");
+    setError(null);
   };
 
   const removeUploadedFile = (index: number) => {
     const file = uploadedFiles[index];
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
-
-    // Remove the file's content from the input text
-    const fileTextRegex = new RegExp(`\\[.*${file.name}.*\\][\\s\\S]*?(?=\\[|$)`, 'g');
-    setInputText(prev => prev.replace(fileTextRegex, '').trim());
+    // Take the file's own text back out; anything typed around it stays.
+    setInputText(prev => prev.split(file.text).join('').replace(/\n{3,}/g, '\n\n').trim());
   };
 
-  const handleProcess = async (featureId: FeatureId): Promise<void> => {
-    if (!inputText.trim() && uploadedFiles.length === 0) {
-      setError("Please enter some text or upload a file to process");
-      return;
-    }
-
-    setLoading((prev) => ({ ...prev, [featureId]: true }));
-    setActiveFeature(featureId);
-    setSidebarOpen(true);
-    setStatus("processing");
+  const run = async (feature: SummaryFeature, ask = ""): Promise<void> => {
+    if (busy) return;
+    if (tooShort) { setError("Add at least a paragraph of text, or upload a file."); return; }
+    if (tooLong) { setError(`That text is too long. The limit is ${MAX_SUMMARY_CHARS.toLocaleString()} characters (about 40 pages). Try one part at a time.`); return; }
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(feature);
     setError(null);
-
-    // Set processing steps for better UX
-    const steps = {
-      summary: ["Analyzing content...", "Generating summary...", "Formatting results..."],
-      keywords: ["Extracting text...", "Identifying keywords...", "Organizing terms..."],
-      questions: ["Understanding content...", "Formulating questions...", "Reviewing questions..."],
-      analysis: ["Scanning content...", "Analyzing themes...", "Generating insights..."]
-    };
-
-    const currentSteps = steps[featureId] || ["Processing..."];
-    let stepIndex = 0;
-
-    const stepInterval = setInterval(() => {
-      if (stepIndex < currentSteps.length) {
-        setProcessingStep(currentSteps[stepIndex]);
-        stepIndex++;
+    if (feature !== "ask") setActiveFeature(feature);
+    try {
+      const answer = await postAiTool<Answer>("/api/summarize", { text: inputText, feature, summaryType, length, language, question: ask || undefined }, controller.signal);
+      if (feature === "ask") {
+        setQuestions(prev => [...prev, { question: ask, answer: answer.result }]);
+        setQuestion("");
       } else {
-        clearInterval(stepInterval);
+        setResults(prev => ({ ...prev, [feature]: answer }));
       }
-    }, 800);
-
-    try {
-      const res = await authFetch("/api/summarize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: inputText,
-          feature: featureId,
-          summaryType: featureId === "summary" ? summaryType : undefined
-        }),
-      });
-
-      clearInterval(stepInterval);
-      setProcessingStep("Finalizing...");
-
-      if (!res.ok) {
-        const errBody = await res.json().catch(() => ({}));
-        throw new Error(errBody.error || "AI processing failed");
-      }
-
-      const data = await res.json();
-      setResults((prev) => ({ ...prev, [featureId]: data.result }));
-      setStatus("completed");
-      setProcessingStep("");
-    } catch (error) {
-      clearInterval(stepInterval);
-      console.error("Error processing:", error);
-      setError((error instanceof Error && error.message) || "Error processing text. Please try again.");
-      setStatus("error");
-      setProcessingStep("");
+      setView("result");
+    } catch (cause) {
+      if (!controller.signal.aborted) setError(cause);
     } finally {
-      setLoading((prev) => ({ ...prev, [featureId]: false }));
+      if (request.current === controller) { request.current = null; setBusy(null); }
     }
   };
 
-  const copyToClipboard = async (
-    text: string,
-    id: FeatureId | ""
-  ): Promise<void> => {
+  const cancel = () => { request.current?.abort(); request.current = null; setBusy(null); };
+
+  /** Open a result that is already there, or make it. */
+  const openFeature = (feature: FeatureId) => {
+    if (results[feature]) { setActiveFeature(feature); setError(null); } else void run(feature);
+  };
+
+  // A different text or different settings make the old answers wrong, so going back clears them.
+  const backToText = () => { cancel(); setResults({}); setQuestions([]); setError(null); setView("form"); };
+
+  const startOver = () => { backToText(); setInputText(""); setUploadedFiles([]); };
+
+  const currentFeature = features.find((f) => f.id === activeFeature)!;
+  const current = results[activeFeature];
+
+  const copyResult = async () => {
+    if (!current) return;
     try {
-      await navigator.clipboard.writeText(text);
-      setCopied(id);
-      setTimeout(() => setCopied(""), 2000);
-    } catch (err) {
-      console.error("Failed to copy text:", err);
+      await navigator.clipboard.writeText(current.result);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Couldn't copy. Select the text and copy it instead.");
     }
   };
 
-  const closeSidebar = (): void => {
-    setSidebarOpen(false);
-    setActiveFeature(null);
+  const downloadResults = () => {
+    const parts = features.filter((f) => results[f.id]).map((f) => `# ${f.name}\n\n${results[f.id]!.result}`);
+    if (questions.length) parts.push(`# Your questions\n\n${questions.map((q) => `**${q.question}**\n\n${q.answer}`).join("\n\n")}`);
+    const url = URL.createObjectURL(new Blob([parts.join("\n\n---\n\n")], { type: "text/markdown" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "tomatoai-summary.md";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-
-  const resetAnalysis = () => {
-    setInputText("");
-    setResults(initialResultsState);
-    setUploadedFiles([]);
-    setStatus("idle");
-    setError(null);
-    setSidebarOpen(false);
-    setActiveFeature(null);
-  };
-
-  const currentFeature = features.find((f) => f.id === activeFeature);
-  const currentResult = activeFeature ? results[activeFeature] : undefined;
-  const wordCount = inputText.trim()
-    ? inputText.trim().split(/\s+/).filter(Boolean).length
-    : 0;
 
   return (
     <div className={pageShell}>
@@ -232,7 +194,7 @@ export default function SummarizationPage() {
       {/* --- Main Content with Modern & Orange Styling --- */}
       <main className="relative mx-auto max-w-7xl px-5 pb-24 pt-32 sm:pt-36">
 
-        {status === "idle" || status === "error" ? (
+        {view === "form" && !busy ? (
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -245,7 +207,7 @@ export default function SummarizationPage() {
                 Summarize any content <span className={gradientText}>with AI precision.</span>
               </h1>
               <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
-                Upload PDFs or paste text to get instant summaries, extract keywords, generate questions, and analyze content.
+                Upload a PDF or Word file, or paste text. Get a summary, keywords, study questions or an analysis, then ask your own questions, in 12 languages.
               </p>
             </motion.div>
 
@@ -262,18 +224,6 @@ export default function SummarizationPage() {
                       Enter your content
                     </h2>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                      <select
-                        value={summaryType}
-                        onChange={(e) => setSummaryType(e.target.value as SummaryType)}
-                        aria-label="Summary style"
-                        className={`${fieldClass} h-11 cursor-pointer sm:w-48 dark:[color-scheme:dark]`}
-                      >
-                        {summaryTypes.map((type) => (
-                          <option key={type.value} value={type.value}>
-                            {type.label}
-                          </option>
-                        ))}
-                      </select>
                       <button
                         onClick={() => setShowFileUploader(true)}
                         className={`${secondaryButton} h-11 whitespace-nowrap`}
@@ -322,8 +272,32 @@ export default function SummarizationPage() {
                   />
 
                   <div className="mt-3 text-xs text-zinc-500 dark:text-zinc-400 flex flex-col sm:flex-row justify-between gap-1 overflow-hidden">
-                    <span className="truncate">{inputText.length.toLocaleString()} characters • {wordCount.toLocaleString()} words</span>
+                    <span className={tooLong ? "font-medium text-red-600 dark:text-red-400" : "truncate"}>
+                      {inputText.length.toLocaleString()}{tooLong && ` of ${MAX_SUMMARY_CHARS.toLocaleString()}`} characters • {wordCount.toLocaleString()} words{wordCount > 0 && ` • ${readingMinutes(wordCount)} min read`}
+                    </span>
                     {uploadedFiles.length > 0 && <span className="font-medium text-orange-600 dark:text-orange-400">{uploadedFiles.length} file(s) uploaded</span>}
+                  </div>
+
+                  <div className="mt-5 grid gap-3 border-t border-zinc-200/80 pt-5 dark:border-white/[0.06] sm:grid-cols-3">
+                    <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      Summary style
+                      <select value={summaryType} onChange={(e) => setSummaryType(e.target.value as SummaryStyle)} className={`${fieldClass} mt-1.5 cursor-pointer dark:[color-scheme:dark]`}>
+                        {summaryTypes.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
+                      </select>
+                    </label>
+                    <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      Summary length
+                      <select value={length} onChange={(e) => setLength(e.target.value as SummaryLength)} className={`${fieldClass} mt-1.5 cursor-pointer dark:[color-scheme:dark]`}>
+                        {lengths.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                      </select>
+                    </label>
+                    <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      Answer language
+                      <select value={language} onChange={(e) => setLanguage(e.target.value)} className={`${fieldClass} mt-1.5 cursor-pointer dark:[color-scheme:dark]`}>
+                        <option value="auto">Same as the text</option>
+                        {LANGUAGES.map((item) => <option key={item.id} value={item.id}>{item.label}{item.native !== item.label ? ` (${item.native})` : ""}</option>)}
+                      </select>
+                    </label>
                   </div>
                 </div>
               ) : (
@@ -343,27 +317,13 @@ export default function SummarizationPage() {
                   </div>
                   <SummarizationFileUploader
                     onFileProcessed={handleFileUpload}
-                    onError={handleFileUploadError}
+                    onError={(message) => { setError(message); setShowFileUploader(false); }}
                   />
                 </div>
               )}
             </motion.div>
 
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                className="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300"
-              >
-                <svg className="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <div>
-                  <h4 className="font-semibold">Processing failed</h4>
-                  <p className="text-sm">{error}</p>
-                </div>
-              </motion.div>
-            )}
+            <AiToolNotice error={error} className="mb-6" />
 
             {/* Features Grid - Responsive columns */}
             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Choose what to do</p>
@@ -371,8 +331,8 @@ export default function SummarizationPage() {
               {features.map((feature) => (
                 <motion.button
                   key={feature.id}
-                  onClick={() => handleProcess(feature.id)}
-                  disabled={!inputText.trim() && uploadedFiles.length === 0}
+                  onClick={() => void run(feature.id)}
+                  disabled={tooShort}
                   className={`${surface} group p-4 text-center transition-colors hover:border-zinc-300 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:border-white/15 md:p-5`}
                   type="button"
                   whileHover={{ y: -2 }}
@@ -405,8 +365,8 @@ export default function SummarizationPage() {
                   )
                 },
                 {
-                  title: "PDF Support",
-                  desc: "Extract and analyze text directly from PDF documents.",
+                  title: "PDF and Word files",
+                  desc: "Reads the text of PDF, Word and text files, up to about 40 pages at a time.",
                   icon: (
                     <svg className="h-5 w-5" aria-hidden fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -414,8 +374,8 @@ export default function SummarizationPage() {
                   )
                 },
                 {
-                  title: "Multiple Analysis Types",
-                  desc: "Summaries, keywords, questions, and deep content analysis.",
+                  title: "Ask your document",
+                  desc: "Follow up with your own questions and get answers quoted from the text.",
                   icon: (
                     <svg className="h-5 w-5" aria-hidden fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -440,133 +400,78 @@ export default function SummarizationPage() {
               ))}
             </div>
           </div>
-        ) : status === "processing" ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={motionReveal}
-            className="max-w-2xl mx-auto"
-          >
-            <div className={`${surface} p-6 md:p-8`} aria-live="polite">
-              <div className="text-center">
-                <div className="relative w-16 h-16 md:w-20 md:h-20 mx-auto mb-6">
-                  <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-rose-500 rounded-full animate-pulse opacity-20"></div>
-                  <div className="relative w-full h-full bg-gradient-to-r from-orange-500 to-rose-500 rounded-full flex items-center justify-center">
-                    <Loader2 className="w-8 h-8 md:w-10 md:h-10 text-white animate-spin" />
-                  </div>
-                </div>
-
-                <h2 className="mb-3 text-xl font-semibold tracking-tight">
-                  {currentFeature?.name} in Progress
-                </h2>
-
-                <div className="space-y-3">
-                  <div className="flex items-center justify-center space-x-2">
-                    <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                    <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                    <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-                  </div>
-
-                  <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-400 font-medium">
-                    {processingStep || "Initializing..."}
-                  </p>
-
-                  <div className="w-full bg-zinc-200 dark:bg-zinc-700 rounded-full h-2 overflow-hidden">
-                    <motion.div
-                      className="h-full bg-gradient-to-r from-orange-500 to-rose-500 rounded-full"
-                      initial={{ width: "0%" }}
-                      animate={{ width: "90%" }}
-                      transition={{ duration: 3, ease: "easeInOut" }}
-                    />
-                  </div>
-
-                  <p className="text-[10px] md:text-xs text-zinc-500 dark:text-zinc-500 mt-4">
-                    This usually takes a few seconds...
-                  </p>
-                </div>
+        ) : view === "form" ? (
+          <div className="mx-auto max-w-2xl">
+            <div className={`${surface} p-8 text-center md:p-12`} aria-live="polite">
+              <div className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-r from-orange-500 to-rose-500">
+                <Loader2 className="h-8 w-8 animate-spin text-white" aria-hidden />
               </div>
+              <h2 className="text-xl font-semibold tracking-tight">Reading {wordCount.toLocaleString()} words</h2>
+              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Usually 5 to 20 seconds. Long documents can take up to a minute.</p>
+              <button type="button" onClick={cancel} className={`${secondaryButton} mt-6`}>Cancel</button>
             </div>
-          </motion.div>
-        ) : status === "completed" && currentResult ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={motionReveal}
-            className="max-w-6xl mx-auto"
-          >
-            <div className="flex flex-col md:flex-row gap-4 md:justify-between md:items-center mb-6 md:mb-8">
-              <button
-                type="button"
-                onClick={resetAnalysis}
-                className={secondaryButton}
-              >
-                <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
-                Analyze Another
-              </button>
-              <h2 className="text-2xl font-semibold tracking-tight">
-                {currentFeature?.name} results
-              </h2>
+          </div>
+        ) : (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={motionReveal} className="mx-auto max-w-4xl">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onClick={backToText} className={secondaryButton}><ChevronLeft className="h-4 w-4" aria-hidden /> Edit text or settings</button>
+              <button type="button" onClick={startOver} className={secondaryButton}>Start with new text</button>
             </div>
 
-            <div className={`${surface} p-4 md:p-8`}>
-              <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
-                <div className="flex items-center space-x-3">
-                  {currentFeature && (
-                    <div
-                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${currentFeature.color}`}
-                    >
-                      <currentFeature.icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
-                    </div>
-                  )}
-                  <div>
-                    <h3 className="text-lg font-semibold">
-                      {activeFeature === "summary"
-                        ? `${summaryType.charAt(0).toUpperCase() +
-                        summaryType.slice(1)
-                        } Summary`
-                        : currentFeature?.name}
-                    </h3>
-                    <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400">
-                      {currentFeature?.description}
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => currentResult && copyToClipboard(currentResult, activeFeature!)}
-                  className={primaryButton}
-                  type="button"
-                >
-                  {copied === activeFeature ? (
-                    <>
-                      <Check className="h-4 w-4" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      <span>Copy result</span>
-                    </>
-                  )}
+            <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="What to show">
+              {features.map((feature) => (
+                <button key={feature.id} type="button" aria-pressed={activeFeature === feature.id} disabled={busy !== null} onClick={() => openFeature(feature.id)} className={chipClass(activeFeature === feature.id)}>
+                  {busy === feature.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : results[feature.id] ? <Check className="h-3.5 w-3.5" aria-hidden /> : <feature.icon className="h-3.5 w-3.5" aria-hidden />}
+                  {feature.name}
                 </button>
-              </div>
-
-              <div className="prose prose-gray dark:prose-invert max-w-none">
-                <div
-                  className="rounded-2xl border border-zinc-200/80 bg-zinc-50 p-4 text-sm leading-relaxed text-zinc-800 dark:border-white/[0.06] dark:bg-black/30 dark:text-zinc-200 md:p-6 md:text-base"
-                  dangerouslySetInnerHTML={{
-                    __html: escapeHtml(currentResult)
-                      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-orange-600 dark:text-orange-400">$1</strong>')
-                      .replace(/_(.*?)_/g, '<u>$1</u>')
-                      .replace(/^(\d+\.\s)/gm, '<span class="font-bold text-orange-600">$1</span>')
-                      .replace(/^(•\s|●\s)/gm, '<span class="text-orange-500 font-bold">•</span> ')
-                      .replace(/\n/g, '<br />')
-                  }}
-                />
-              </div>
+              ))}
             </div>
+
+            <AiToolNotice error={error} className="mb-4" onRetry={question.trim() ? undefined : () => void run(activeFeature)} />
+
+            <section className={`${surface} p-5 md:p-8`} aria-label={`${currentFeature.name} result`} aria-busy={busy === activeFeature}>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold">{activeFeature === "summary" ? summaryTypes.find((t) => t.value === summaryType)!.label : currentFeature.name}</h2>
+                  {current && activeFeature === "summary" && current.sourceWords > current.words && (
+                    <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+                      {current.sourceWords.toLocaleString()} words down to {current.words.toLocaleString()}
+                      {readingMinutes(current.sourceWords) > readingMinutes(current.words) && `, saving about ${readingMinutes(current.sourceWords) - readingMinutes(current.words)} min of reading`}
+                    </p>
+                  )}
+                </div>
+                {current && (
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => void run(activeFeature)} disabled={busy !== null} className={`${secondaryButton} px-3`} title="Write it again" aria-label="Write it again"><RefreshCcw className="h-4 w-4" aria-hidden /></button>
+                    <button type="button" onClick={downloadResults} className={`${secondaryButton} px-3`} title="Download everything" aria-label="Download everything"><Download className="h-4 w-4" aria-hidden /></button>
+                    <button type="button" onClick={copyResult} className={primaryButton}>{copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}{copied ? "Copied" : "Copy"}</button>
+                  </div>
+                )}
+              </div>
+              {busy === activeFeature ? (
+                <div className="flex items-center gap-3 py-10 text-sm text-zinc-500 dark:text-zinc-400" aria-live="polite"><Loader2 className="h-5 w-5 animate-spin text-orange-500" aria-hidden /> Working on it...</div>
+              ) : current ? (
+                <div className="text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-200 [&_h3]:text-base [&_h3]:font-semibold"><TomatoMarkdown content={current.result} /></div>
+              ) : (
+                <p className="py-6 text-sm text-zinc-500 dark:text-zinc-400">Nothing here yet.</p>
+              )}
+            </section>
+
+            <section className={`${surface} mt-4 p-5 md:p-8`} aria-labelledby="ask-heading">
+              <h2 id="ask-heading" className="flex items-center gap-2 text-lg font-semibold"><HelpCircle className="h-5 w-5 text-orange-500" aria-hidden /> Ask about this text</h2>
+              {questions.map((item, index) => (
+                <div key={index} className="mt-5 border-t border-zinc-200/80 pt-5 dark:border-white/[0.06]">
+                  <p className="font-semibold">{item.question}</p>
+                  <div className="mt-2 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300"><TomatoMarkdown content={item.answer} /></div>
+                </div>
+              ))}
+              <form onSubmit={(event) => { event.preventDefault(); if (question.trim()) void run("ask", question.trim()); }} className="mt-5 flex flex-col gap-2 sm:flex-row">
+                <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={MAX_QUESTION_CHARS} aria-label="Your question" placeholder="e.g. What does it say about the deadline?" className={fieldClass} />
+                <button type="submit" disabled={busy !== null || question.trim().length < 3} className={`${primaryButton} shrink-0`}>{busy === "ask" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{busy === "ask" ? "Looking" : "Ask"}</button>
+              </form>
+            </section>
           </motion.div>
-        ) : null}
+        )}
       </main>
 
 

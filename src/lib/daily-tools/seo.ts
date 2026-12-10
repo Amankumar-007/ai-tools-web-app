@@ -11,7 +11,7 @@ import { MODELS } from './ml/models';
  * behaviour or copy really changes; do not bump it for nothing (a false freshness signal is worse than none).
  */
 
-export const TOOLS_UPDATED = '2026-12-02';
+export const TOOLS_UPDATED = '2026-12-10';
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const SITE_ID = `${SITE_URL}/#website`;
 

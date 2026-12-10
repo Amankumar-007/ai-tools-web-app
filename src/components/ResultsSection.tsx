@@ -2,7 +2,7 @@
 import React, { Suspense } from 'react';
 import { AnalysisResult } from '../types/types';
 import dynamic from 'next/dynamic';
-import { RotateCcw, Layout, FileText, AlertTriangle, Lightbulb, Target, Sparkles, Wand2, Edit } from 'lucide-react';
+import { RotateCcw, Layout, FileText, AlertTriangle, Lightbulb, Target, Sparkles, Wand2, Edit, ListChecks, CircleCheck, CircleX } from 'lucide-react';
 
 const GaugeChart = dynamic(() => import('./GaugeChart'), {
   ssr: false,
@@ -13,9 +13,11 @@ interface ResultsSectionProps {
   result: AnalysisResult;
   onReset: () => void;
   onOptimize?: () => void;
+  /** A job description was given, so the scores and keywords are about that job. */
+  hasJob?: boolean;
 }
 
-const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOptimize }) => {
+const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOptimize, hasJob = false }) => {
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-[var(--motion-reveal)] [animation-timing-function:var(--motion-settle)]">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white dark:bg-white/[0.025] p-4 md:p-6 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07] gap-4">
@@ -30,7 +32,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
               className="px-4 md:px-6 py-2.5 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-105 transition-all font-bold flex items-center justify-center gap-2 text-sm md:text-base order-1 sm:order-2"
             >
               <Wand2 className="w-4 h-4 md:w-5 md:h-5" />
-              Fix Resume for this Role
+              {hasJob ? 'Fix resume for this job' : 'Improve my resume'}
             </button>
           )}
           <button
@@ -61,7 +63,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
         </div>
         <div className="bg-white dark:bg-white/[0.025] p-4 md:p-6 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
           <Suspense fallback={<div className="flex items-center justify-center h-32 md:h-48 w-full"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div></div>}>
-            <GaugeChart value={result.experienceRelevanceScore} label="Career Flow" color="#f43f5e" />
+            <GaugeChart value={result.experienceRelevanceScore} label={hasJob ? "Job match" : "Career fit"} color="#f43f5e" />
           </Suspense>
         </div>
       </div>
@@ -71,17 +73,35 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
           <section className="bg-white dark:bg-white/[0.025] p-5 md:p-8 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
             <h3 className="text-lg md:text-xl font-bold text-zinc-800 dark:text-white mb-4 flex items-center gap-2">
               <FileText className="w-5 h-5 md:w-6 md:h-6 text-orange-500" />
-              Executive Summary
+              Summary
             </h3>
             <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed text-sm md:text-base">
               {result.summary}
             </p>
           </section>
 
+          {result.checks && result.checks.length > 0 && (
+            <section className="bg-white dark:bg-white/[0.025] p-5 md:p-8 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
+              <h3 className="text-lg md:text-xl font-bold text-zinc-800 dark:text-white mb-1 flex items-center gap-2">
+                <ListChecks className="w-5 h-5 md:w-6 md:h-6 text-emerald-500" />
+                ATS checks: {result.checks.filter((check) => check.ok).length} of {result.checks.length} passed
+              </h3>
+              <p className="mb-5 text-xs md:text-sm text-zinc-500 dark:text-zinc-400">Measured on your file&apos;s text, not guessed by the AI. These make up your ATS score.</p>
+              <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {[...result.checks].sort((a, b) => Number(a.ok) - Number(b.ok)).map((check) => (
+                  <li key={check.id} className={`flex gap-2.5 text-sm ${check.ok ? '' : 'sm:col-span-2'}`}>
+                    {check.ok ? <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Passed" /> : <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-label="Needs work" />}
+                    <span><span className="font-semibold text-zinc-800 dark:text-zinc-100">{check.label}</span>{!check.ok && <span className="block text-zinc-600 dark:text-zinc-400">{check.detail}</span>}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section className="bg-white dark:bg-white/[0.025] p-5 md:p-8 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
             <h3 className="text-lg md:text-xl font-bold text-zinc-800 dark:text-white mb-6 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 md:w-6 md:h-6 text-red-500" />
-              Critical Fixes & Improvements
+              What to fix first
             </h3>
             <div className="space-y-4">
               {result.weaknesses.map((point, idx) => (
@@ -112,12 +132,17 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
             <section className="bg-white dark:bg-white/[0.025] p-5 md:p-8 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
               <h3 className="text-lg md:text-xl font-bold text-zinc-800 dark:text-white mb-6 flex items-center gap-2">
                 <Target className="w-5 h-5 md:w-6 md:h-6 text-orange-500" />
-                ATS Keyword Optimization
+                {hasJob ? 'Skills from the job post' : 'Skills worth adding'}
               </h3>
               <p className="text-zinc-500 dark:text-zinc-400 text-xs md:text-sm mb-4">
-                Include these terms from the job description to improve your ranking:
+                {hasJob ? `Your resume shows ${result.matchedKeywords?.length ?? 0} of ${(result.matchedKeywords?.length ?? 0) + result.missingKeywords.length} skills this job asks for. Add a missing one only if you really have it.` : 'Common for your background but not in your resume. Add the ones you really have.'}
               </p>
               <div className="flex flex-wrap gap-2">
+                {result.matchedKeywords?.map((keyword) => (
+                  <span key={keyword} className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-lg text-[11px] md:text-sm font-bold border border-emerald-100 dark:border-emerald-800/50">
+                    ✓ {keyword}
+                  </span>
+                ))}
                 {result.missingKeywords.map((keyword, idx) => (
                   <span key={idx} className="px-2.5 py-1 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 rounded-lg text-[11px] md:text-sm font-bold border border-orange-100 dark:border-orange-800/50">
                     + {keyword}
@@ -131,7 +156,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
             <section className="bg-white dark:bg-white/[0.025] p-5 md:p-8 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
               <h3 className="text-lg md:text-xl font-bold text-zinc-800 dark:text-white mb-4 flex items-center gap-2">
                 <Lightbulb className="w-5 h-5 md:w-6 md:h-6 text-blue-500" />
-                Growth Strategy
+                Tips to stand out
               </h3>
               <ul className="space-y-3 md:space-y-4">
                 {result.improvementTips.map((tip, idx) => (
@@ -203,7 +228,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
             <section className="bg-white dark:bg-white/[0.025] p-5 md:p-8 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
               <h3 className="text-lg md:text-xl font-bold text-zinc-800 dark:text-white mb-4 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 md:w-6 md:h-6 text-orange-500" />
-                100% ATS Checklist
+                Your to-do list
               </h3>
               <ul className="space-y-2 md:space-y-3">
                 {result.ats100Checklist.map((item, idx) => (

@@ -7,10 +7,11 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Download, FileText, Loader2, Plus, RotateCcw, Trash2 } from 'lucide-react'
 
 import {
-  ACCENTS, DEFAULT_STYLE, TEMPLATES, emptyEducation, emptyExperience, emptyProject, emptyResume, normalizeResume, normalizeStyle, resumeFileName, resumeTips, sampleResume,
+  ACCENTS, DEFAULT_STYLE, TEMPLATES, emptyEducation, emptyExperience, emptyProject, emptyResume, normalizeResume, period, normalizeStyle, resumeFileName, resumeTips, sampleResume,
   type EducationItem, type ExperienceItem, type ProjectItem, type ResumeData, type ResumeStyle, type TemplateId,
 } from '@/lib/daily-tools/resume/model'
 import { downloadBlob } from '../download'
+import ResumeAiWriter from './ResumeAiWriter'
 import { Card, ErrorNote, Field, inputClass, Note, Segmented } from '../ui'
 
 const STORE_KEY = 'tomato_resume_builder_v1'
@@ -33,6 +34,18 @@ function Text({ id, label, value, onChange, placeholder, hint, type = 'text', di
 }
 function Area({ id, label, value, onChange, placeholder, hint, rows = 4 }: { id: string; label: string; value: string; onChange: (v: string) => void; placeholder?: string; hint?: ReactNode; rows?: number }) {
   return <Field label={label} hint={hint} htmlFor={id}><textarea id={id} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`${inputClass} resize-y`} /></Field>
+}
+
+/** The career facts the AI writer needs for one box. The name, email, phone, city and links are never included. */
+const jobText = (e: ExperienceItem) => [[e.role, e.company].filter(Boolean).join(' at '), period(e), e.bullets].filter((x) => x.trim()).join('\n')
+function careerText(d: ResumeData): string {
+  return [
+    d.title && `Headline: ${d.title}`,
+    ...d.experience.map((e) => jobText(e)).filter(Boolean).map((text) => `Job:\n${text}`),
+    ...d.projects.filter((p) => p.name || p.bullets).map((p) => `Project: ${p.name}\n${p.bullets}`),
+    ...d.education.filter((e) => e.degree).map((e) => `Education: ${e.degree}`),
+    d.skills && `Skills:\n${d.skills}`, d.certifications && `Certifications:\n${d.certifications}`,
+  ].filter(Boolean).join('\n\n')
 }
 
 function move<T>(list: T[], index: number, by: -1 | 1): T[] {
@@ -186,6 +199,7 @@ export default function ResumeBuilder() {
 
       <Card title="Summary">
         <Area id="rb-summary" label="Two to four lines about you" value={data.summary} onChange={(v) => set('summary', v)} rows={4} placeholder="Who you are, what you are good at, and one result you are proud of." hint={`${data.summary.trim().length} characters. Short and specific beats long and general.`} />
+        <ResumeAiWriter action="summary" label={data.summary.trim() ? 'Rewrite with AI' : 'Write it with AI'} context={() => `${careerText(data)}\n\nCurrent summary: ${data.summary}`} onUse={(text) => set('summary', text)} />
       </Card>
 
       <Card title="Experience">
@@ -204,6 +218,7 @@ export default function ResumeBuilder() {
                 </div>
               </div>
               <Area id={`${e.id}-bullets`} label="What you did (one point per line)" value={e.bullets} onChange={(v) => updateExp(e.id, { bullets: v })} rows={5} placeholder={'Grew monthly sales by 24% in 6 months\nLed a team of 5 and cut delivery time by 2 days'} hint="Start with a strong verb and add a number: %, rupees, people, time." />
+              <ResumeAiWriter action="bullets" label={e.bullets.trim() ? 'Improve with AI' : 'Draft points with AI'} context={() => `${jobText(e)}\nCurrent job: ${e.current ? 'yes' : 'no'}`} onUse={(text) => updateExp(e.id, { bullets: text })} />
             </ItemShell>
           ))}
           <button type="button" onClick={() => edit((d) => ({ ...d, experience: [...d.experience, emptyExperience()] }))} className="inline-flex items-center gap-2 rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"><Plus className="h-4 w-4" />Add a job</button>
@@ -245,6 +260,7 @@ export default function ResumeBuilder() {
       <Card title="Skills, certifications and languages">
         <div className="space-y-4">
           <Area id="rb-skills" label="Skills" value={data.skills} onChange={(v) => set('skills', v)} rows={4} placeholder={'Marketing: SEO, Google Ads, Email\nTools: Excel, Canva, HubSpot'} hint={'One group per line. Write "Group: skill, skill" for a labelled group, or just list skills separated by commas.'} />
+          <ResumeAiWriter action="skills" label="Find my skills with AI" context={() => careerText(data)} onUse={(text) => set('skills', text)} />
           <Area id="rb-certs" label="Certifications (one per line)" value={data.certifications} onChange={(v) => set('certifications', v)} rows={3} placeholder="Google Analytics Certification, 2023" />
           <Text id="rb-langs" label="Languages (separated by commas)" value={data.languages} onChange={(v) => set('languages', v)} placeholder="English, Hindi, Marathi" />
         </div>
@@ -284,7 +300,7 @@ export default function ResumeBuilder() {
         <div className={tab === 'edit' ? '' : 'hidden lg:block'}>{editor}</div>
         <div className={tab === 'preview' ? '' : 'hidden lg:block'}>{previewPane}</div>
       </div>
-      <Note>Your resume is made inside your browser and is never uploaded. It is saved only on this device, so use the same browser to come back to it. The PDF is real, selectable text (not a picture) and the email and web links are clickable. The PDF designs use standard fonts, so only English and other Western letters are drawn; the Word file keeps every script. Always read the final file once before you send it.</Note>
+      <Note>Your resume is made inside your browser and saved only on this device. Nothing is uploaded unless you press an AI button: then only the job, project and skill text for that box is sent, never your name or contact details. Use the same browser to come back to it. The PDF is real, selectable text (not a picture) and the email and web links are clickable. The PDF designs use standard fonts, so only English and other Western letters are drawn; the Word file keeps every script. Always read the final file once before you send it.</Note>
     </div>
   )
 }

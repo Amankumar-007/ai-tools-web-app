@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { extractTextFromPdf } from '@/services/pdfService';
+import { readDocumentText } from '@/lib/read-document';
 
 interface SummarizationFileUploaderProps {
   onFileProcessed: (text: string, fileType: 'pdf' | 'text', fileName: string) => void;
@@ -16,38 +16,14 @@ const SummarizationFileUploader: React.FC<SummarizationFileUploaderProps> = ({
   const [isProcessing, setIsProcessing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handlePdfExtraction = async (file: File): Promise<string> => {
-    return await extractTextFromPdf(file);
-  };
-
-  const extractTextFromTextFile = async (file: File): Promise<string> => {
-    return await file.text();
-  };
-
   const processFile = async (file: File) => {
     if (disabled || isProcessing) return;
 
     setIsProcessing(true);
     
     try {
-      let text: string;
-      let fileType: 'pdf' | 'text';
-
-      if (file.type === 'application/pdf') {
-        fileType = 'pdf';
-        text = await handlePdfExtraction(file);
-      } else if (file.type.startsWith('text/') || file.name.endsWith('.txt')) {
-        fileType = 'text';
-        text = await extractTextFromTextFile(file);
-      } else {
-        throw new Error('Unsupported file type. Please upload PDF or text files.');
-      }
-
-      if (!text || text.length < 10) {
-        throw new Error('Could not extract enough text from the file. It might be empty or corrupted.');
-      }
-
-      onFileProcessed(text, fileType, file.name);
+      const text = await readDocumentText(file);
+      onFileProcessed(text, file.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'text', file.name);
     } catch (error) {
       onError((error instanceof Error && error.message) || 'Failed to process file');
     } finally {
@@ -98,7 +74,7 @@ const SummarizationFileUploader: React.FC<SummarizationFileUploaderProps> = ({
         type="file"
         ref={fileInputRef}
         onChange={handleFileInputChange}
-        accept=".pdf,.txt,text/*"
+        accept=".pdf,.docx,.txt,.md,.markdown,.csv,text/*"
         className="hidden"
         disabled={disabled}
       />
@@ -123,7 +99,7 @@ const SummarizationFileUploader: React.FC<SummarizationFileUploaderProps> = ({
         <p className="text-zinc-500 dark:text-zinc-400 mb-6 max-w-xs mx-auto">
           {isProcessing 
             ? 'Extracting text from your file...'
-            : 'Drag and drop PDF or text files here, or click to browse files.'
+            : 'Drag and drop a PDF, Word or text file here, or click to browse.'
           }
         </p>
         <button
@@ -133,7 +109,7 @@ const SummarizationFileUploader: React.FC<SummarizationFileUploaderProps> = ({
           {isProcessing ? 'Processing...' : 'Select Files'}
         </button>
         <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-4">
-          Supported formats: PDF, TXT, and other text files
+          Supported formats: PDF, Word (.docx), TXT, Markdown and CSV
         </p>
       </div>
     </div>

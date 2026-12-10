@@ -245,7 +245,7 @@ export const GUIDES_FILES: Record<string, ToolGuide> = {
         title: 'Pick a design that systems can read',
         paragraphs: [
           'The builder offers six designs: Classic, Modern, Banner, Sidebar, Minimal and Executive. The PDF is made of real, selectable text in a normal reading order, not a picture, which is what most job portals and recruiting software need. Single-column designs are the safest for online applications; the two-column Sidebar design is read less reliably by some portals, so keep it for sending directly to a person.',
-          'Your email, phone and LinkedIn links are clickable, and you can download both a PDF and an editable Word file. There is no watermark, no sign-up and nothing is uploaded; your resume is saved in your browser only.',
+          'Your email, phone and LinkedIn links are clickable, and you can download both a PDF and an editable Word file. There is no watermark and no sign-up to build or download, and your resume is saved in your browser only. The optional AI buttons can draft your summary, sharpen a job\'s points and find your skills; they need a free account and send only that text, never your name or contact details.',
         ],
       },
       {

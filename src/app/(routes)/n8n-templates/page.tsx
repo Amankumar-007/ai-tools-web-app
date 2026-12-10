@@ -3,9 +3,11 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
-import { Copy, Download, Play, Check, Search, Mail, MessageCircle, Database, FileText, Users, Calendar, Settings, Globe, Brain, Code, Folder, Send, X, type LucideIcon } from "lucide-react";
+import { Copy, Download, Play, Check, Search, Mail, MessageCircle, Database, FileText, Users, Calendar, Settings, Globe, Brain, Code, Folder, Send, X, Sparkles, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import ToolPageNavbar from "@/components/ToolPageNavbar";
+import ExplainDialog from "@/components/n8n/ExplainDialog";
+import TemplateFinder from "@/components/n8n/TemplateFinder";
 import { chipClass, chipCount, chipRow, EmptyState, fieldClass, gradientText, HeroPill, PageBackdrop, pageShell, secondaryButton, SectionHeading, stickyBar, surface } from "@/components/ui/page-chrome";
 import { getAllTemplates, getTemplateContent, ParsedTemplate } from "@/lib/n8n-templates";
 
@@ -53,6 +55,7 @@ export default function N8nTemplatesPage() {
   const [copiedTemplate, setCopiedTemplate] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [explained, setExplained] = useState<ParsedTemplate | null>(null);
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -84,12 +87,12 @@ export default function N8nTemplatesPage() {
 
     // Filter by search query
     if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(template =>
-        template.name.toLowerCase().includes(query) ||
-        template.description.toLowerCase().includes(query) ||
-        template.tags.some(tag => tag.toLowerCase().includes(query))
-      );
+      // Every word must appear somewhere, in any order: "gmail sheets" finds "Save Gmail to Google Sheets".
+      const words = searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+      filtered = filtered.filter(template => {
+        const text = [template.name, template.description, template.category, ...template.tags, ...(template.integrations ?? [])].join(" ").toLowerCase();
+        return words.every(word => text.includes(word));
+      });
     }
 
     setFilteredTemplates(filtered);
@@ -165,6 +168,8 @@ export default function N8nTemplatesPage() {
           </p>
         </motion.header>
 
+        <TemplateFinder templates={templates} onExplain={setExplained} onCopy={handleCopyTemplate} />
+
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...motionReveal, delay: 0.1 }} className="mt-14" aria-labelledby="how-heading">
           <h2 id="how-heading" className="sr-only">How to use n8n templates</h2>
           <ol className="grid gap-4 md:grid-cols-3">
@@ -219,7 +224,7 @@ export default function N8nTemplatesPage() {
               const copied = copiedTemplate === template.id;
               return (
                 <motion.article
-                  key={template.id}
+                  key={template.path ?? template.id}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...motionReveal, delay: Math.min(index, 6) * 0.035 }}
@@ -233,17 +238,20 @@ export default function N8nTemplatesPage() {
                   <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{template.description}</p>
 
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {template.tags.slice(0, 5).map((tag) => (
+                    {(template.integrations?.length ? template.integrations : template.tags).slice(0, 4).map((tag) => (
                       <span key={tag} className="rounded-md border border-zinc-200/80 px-2 py-0.5 text-[11px] text-zinc-500 dark:border-white/[0.08] dark:text-zinc-400">{tag}</span>
                     ))}
-                    {template.tags.length > 5 && <span className="rounded-md px-1.5 py-0.5 text-[11px] text-zinc-400">+{template.tags.length - 5}</span>}
+                    {template.nodeCount ? <span className="rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">{template.nodeCount} nodes</span> : null}
                   </div>
 
                   <div className="mt-auto flex gap-2 pt-5">
-                    <button type="button" onClick={() => handleCopyTemplate(template)}
-                      className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${copied ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950' : 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200'}`}>
+                    <button type="button" title="Copy the workflow JSON" onClick={() => handleCopyTemplate(template)}
+                      className={`inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${copied ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950' : 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200'}`}>
                       {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                      {copied ? "Copied" : "Copy JSON"}
+                      {copied ? "Copied" : "Copy"}
+                    </button>
+                    <button type="button" onClick={() => setExplained(template)} className={`${secondaryButton} px-3`} aria-label={`Explain ${template.name}`}>
+                      <Sparkles className="h-4 w-4 text-orange-500" aria-hidden /> Explain
                     </button>
                     <button type="button" onClick={() => handleDownloadTemplate(template)} className={`${secondaryButton} px-3`} aria-label={`Download ${template.name}`} title="Download JSON">
                       <Download className="h-4 w-4" />
@@ -264,6 +272,8 @@ export default function N8nTemplatesPage() {
           )}
         </section>
       </main>
+
+      {explained && <ExplainDialog key={explained.path} template={explained} onClose={() => setExplained(null)} />}
     </div>
   );
 }

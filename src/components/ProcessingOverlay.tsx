@@ -2,22 +2,21 @@ import React from 'react';
 import TomatoLoader from './TomatoLoader';
 
 interface ProcessingOverlayProps {
-  status: 'extracting' | 'structuring' | 'analyzing' | 'optimizing';
+  status: 'extracting' | 'analyzing' | 'optimizing';
+  onCancel?: () => void;
 }
 
-const ProcessingOverlay: React.FC<ProcessingOverlayProps> = ({ status }) => {
+const ProcessingOverlay: React.FC<ProcessingOverlayProps> = ({ status, onCancel }) => {
   const titles = {
     extracting: 'Reading Resume...',
-    structuring: 'Structuring Data...',
     analyzing: 'TomatoAI Analysis...',
     optimizing: 'Tailoring Resume...'
   };
 
   const descriptions = {
-    extracting: 'Extracting text and content from your PDF file.',
-    structuring: 'Parsing your resume into a structured JSON format for precise AI analysis.',
-    analyzing: 'TomatoAI is evaluating your structured profile against modern industry standards.',
-    optimizing: 'TomatoAI is crafting a perfectly tailored version for your target role.'
+    extracting: 'Getting the text out of your file. It stays in your browser until you analyze it.',
+    analyzing: 'Checking your resume the way a recruiter and a job portal would. Usually 10 to 40 seconds.',
+    optimizing: 'Rewriting your resume using only the facts in it. Usually 10 to 40 seconds.'
   };
 
   return (
@@ -34,10 +33,10 @@ const ProcessingOverlay: React.FC<ProcessingOverlayProps> = ({ status }) => {
         </p>
         <div className="mt-8 h-1.5 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
           <div className={`h-full bg-gradient-to-r from-orange-500 to-rose-500 transition-all duration-1000 ${status === 'extracting' ? 'w-1/4' :
-            status === 'structuring' ? 'w-2/4' :
-              status === 'analyzing' ? 'w-3/4' : 'w-full'
+            status === 'analyzing' ? 'w-2/3' : 'w-5/6'
             }`}></div>
         </div>
+        {onCancel && <button type="button" onClick={onCancel} className="mt-6 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">Cancel</button>}
       </div>
     </div>
   );

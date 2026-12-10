@@ -25,13 +25,14 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onFileSelect, disabled }) =
     if (disabled) return;
 
     const file = e.dataTransfer.files[0];
-    if (file && file.type === 'application/pdf') {
+    if (file) {
       onFileSelect(file);
     }
   };
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ''; // so choosing the same file again works
     if (file && !disabled) {
       onFileSelect(file);
     }
@@ -44,7 +45,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onFileSelect, disabled }) =
       onDrop={handleDrop}
       role="button"
       tabIndex={disabled ? -1 : 0}
-      aria-label="Upload your resume as a PDF"
+      aria-label="Upload your resume as a PDF, Word or text file"
       onKeyDown={(e) => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fileInputRef.current?.click(); } }}
       className={`relative rounded-[1.25rem] border-2 border-dashed px-6 py-12 text-center outline-none transition-colors duration-200 focus-visible:ring-4 focus-visible:ring-orange-500/20 sm:p-12 ${
         isDragging
@@ -57,7 +58,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onFileSelect, disabled }) =
         type="file"
         ref={fileInputRef}
         onChange={handleFileInputChange}
-        accept=".pdf"
+        accept=".pdf,.docx,.txt,.md"
         className="hidden"
         disabled={disabled}
       />
@@ -72,10 +73,10 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onFileSelect, disabled }) =
           Upload your resume
         </h3>
         <p className="mx-auto mb-6 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
-          Drag and drop a PDF here, or click to choose a file from your computer.
+          Drag and drop a PDF or Word file here, or click to choose one.
         </p>
         <span className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
-          Select PDF file
+          Choose a file
         </span>
       </div>
     </div>

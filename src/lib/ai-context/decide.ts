@@ -17,7 +17,7 @@ import type { TaskType } from './types';
 /** Tried in order. Both are free. Override with OPENROUTER_DECIDER_MODELS (comma separated ids). */
 const DEFAULT_MODELS = ['perplexity/pplx-decider-v1.3:free', 'perplexity/pplx-decider-flash-v1.3:free'];
 /** The whole decision (all models together) never delays a reply by more than this. */
-const BUDGET_MS = 3_000;
+const BUDGET_MS = 1_000;
 /** Below this the decision model is guessing: use the rules instead. */
 export const MIN_CONFIDENCE = 0.6;
 const FAILURES_BEFORE_PAUSE = 3;

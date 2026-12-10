@@ -14,6 +14,8 @@ const CATALOG_URL = 'https://openrouter.ai/api/v1/models';
 const TTL_MS = 60 * 60 * 1000;
 const FAILURE_RETRY_MS = 60 * 1000;
 const TIMEOUT_MS = 4_000;
+/** A reply never waits longer than this for the list: without it the router uses its own preferences. */
+const MAX_WAIT_MS = 1_200;
 
 let cache: { expiresAt: number; catalog: LiveCatalog | null } | null = null;
 let inflight: Promise<LiveCatalog | null> | null = null;
@@ -52,5 +54,7 @@ export async function getLiveCatalog(): Promise<LiveCatalog | null> {
       })
       .finally(() => { inflight = null; });
   }
-  return inflight;
+  // An out-of-date list is fine while the new one loads.
+  if (cache?.catalog) return cache.catalog;
+  return Promise.race([inflight, new Promise<null>((resolve) => setTimeout(() => resolve(null), MAX_WAIT_MS))]);
 }

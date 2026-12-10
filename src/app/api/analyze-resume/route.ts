@@ -1,33 +1,19 @@
 import { NextResponse } from 'next/server';
 import { withQuota } from '@/lib/growth/meter';
-import { analyzeResume } from '../../../services/geminiService';
+import { aiErrorResponse } from '@/lib/ai/assistant';
+import { analyzeResume } from '@/lib/ai/resume';
+import { readResumeRequest } from '@/lib/ai/resume-request';
+
+export const runtime = 'nodejs';
+export const maxDuration = 120;
 
 async function handle(req: Request) {
+  const input = await readResumeRequest(req);
+  if ('error' in input) return NextResponse.json({ error: input.error }, { status: input.status });
   try {
-    const body = await req.json();
-    // Now expects 'structuredData' (JSON object from structure-resume step)
-    // Falls back to accepting plain 'text' for backward compatibility
-    const structuredData = body?.structuredData;
-    const rawText = body?.text;
-    const jobDescription = body?.jobDescription;
-
-    if (!structuredData && !rawText) {
-      return NextResponse.json(
-        { error: 'Missing `structuredData` (or fallback `text`) in request body' },
-        { status: 400 }
-      );
-    }
-
-    // Prefer structured data; wrap raw text as minimal structured object if only text is provided
-    const resumePayload: Record<string, any> = structuredData
-      ? structuredData
-      : { rawText, sections: {}, contact: {}, experience: [], education: [], skills: {} };
-
-    const result = await analyzeResume(resumePayload, jobDescription);
-    return NextResponse.json(result);
-  } catch (err: any) {
-    console.error('analyze-resume API error:', err);
-    return NextResponse.json({ error: 'Resume analysis failed. Please try again.' }, { status: 500 });
+    return NextResponse.json(await analyzeResume(input.resume, input.job, req.signal));
+  } catch (error) {
+    return aiErrorResponse(error, '/api/analyze-resume');
   }
 }
 

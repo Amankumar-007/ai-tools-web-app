@@ -48,8 +48,8 @@ export const ADMIN_LOGIN_PATH = '/api/admin/auth/login';
 
 const AI_ROUTES = [
   '/api/chatgpt', '/api/chat', '/api/generate', '/api/generate-prompt', '/api/summarize', '/api/roadmap',
-  '/api/structure-resume', '/api/analyze-resume', '/api/optimize-resume', '/api/generate-resume',
-  '/api/analyze-image', '/api/analyze-tools', '/api/text-tools',
+  '/api/analyze-resume', '/api/optimize-resume', '/api/generate-resume',
+  '/api/analyze-image', '/api/analyze-tools', '/api/text-tools', '/api/n8n-assistant', '/api/resume-assist',
 ];
 const SEARCH_ROUTES = ['/api/search', '/api/search-thumbnail', '/api/category-tools', '/api/ai-search', '/api/n8n-templates'];
 
@@ -96,7 +96,7 @@ export function policyFor(path: string): Policy {
   if (path === '/api/context/describe') {
     return { id: 'describe', user: [w(30, MIN), w(600, DAY)], anon: [w(30, MIN)], maxBody: 2 * MB, public: false, ai: true };
   }
-  if (matches(path, ['/api/structure-resume', '/api/analyze-resume', '/api/optimize-resume', '/api/generate-resume', '/api/summarize'])) {
+  if (matches(path, ['/api/analyze-resume', '/api/optimize-resume', '/api/generate-resume', '/api/summarize'])) {
     return { id: 'ai-doc', user: [w(10, MIN), w(120, DAY)], anon: [w(3, MIN), w(10, DAY)], maxBody: 400 * KB, public: isPublic, ai: true };
   }
   if (matches(path, AI_ROUTES)) {

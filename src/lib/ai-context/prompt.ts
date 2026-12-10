@@ -43,7 +43,7 @@ function imageLine(image: ContextImage, attachedAsPixels: boolean): string {
 
 export function buildSystemPrompt(context: ChatContext, task: TaskType, canSeeImages: boolean): string {
   const parts: string[] = [
-    "You are TomatoAI, a helpful AI assistant. Answer the user's request directly. If you are unsure, say so.",
+    "You are TomatoAI, a helpful AI assistant. Answer the user's request directly, without introducing yourself. If you are unsure, say so. Format longer answers in Markdown. Write maths in plain characters such as O(n²), √2 or a/b, never in LaTeX or between dollar signs, because LaTeX is not displayed.",
   ];
 
   const hint = TASK_HINTS[task];

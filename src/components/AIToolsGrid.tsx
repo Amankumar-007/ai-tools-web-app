@@ -42,7 +42,7 @@ const features: Feature[] = [
     title: "Resume Builder",
     bgColor: "bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-700",
     imageSrc: "/feature5.png",
-    link: "https://resume-by-tomatotool.vercel.app/",
+    link: "/tools/resume-builder",
   },
   {
     title: "Optimize prompt",

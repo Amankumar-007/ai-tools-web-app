@@ -82,9 +82,7 @@ const MotionDiv = dynamic(() => import('framer-motion').then((mod) => ({ default
   ssr: false,
   loading: () => <div />
 });
-const MarkdownRenderer = dynamic(() => import('@/components/TomatoMarkdown'), {
-  loading: () => <div className="whitespace-pre-wrap text-sm leading-7">Loading message…</div>,
-});
+const ReplyMarkdown = dynamic(() => import('@/components/chat/reply-markdown'), { loading: () => null });
 
 type Role = "user" | "assistant" | "system";
 // Auto: the server picks the best model for each message (image, code, document…).
@@ -666,23 +664,32 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
     conversation.title.toLowerCase().includes(conversationSearch.trim().toLowerCase())
   ), [convos, conversationSearch]);
 
+  // Have the formatter ready before the first word arrives, so a reply never waits for it.
+  useEffect(() => { void import('@/components/chat/reply-markdown'); }, []);
+
   // Scroll to bottom of messages
   useEffect(() => {
     if (listRef.current) {
+      stickToBottomRef.current = true;
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
   }, [activeId, active?.messages.length]);
 
   useEffect(() => {
-    if (stickToBottomRef.current && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+    if (stickToBottomRef.current && listRef.current) listRef.current.scrollTo({ top: listRef.current.scrollHeight, behavior: 'instant' });
   }, [streamingText]);
 
   // Track scroll position to collapse input
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
+    // Follow the reply until the reader scrolls up; start following again when they return to the bottom. Distance alone
+    // is not enough: a reply that grows quickly moves the bottom away without anybody scrolling.
+    let previous = el.scrollTop;
     const handleScroll = () => {
-      stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 120) stickToBottomRef.current = true;
+      else if (el.scrollTop < previous - 2) stickToBottomRef.current = false;
+      previous = el.scrollTop;
     };
     el.addEventListener('scroll', handleScroll, { passive: true });
     return () => el.removeEventListener('scroll', handleScroll);
@@ -1564,7 +1571,7 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
                           {m.attachments?.map((file) => file.kind === 'image'
                             ? <StoredImage key={file.id} uid={user?.id || 'anon'} id={file.id} name={file.name} version={contextVersion} variant="plain" />
                             : null)}
-                          <MarkdownRenderer content={m.content} />
+                          <ReplyMarkdown text={m.content} />
                           {m.status === 'stopped' && <span className="mt-2 block text-xs text-slate-500">Stopped</span>}
                           {m.status === 'interrupted' && <span className="mt-2 block text-xs text-amber-600">Response interrupted</span>}
                           {m.content && <MessageActions id={m.id} text={m.content} speech={speech} />}
@@ -1580,22 +1587,20 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
                 </div>
               ))}
 
-              {loading && streamingConversationId === activeId && (
-                <div className="space-y-3" aria-live="polite">
-                  <div className="flex items-center gap-3">
-                    <Image src="/logo.png" alt="TomatoAI" width={32} height={32} className="rounded-full" />
-                    <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 font-['Inter','system-ui','-apple-system','sans-serif']">TomatoAI</span>
-                  </div>
-                  {streamingText ? <div className="ml-0 whitespace-pre-wrap break-words text-sm leading-7 text-slate-800 dark:text-slate-100 md:ml-11">{streamingText}</div> : <div className="ml-11 flex items-center gap-2">
-                    <div className="flex space-x-1">
-                      <div className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce"></div>
-                      <div className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
-                      <div className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
-                    </div>
-                    <span className="text-sm text-gray-500 dark:text-gray-400 ml-2 font-['Inter','system-ui','-apple-system','sans-serif']">{makingImage ? 'Creating your image...' : 'Thinking...'}</span>
-                  </div>}
+              {/* Same markup as a finished reply, so nothing moves or changes shape when the last word arrives. */}
+              {loading && streamingConversationId === activeId && (streamingText ? (
+                <div className="w-full space-y-3" aria-busy="true">
+                  <div className="overflow-x-auto"><div className="max-w-full"><ReplyMarkdown text={streamingText} writing /></div></div>
                 </div>
-              )}
+              ) : (
+                <div className="flex items-center gap-3" role="status">
+                  <Image src="/logo.png" alt="" width={28} height={28} className="rounded-full" />
+                  <span className="flex gap-1" aria-hidden="true">
+                    {[0, 0.1, 0.2].map((delay) => <span key={delay} className="h-2 w-2 animate-bounce rounded-full bg-zinc-400 dark:bg-zinc-500" style={{ animationDelay: `${delay}s` }} />)}
+                  </span>
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">{makingImage ? 'Creating your image...' : 'Thinking...'}</span>
+                </div>
+              ))}
               {chatError && lastFailedRequestRef.current?.convoId === activeId && (
                 <div role="alert" className="ml-0 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100 md:ml-11">
                   <p>{chatError}</p>
