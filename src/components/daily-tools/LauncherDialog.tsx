@@ -15,7 +15,7 @@ const CORE: Item[] = [
   { id: 'summarizer', label: 'Summarizer', hint: 'Summarise documents and articles', href: '/summarization', group: 'TomatoAI', icon: 'FileText', keywords: 'summary tldr' },
   { id: 'resume', label: 'Resume Analyzer', hint: 'Score and improve your resume', href: '/resume-analyzer', group: 'TomatoAI', icon: 'GraduationCap', keywords: 'cv ats job' },
   { id: 'prompt', label: 'Prompt Generator', hint: 'Turn an idea into a strong prompt', href: '/prompt-generator', group: 'TomatoAI', icon: 'PenLine', keywords: 'prompts' },
-  { id: 'roadmap', label: 'Roadmap Generator', hint: 'A learning roadmap for any skill', href: '/roadmap-generator', group: 'TomatoAI', icon: 'TrendingUp', keywords: 'learn path career' },
+  { id: 'roadmap', label: 'Roadmap Generator', hint: 'A learning roadmap for any skill', href: '/roadmap', group: 'TomatoAI', icon: 'TrendingUp', keywords: 'learn path career' },
   { id: 'content', label: 'Content Generator', hint: 'Blog posts, ads and social copy', href: '/content-generator', group: 'TomatoAI', icon: 'Type', keywords: 'blog writing marketing' },
   { id: 'prompts', label: 'Prompt Library', hint: 'Ready-made prompts', href: '/prompts', group: 'TomatoAI', icon: 'Hash', keywords: 'templates' },
   { id: 'pricing', label: 'Pricing', hint: 'Plans, limits and upgrades', href: '/pricing', group: 'Account', icon: 'Receipt', keywords: 'upgrade pro premium buy' },

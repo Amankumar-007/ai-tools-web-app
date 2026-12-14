@@ -33,6 +33,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
+// Unknown addresses are a real 404, not a 200 page that says "not found".
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return ALL_CATEGORIES.map((cat) => ({
     slug: cat.slug,

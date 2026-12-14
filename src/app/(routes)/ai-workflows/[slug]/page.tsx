@@ -9,6 +9,9 @@ import WorkflowSteps from './WorkflowSteps';
 import ToolPageNavbar from '@/components/ToolPageNavbar';
 import { PageBackdrop, pageShell, SectionHeading, surface } from '@/components/ui/page-chrome';
 
+// Unknown addresses are a real 404, not a 200 page that says "not found".
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return agentWorkflows.map((workflow) => ({ slug: workflow.slug }));
 }

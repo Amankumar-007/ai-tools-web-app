@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -25,12 +25,8 @@ import { categoryLabel, topicCategoriesForTool } from '@/lib/category-seo'
 
 export const revalidate = 86400
 
-const LEGACY_TOOL_REDIRECTS: Record<string, string> = {
-  'dall-e-3': 'chatgpt-images',
-  'anthropic-claude': 'claude',
-  'constant-contact-ai': 'constant-contact',
-  tome: 'gamma',
-}
+// Every tool page is built ahead; any other address is a real 404 (renamed tools are redirected in next.config.ts).
+export const dynamicParams = false
 
 // Rotating accent palette shared by feature/use-case tiles, matching the
 // colored-icon-square language used elsewhere on the site (e.g. /about).
@@ -63,7 +59,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ToolDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const tool = getToolBySlug(slug)
-  if (!tool && LEGACY_TOOL_REDIRECTS[slug]) redirect(`/ai-tools/${LEGACY_TOOL_REDIRECTS[slug]}`)
   if (!tool) notFound()
 
   const content = getToolContent(slug)

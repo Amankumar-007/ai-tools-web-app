@@ -11,6 +11,8 @@ import { MEDIA_TOOLS } from './registry-media';
 import { CAREER_TOOLS } from './registry-career';
 import { EXTRA_TOOLS } from './registry-extra';
 import { AI_TOOLS } from './registry-ai';
+import { MORE_LOCAL_TOOLS } from './registry-more';
+import { MORE_AI_TOOLS } from './registry-more-ai';
 import type { ModelKey } from './ml/models';
 
 import { CATEGORY_BLURB, CATEGORY_ORDER, type ToolCategory, type ToolKind } from './categories';
@@ -262,10 +264,17 @@ const COLORS: Record<string, string> = {
 /** Shown first on the hub as "Most useful". */
 export const FEATURED_SLUGS = ['resume-builder', 'pdf-converter', 'linkedin-video-downloader', 'x-video-downloader', 'favicon-generator', 'qr-code-generator', 'invoice-generator', 'image-converter'];
 /** The newest tools get a "New" badge. */
-export const NEW_SLUGS = new Set([...AI_TOOLS, ...EXTRA_TOOLS].map((t) => t.slug));
+export const NEW_SLUGS = new Set([...MORE_LOCAL_TOOLS, ...MORE_AI_TOOLS].map((t) => t.slug));
+
+/** Tile colours for the December 2026 batch: a fixed palette picked by slug, so neighbours rarely match. */
+const PALETTE = ['#0EA5E9', '#8B5CF6', '#EC4899', '#F97316', '#10B981', '#6366F1', '#EF4444', '#14B8A6', '#F59E0B', '#3B82F6', '#D946EF', '#22C55E', '#0F766E', '#E11D48'];
+const paletteFor = (slug: string) => PALETTE[[...slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length];
 
 /** Newest and most capable first; the order inside the hub's sections follows this order. */
-export const DAILY_TOOLS: DailyTool[] = [...AI_TOOLS, ...MEDIA_TOOLS, ...CAREER_TOOLS, ...EXTRA_TOOLS, ...BASE_TOOLS].map((t) => ({ ...t, color: COLORS[t.slug] ?? '#f97316' }));
+export const DAILY_TOOLS: DailyTool[] = [
+  ...[...AI_TOOLS, ...MEDIA_TOOLS, ...CAREER_TOOLS, ...EXTRA_TOOLS, ...BASE_TOOLS].map((t) => ({ ...t, color: COLORS[t.slug] ?? '#f97316' })),
+  ...[...MORE_LOCAL_TOOLS, ...MORE_AI_TOOLS].map((t) => ({ ...t, color: COLORS[t.slug] ?? paletteFor(t.slug) })),
+];
 
 export function getDailyTool(slug: string): DailyTool | undefined {
   return DAILY_TOOLS.find((t) => t.slug === slug);

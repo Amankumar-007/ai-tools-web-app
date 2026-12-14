@@ -4,6 +4,8 @@
  * extra fields, oversized text or an option that does not exist.
  */
 
+import { AI_SPECS_MORE } from './forms-more';
+
 export type FieldKind = 'text' | 'textarea' | 'select' | 'number';
 
 export interface FieldDef {
@@ -41,7 +43,7 @@ export interface AiToolSpec {
 const opts = (...labels: string[]) => labels.map((l) => ({ value: l, label: l }));
 const tone = (...labels: string[]) => ({ id: 'tone', label: 'Tone', kind: 'select' as const, options: opts(...labels), default: labels[0] });
 
-export const AI_SPECS: Record<string, AiToolSpec> = {
+const BASE_SPECS: Record<string, AiToolSpec> = {
   'email-writer': {
     slug: 'email-writer', action: 'Write email', resultTitle: 'Your email', language: 'output', handoffField: 'details',
     fields: [
@@ -245,6 +247,9 @@ export const AI_SPECS: Record<string, AiToolSpec> = {
     example: { about: 'Home baker in Pune. Custom birthday cakes, eggless options, brownies. Delivery across Pune only. 4 years baking.', type: 'Small business', tone: 'Friendly', cta: 'DM or WhatsApp to order' },
   },
 };
+
+/** Every AI tool's form: the first batch above plus the December 2026 batch (forms-more.ts). */
+export const AI_SPECS: Record<string, AiToolSpec> = { ...BASE_SPECS, ...AI_SPECS_MORE };
 
 export const AI_SLUGS = Object.keys(AI_SPECS);
 

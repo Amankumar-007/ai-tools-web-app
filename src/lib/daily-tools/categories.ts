@@ -5,20 +5,27 @@
  */
 
 export type ToolKind = 'ai' | 'local' | 'online';
-export type ToolCategory = 'On-device AI' | 'Media & Documents' | 'Career & Resume' | 'Creator & Business' | 'Write & Reply' | 'Money' | 'Health & Fitness' | 'Plan & Learn' | 'Web & Developer' | 'Everyday Utilities';
+export type ToolCategory = 'On-device AI' | 'Media & Documents' | 'Design & Images' | 'Career & Resume' | 'Creator & Business' | 'Write & Reply' | 'YouTube & Video' | 'Social Media' | 'SEO & Marketing' | 'Money' | 'Health & Fitness' | 'Plan & Learn' | 'Web & Developer' | 'Converters' | 'Text Tools' | 'Fun & Wishes' | 'Everyday Utilities';
 
-export const CATEGORY_ORDER: ToolCategory[] = ['On-device AI', 'Media & Documents', 'Career & Resume', 'Creator & Business', 'Write & Reply', 'Money', 'Health & Fitness', 'Plan & Learn', 'Web & Developer', 'Everyday Utilities'];
+export const CATEGORY_ORDER: ToolCategory[] = ['On-device AI', 'Media & Documents', 'Design & Images', 'Career & Resume', 'Creator & Business', 'Write & Reply', 'YouTube & Video', 'Social Media', 'SEO & Marketing', 'Money', 'Health & Fitness', 'Plan & Learn', 'Web & Developer', 'Converters', 'Text Tools', 'Fun & Wishes', 'Everyday Utilities'];
 
 export const CATEGORY_BLURB: Record<ToolCategory, string> = {
   'On-device AI': 'Remove backgrounds, transcribe voice notes, write subtitles, read text from images and more with open AI models that run in your browser: free, unlimited, nothing uploaded.',
   'Media & Documents': 'Convert PDFs, make favicons and QR codes, compress images and save videos, all private and in your browser.',
+  'Design & Images': 'Resize, watermark and convert images, make memes, gradients, palettes and placeholder images, all in your browser.',
+  'YouTube & Video': 'Scripts, hooks, tags, channel names, embed codes, timestamp links and an earnings estimate for creators.',
+  'Social Media': 'Threads, hashtags, captions, link and character tools, post previews and engagement rates for every platform.',
+  'SEO & Marketing': 'Meta tags, schema, robots.txt, SERP previews, keyword and headline checks, ad copy and A/B test maths.',
+  Converters: 'CSV, JSON, YAML, XML, Markdown, binary, Morse, number bases and words to numbers, converted instantly.',
+  'Text Tools': 'Clean up line breaks, repeat or scramble text, check readability, make placeholder text and read text aloud.',
+  'Fun & Wishes': 'Birthday wishes, wedding speeches, thank-you notes, poems and stories, written for the person and the moment.',
   'Career & Resume': 'Design a resume, match it to a job post, polish your bullet points and write the cover letter.',
   'Creator & Business': 'Invoices, planners and LinkedIn tools for freelancers, creators and small businesses.',
   'Write & Reply': 'Emails, replies, letters, captions and translation, in your tone and your language.',
   Money: 'Income tax, take-home salary, FDs, loans, investments, GST and shared expenses, in rupees.',
   'Health & Fitness': 'Meal plans, workouts and body numbers that use Indian health guidelines.',
   'Plan & Learn': 'Trips and study schedules built around your dates, budget and goals.',
-  'Web & Developer': 'Speed test, your IP address, JSON, Base64 and text comparison: quick, private web tools.',
+  'Web & Developer': 'Regex, JWT, cron, SQL formatting, minifiers, hashes and JSON, plus speed test and your IP: quick, private developer tools.',
   'Everyday Utilities': 'Dates, units, passwords, timers, typing tests and random pickers you reach for every week.',
 };
 

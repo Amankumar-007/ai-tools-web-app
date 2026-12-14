@@ -35,7 +35,6 @@ const NAV_LINKS = [
 
 const EXPLORE_LINKS = [
   { path: '/tomato-ai', label: 'AI Assistant' },
-  { path: '/admin', label: 'Admin Dashboard' },
   { path: '/prompts', label: 'Prompts Library' },
   { path: '/n8n-templates', label: 'n8n Templates' },
   { path: '/ai-workflows', label: 'AI Workflows' },

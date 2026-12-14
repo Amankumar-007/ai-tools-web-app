@@ -18,6 +18,7 @@ const LOCAL: Record<string, ComponentType> = {
   'favicon-generator': dynamic(() => import('./local/FaviconGenerator'), { loading: Skeleton }),
   'image-converter': dynamic(() => import('./local/ImageConverter'), { loading: Skeleton }),
   'qr-code-generator': dynamic(() => import('./local/QrGenerator'), { loading: Skeleton }),
+  'qr-code-reader': dynamic(() => import('./local/QrReader'), { loading: Skeleton }),
   'youtube-thumbnail-downloader': dynamic(() => import('./local/YoutubeThumbnail'), { loading: Skeleton }),
   'linkedin-video-downloader': dynamic(() => import('./local/LinkedInDownloader'), { loading: Skeleton }),
   'x-video-downloader': dynamic(() => import('./local/XVideoDownloader'), { loading: Skeleton }),
@@ -65,10 +66,25 @@ const LOCAL: Record<string, ComponentType> = {
   'sentiment-analyzer': dynamic(() => import('./ml/TextTools').then((m) => m.SentimentAnalyzer), { loading: Skeleton }),
 }
 
-export const LOCAL_SLUGS = Object.keys(LOCAL)
+/** The December 2026 batch: four engine groups (one chunk each), every tool a declarative form in engine/g-*.tsx. */
+const CalcGroup = dynamic(() => import('./engine/g-calc'), { loading: Skeleton })
+const TextGroup = dynamic(() => import('./engine/g-text'), { loading: Skeleton })
+const WebGroup = dynamic(() => import('./engine/g-web'), { loading: Skeleton })
+const MediaGroup = dynamic(() => import('./engine/g-media'), { loading: Skeleton })
+const GROUP_SLUGS: Array<[ComponentType<{ slug: string }>, string[]]> = [
+  [CalcGroup, ['compound-interest-calculator', 'roi-calculator', 'tip-calculator', 'ab-test-calculator', 'cpm-calculator', 'gold-price-calculator', 'grade-calculator', 'ppf-calculator', 'village-interest-calculator', 'youtube-money-calculator', 'engagement-rate-calculator', 'aspect-ratio-calculator', 'px-to-rem-converter', 'chmod-calculator', 'timestamp-converter', 'random-number-generator', 'coin-flip', 'pan-card-validator', 'screen-resolution-checker']],
+  [TextGroup, ['remove-line-breaks', 'invisible-character', 'text-repeater', 'word-scrambler', 'lorem-ipsum-generator', 'readability-checker', 'headline-analyzer', 'keyword-density-checker', 'social-media-character-counter', 'caption-formatter', 'html-entity-encoder', 'text-to-binary', 'words-to-number', 'morse-code-translator', 'number-base-converter', 'citation-generator', 'csv-json-converter', 'yaml-json-converter', 'xml-json-converter', 'html-to-markdown']],
+  [WebGroup, ['meta-tag-generator', 'schema-markup-generator', 'robots-txt-generator', 'htaccess-generator', 'utm-builder', 'whatsapp-link-generator', 'youtube-timestamp-link', 'youtube-embed-code-generator', 'serp-preview', 'social-post-preview', 'email-signature-generator', 'css-gradient-generator', 'cron-expression-generator', 'jwt-decoder', 'regex-tester', 'json-tree-viewer', 'sql-formatter', 'code-minifier', 'markdown-editor', 'hash-generator', 'text-encrypt-decrypt', 'random-string-generator', 'email-validator', 'youtube-tag-extractor', 'color-name-finder', 'color-palette-generator']],
+  [MediaGroup, ['image-resizer', 'image-watermark', 'svg-to-png', 'placeholder-image-generator', 'meme-generator', 'testimonial-card-maker', 'pdf-watermark', 'compress-pdf', 'txt-to-pdf', 'html-to-pdf', 'payslip-generator', 'rent-receipt-generator', 'text-to-speech', 'ai-image-generator']],
+]
+const GROUP: Record<string, ComponentType<{ slug: string }>> = Object.fromEntries(GROUP_SLUGS.flatMap(([C, slugs]) => slugs.map((s) => [s, C])))
+
+export const LOCAL_SLUGS = [...Object.keys(LOCAL), ...Object.keys(GROUP)]
 
 export default function ToolBody({ slug, kind, peers }: { slug: string; kind: 'ai' | 'local' | 'online'; peers: ToolPeer[] }) {
   if (kind === 'ai') return <AiToolRunner slug={slug} peers={peers} />
+  const Group = GROUP[slug]
+  if (Group) return <Group slug={slug} />
   const Tool = LOCAL[slug]
   return Tool ? <Tool /> : null
 }

@@ -2,6 +2,7 @@ import 'server-only';
 
 import { getLanguage } from '../languages';
 import { AI_SPECS, type Values } from './forms';
+import { TOOLS_MORE } from './prompts-more';
 
 /**
  * Prompt construction for every AI tool. This file runs on the server only: the instructions are never sent to
@@ -45,7 +46,7 @@ const SAFETY_HEALTH = 'End with one short line reminding the reader this is gene
 
 interface ToolPrompt { task: string; maxTokens: number; temperature: number; minChars: number; skipInInput?: string[] }
 
-const TOOLS: Record<string, (v: Values) => ToolPrompt> = {
+const BASE_TOOLS: Record<string, (v: Values) => ToolPrompt> = {
   'email-writer': (v) => ({
     maxTokens: 1500, temperature: 0.7, minChars: 120,
     task: `Task: write a ready-to-send email.
@@ -359,6 +360,8 @@ Format exactly:
 - 3 options for the searchable Name field (up to 30 characters), mixing the name with a keyword people search, e.g. "Riya | Pune Cakes"`,
   }),
 };
+
+const TOOLS: Record<string, (v: Values) => ToolPrompt> = { ...BASE_TOOLS, ...TOOLS_MORE };
 
 export function hasPrompt(slug: string): boolean {
   return Object.prototype.hasOwnProperty.call(TOOLS, slug) && Object.prototype.hasOwnProperty.call(AI_SPECS, slug);

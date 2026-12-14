@@ -54,7 +54,7 @@ const AI_ROUTES = [
 const SEARCH_ROUTES = ['/api/search', '/api/search-thumbnail', '/api/category-tools', '/api/ai-search', '/api/n8n-templates'];
 
 /** Routes callable without signing in (the rest require a valid Supabase user token). */
-const PUBLIC_ROUTES = [/* read-only list of the public template files */ '/api/n8n-templates', '/api/linkedin-video', '/api/x-video', '/api/chatgpt', '/api/analyze-tools', '/api/search-thumbnail', '/api/ai-search', '/api/category-tools', '/api/admin/', '/api/cron/', '/api/my-ip'];
+const PUBLIC_ROUTES = [/* read-only list of the public template files */ '/api/n8n-templates', '/api/linkedin-video', '/api/x-video', '/api/chatgpt', '/api/analyze-tools', '/api/search-thumbnail', '/api/ai-search', '/api/category-tools', '/api/admin/', '/api/cron/', '/api/my-ip', '/api/email-check', '/api/youtube-tags'];
 
 const matches = (path: string, routes: string[]) => routes.some((r) => path === r || path.startsWith(r.endsWith('/') ? r : `${r}/`));
 
@@ -85,6 +85,14 @@ export function policyFor(path: string): Policy {
   if (path === '/api/short-links') {
     // Signed-in only. Creating links is capped per day; listing and deleting share the same budget.
     return { id: 'short-links', user: [w(20, MIN), w(150, DAY)], anon: [w(5, MIN)], maxBody: 4 * KB, public: false };
+  }
+  if (path === '/api/email-check') {
+    // Public: DNS lookups only (MX/A records for up to 50 domains per call), no mail is sent.
+    return { id: 'email-check', user: [w(20, MIN), w(300, DAY)], anon: [w(8, MIN), w(80, DAY)], maxBody: 4 * KB, public: true };
+  }
+  if (path === '/api/youtube-tags') {
+    // Public: each call fetches one public YouTube watch page on the visitor's behalf.
+    return { id: 'youtube-tags', user: [w(10, MIN), w(150, DAY)], anon: [w(5, MIN), w(40, DAY)], maxBody: 1 * KB, public: true };
   }
   if (path === '/api/my-ip') {
     return { id: 'my-ip', user: [w(30, MIN)], anon: [w(20, MIN)], maxBody: 1 * KB, public: true };

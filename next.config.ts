@@ -130,6 +130,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The QR Code Reader is the one page that may use the camera (same origin only). Listed after the site-wide
+        // rule so this Permissions-Policy replaces the camera=() default for this path alone.
+        source: '/tools/qr-code-reader',
+        headers: [
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(self), microphone=(self), geolocation=(), usb=(), bluetooth=(), serial=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=(), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com")',
+          },
+        ],
+      },
+      {
         source: '/robots.txt',
         headers: [
           {
@@ -189,8 +200,25 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  // Old and renamed addresses. Real permanent redirects: a redirect() inside a page under a loading.tsx is sent as
+  // "200 OK" with a meta refresh, which search engines treat as a duplicate or a soft 404. Query strings are kept.
   async redirects() {
+    const moved: Array<[string, string]> = [
+      ['/roadmap-generator', '/roadmap'],
+      ['/tomato-ai/chat', '/tomato-ai'],
+      ['/resume-generator', '/tools/resume-builder'],
+      ['/image-generator', '/tomato-ai'],
+      ['/thumbnail-generator', '/search-thumbnail'],
+      ['/food-analyzer', '/tools/bmi-calorie-calculator'],
+      ['/signup', '/register'],
+      ['/checkout', '/pricing'],
+      ['/ai-tools/dall-e-3', '/ai-tools/chatgpt-images'],
+      ['/ai-tools/anthropic-claude', '/ai-tools/claude'],
+      ['/ai-tools/constant-contact-ai', '/ai-tools/constant-contact'],
+      ['/ai-tools/tome', '/ai-tools/gamma'],
+    ];
     return [
+      ...moved.map(([source, destination]) => ({ source, destination, permanent: true })),
       {
         source: '/home',
         destination: '/',

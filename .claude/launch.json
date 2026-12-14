@@ -1,6 +1,29 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dev", "runtimeExecutable": "node", "runtimeArgs": ["--max-old-space-size=4096", "node_modules/next/dist/bin/next", "dev", "--turbopack", "-p", "3124"], "port": 3124 }
+    {
+      "name": "dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--max-old-space-size=4096",
+        "node_modules/next/dist/bin/next",
+        "dev",
+        "--turbopack",
+        "-p",
+        "3124"
+      ],
+      "port": 3124
+    },
+    {
+      "name": "prod",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/next/dist/bin/next",
+        "start",
+        "-p",
+        "3125"
+      ],
+      "port": 3125
+    }
   ]
 }

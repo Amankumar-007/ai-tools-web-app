@@ -4,7 +4,7 @@ import JsonLd, { faqPageStructuredData } from '@/components/JsonLd'
 import ToolPageNavbar from '@/components/ToolPageNavbar'
 import ToolsHub from '@/components/daily-tools/ToolsHub'
 import { getHubTools } from '@/lib/daily-tools/hub-data'
-import { DAILY_TOOLS } from '@/lib/daily-tools/registry'
+import { DAILY_TOOLS, NEW_SLUGS } from '@/lib/daily-tools/registry'
 import { HUB_FAQS, hubGraph, hubImageUrl } from '@/lib/daily-tools/seo'
 import { createPageMetadata, SITE_URL } from '@/metadata-utils'
 
@@ -53,7 +53,7 @@ export default function ToolsPage() {
         <header className="mb-10 max-w-3xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/70 px-3 py-1 text-xs font-medium text-zinc-600 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
             <span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-violet-500" /></span>
-            New: {stats[1].value} AI tools that run in your browser
+            New: {NEW_SLUGS.size} tools for design, YouTube, SEO, PDFs and developers
           </p>
           <h1 className="mt-5 text-balance text-4xl font-semibold leading-[1.1] tracking-tight md:text-[3.25rem]">
             {DAILY_TOOLS.length} free tools that <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">actually do the work</span>
