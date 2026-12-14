@@ -1,39 +1,29 @@
-import { redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getAdminSession } from '@/lib/adminAuth';
 import { getAiToolsFromDb } from '@/services/aiToolsDb';
-import AdminDashboardClient from './AdminDashboardClient';
-import { createPageMetadata } from '@/metadata-utils';
+import PrivatePage from '@/components/admin/PrivatePage';
+import AdminConsole from './AdminConsole';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  ...createPageMetadata({
-    title: 'Master Admin Dashboard | Tomato AI',
-    description: 'Manage tools, live visitor sessions, users, database sync, and platform security.',
-    path: '/admin/dashboard',
-  }),
-  robots: { index: false, follow: false },
+  title: 'Control room',
+  robots: { index: false, follow: false, nocache: true },
 };
 
+/** Reached only through the secret admin path (the middleware rewrites it here). */
 export default async function AdminDashboardPage() {
   const session = await getAdminSession();
-
-  // Enforce server-side security redirection
-  if (!session) {
-    redirect('/admin/auth/login?redirect=/admin/dashboard');
-  }
+  // Second lock after the middleware. 404, not a redirect: nothing here admits it exists.
+  if (!session) notFound();
 
   const tools = await getAiToolsFromDb();
 
   return (
-    <AdminDashboardClient
-      initialTools={tools}
-      adminUser={{
-        email: session.email,
-        name: session.name,
-        role: session.role,
-      }}
-    />
+    <>
+      <PrivatePage />
+      <AdminConsole initialTools={tools} adminUser={{ email: session.email, name: session.name, role: session.role }} />
+    </>
   );
 }

@@ -31,7 +31,7 @@ const OutlierAI = () => {
   const [contentType, setContentType] = useState<ContentType>('blog');
 
   const tabs: { id: TabId; label: string; icon: string }[] = [
-    { id: 'optimize', label: 'Text Optimizer', icon: '✨' },
+    { id: 'optimize', label: 'Text Optimizer', icon: '⚡' },
     { id: 'generate', label: 'Content Generator', icon: '🚀' },
     { id: 'analyze', label: 'Content Analyzer', icon: '🔍' }
   ];
@@ -229,7 +229,7 @@ const OutlierAI = () => {
           {/* Results Section */}
           <div className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-lg rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-orange-200 dark:border-orange-900/50 shadow-xl">
             <h3 className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800 dark:text-neutral-100 mb-4 flex items-center gap-2">
-              <span className="text-lg sm:text-xl lg:text-2xl">✨</span>
+              <span className="text-lg sm:text-xl lg:text-2xl">⚡</span>
               Results
             </h3>
 

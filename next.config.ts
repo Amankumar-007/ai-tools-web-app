@@ -41,7 +41,8 @@ function contentSecurityPolicy(): string {
 }
 
 const nextConfig: NextConfig = {
-  distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
+  // NEXT_DIST_DIR lets a second local server run beside the usual one without sharing its cache.
+  distDir: process.env.NEXT_DIST_DIR || (process.env.NODE_ENV === 'development' ? '.next-dev' : '.next'),
   turbopack: {
     root: process.cwd(),
   },
@@ -198,6 +199,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Member avatars (src/app/avatar): the picture for a URL never changes, so a year is safe. Listed last so these
+        // values replace the site-wide CSP and the generic .svg cache rule: an SVG opened on its own can run nothing.
+        source: '/avatar/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+          { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; sandbox" },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+        ],
+      },
     ]
   },
   // Old and renamed addresses. Real permanent redirects: a redirect() inside a page under a loading.tsx is sent as
@@ -216,6 +227,9 @@ const nextConfig: NextConfig = {
       ['/ai-tools/anthropic-claude', '/ai-tools/claude'],
       ['/ai-tools/constant-contact-ai', '/ai-tools/constant-contact'],
       ['/ai-tools/tome', '/ai-tools/gamma'],
+      // The community feed was called Blog; old links and bookmarks keep working.
+      ['/blog', '/explore'],
+      ['/blog/:path*', '/explore/:path*'],
     ];
     return [
       ...moved.map(([source, destination]) => ({ source, destination, permanent: true })),

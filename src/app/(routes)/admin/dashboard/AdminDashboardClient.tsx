@@ -5,12 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  BarChart3, Users, Wrench, Database, Plus, Trash2, Edit3,
-  ExternalLink, Search, Check, X, Shield, Activity, RefreshCw, Eye,
-  ArrowUpRight, Tag, Layers, Globe, Star, CheckCircle2, AlertCircle,
-  LogOut, Lock, Download, Upload, Server, Cpu, Clock, Key, DollarSign,
-  TrendingUp, Compass, Settings, AlertTriangle, ShieldCheck, UserCheck,
-  Laptop, Smartphone, Tablet, ChevronLeft, ChevronRight, Filter, Copy, Sparkles
+  BarChart3, Users, Wrench, Database, Plus, Trash2, Edit3, ExternalLink, Search, Check, X, Shield, Activity, RefreshCw, Eye, ArrowUpRight, Tag, Layers, Globe, Star, CheckCircle2, AlertCircle, LogOut, Lock, Download, Upload, Server, Cpu, Clock, Key, DollarSign, TrendingUp, Compass, Settings, AlertTriangle, ShieldCheck, UserCheck, Laptop, Smartphone, Tablet, ChevronLeft, ChevronRight, Filter, Copy, Zap,
 } from 'lucide-react';
 import { ALL_CATEGORIES } from '@/lib/categories';
 import { Tool } from '@/app/(routes)/ai-tools/AIToolsDirectoryClient';
@@ -58,17 +53,28 @@ interface LiveSessionRecord {
   userEmail?: string;
 }
 
+export type LegacySection = 'overview' | 'tools' | 'users' | 'live' | 'categories' | 'system';
+
+/**
+ * The original console (AI tools catalog, categories, live visitors, database sync). The new admin console
+ * (AdminConsole.tsx) embeds it with `embedded` + `section`, so it renders one section without its own chrome.
+ */
 export default function AdminDashboardClient({
   initialTools,
   adminUser,
+  embedded = false,
+  section,
 }: {
   initialTools: Tool[];
   adminUser: { email: string; name: string; role: string };
+  embedded?: boolean;
+  section?: LegacySection;
 }) {
   const [activeTab, setActiveTab] = useState<
     'overview' | 'tools' | 'users' | 'live' | 'categories' | 'system'
   >('overview');
 
+  const tab = section ?? activeTab;
   const [tools, setTools] = useState<Tool[]>(initialTools);
   const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [liveSessions, setLiveSessions] = useState<LiveSessionRecord[]>([]);
@@ -156,9 +162,9 @@ export default function AdminDashboardClient({
   // Logout handler
   const handleLogout = async () => {
     try {
-      await fetch('/api/admin/auth/logout', { method: 'POST' });
+      await fetch('/api/admin/auth/logout', { method: 'POST', headers: { 'X-Admin-CSRF': '1' } });
     } catch {}
-    router.push('/admin/auth/login');
+    window.location.assign('/');
     router.refresh();
   };
 
@@ -166,7 +172,7 @@ export default function AdminDashboardClient({
   const handleSyncDatabase = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/sync', { method: 'POST' });
+      const res = await fetch('/api/admin/sync', { method: 'POST', headers: { 'X-Admin-CSRF': '1' } });
       const data = await res.json();
       if (data.success) {
         showToast(data.message || 'Database sync completed successfully.');
@@ -262,7 +268,7 @@ export default function AdminDashboardClient({
       setLoading(true);
       const res = await fetch('/api/admin/tools', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Admin-CSRF': '1' },
         body: JSON.stringify(formData),
       });
       const data = await res.json();
@@ -295,6 +301,7 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`/api/admin/tools?id=${tool.id}&slug=${tool.slug}`, {
         method: 'DELETE',
+        headers: { 'X-Admin-CSRF': '1' },
       });
       const data = await res.json();
       if (data.success) {
@@ -414,7 +421,7 @@ export default function AdminDashboardClient({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col">
+    <div className={embedded ? 'text-slate-900' : 'min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col'}>
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -431,6 +438,7 @@ export default function AdminDashboardClient({
       </AnimatePresence>
 
       {/* Top Minimal White Navigation Bar */}
+      {!embedded && (
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2.5 group">
@@ -553,13 +561,14 @@ export default function AdminDashboardClient({
           </button>
         </div>
       </header>
+      )}
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+      <main className={embedded ? 'space-y-6' : 'flex-1 max-w-7xl w-full mx-auto p-6 space-y-6'}>
         {/* ========================================================================= */}
         {/* OVERVIEW TAB */}
         {/* ========================================================================= */}
-        {activeTab === 'overview' && (
+        {tab === 'overview' && (
           <div className="space-y-6">
             {/* Top Stat Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -781,7 +790,7 @@ export default function AdminDashboardClient({
         {/* ========================================================================= */}
         {/* TOOLS MANAGER TAB */}
         {/* ========================================================================= */}
-        {activeTab === 'tools' && (
+        {tab === 'tools' && (
           <div className="space-y-4">
             {/* Action Bar & Filtering */}
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -1062,7 +1071,7 @@ export default function AdminDashboardClient({
         {/* ========================================================================= */}
         {/* USERS & AUTH ACCOUNTS TAB */}
         {/* ========================================================================= */}
-        {activeTab === 'users' && (
+        {tab === 'users' && (
           <div className="space-y-4">
             {/* Top Stats Banner */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1220,7 +1229,7 @@ export default function AdminDashboardClient({
         {/* ========================================================================= */}
         {/* LIVE TRAFFIC TAB */}
         {/* ========================================================================= */}
-        {activeTab === 'live' && (
+        {tab === 'live' && (
           <div className="space-y-4">
             {/* Live Radar Header */}
             <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
@@ -1307,7 +1316,7 @@ export default function AdminDashboardClient({
         {/* ========================================================================= */}
         {/* CATEGORIES DIRECTORY TAB */}
         {/* ========================================================================= */}
-        {activeTab === 'categories' && (
+        {tab === 'categories' && (
           <div className="space-y-4">
             <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
               <div>
@@ -1350,7 +1359,7 @@ export default function AdminDashboardClient({
         {/* ========================================================================= */}
         {/* SYSTEM & ENVIRONMENT TAB */}
         {/* ========================================================================= */}
-        {activeTab === 'system' && (
+        {tab === 'system' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Database Status Card */}

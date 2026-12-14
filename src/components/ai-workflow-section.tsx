@@ -4,7 +4,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { motionReveal } from "@/lib/motion";
 import {
-    Youtube, Image as ImageIcon, Mic, Video, ArrowRight, Sparkles, Zap
+  Youtube, Image as ImageIcon, Mic, Video, ArrowRight, Zap,
 } from 'lucide-react';
 
 interface AIWorkflowSectionProps {
@@ -59,7 +59,7 @@ export const AIWorkflowSection: React.FC<AIWorkflowSectionProps> = ({ onOpenAllT
                     className="text-center mb-16"
                 >
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 font-medium text-sm mb-6">
-                        <Sparkles className="w-4 h-4" />
+                        <Zap className="w-4 h-4" />
                         <span>Workflow Magic</span>
                     </div>
                     <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">

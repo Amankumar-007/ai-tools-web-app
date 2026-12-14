@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Search, Home, Sparkles } from 'lucide-react'
+import { Search, Home, Zap } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: 'Page Not Found | TomatoAi',
@@ -31,7 +31,7 @@ export default function NotFound() {
             href="/ai-tools"
             className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 px-5 py-2.5 text-sm font-medium hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
           >
-            <Sparkles size={16} /> Browse AI Tools
+            <Zap size={16} /> Browse AI Tools
           </Link>
           <Link
             href="/search"

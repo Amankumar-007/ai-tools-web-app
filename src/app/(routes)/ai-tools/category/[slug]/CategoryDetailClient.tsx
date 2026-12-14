@@ -6,9 +6,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { motionFade } from "@/lib/motion";
 import {
-  Search, ArrowLeft, ArrowUp, ExternalLink, Plus, CheckCircle2,
-  Trash2, Filter, Sparkles, Check, Info, LayoutGrid, List,
-  Star, ShieldCheck, Zap, Globe, ArrowRight, Share2
+  Search, ArrowLeft, ArrowUp, ExternalLink, Plus, CheckCircle2, Trash2, Filter, Check, Info, LayoutGrid, List, Star, ShieldCheck, Zap, Globe, ArrowRight, Share2,
 } from 'lucide-react';
 import { CategoryInfo, ALL_CATEGORIES } from '@/lib/categories';
 import { Tool } from '@/app/(routes)/ai-tools/AIToolsDirectoryClient';

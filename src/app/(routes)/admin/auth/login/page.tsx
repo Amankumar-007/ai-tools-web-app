@@ -1,18 +1,25 @@
 import type { Metadata } from 'next';
-import React, { Suspense } from 'react';
+import { notFound } from 'next/navigation';
 import AdminLoginClient from './AdminLoginClient';
-import { createPageMetadata } from '@/metadata-utils';
+import PrivatePage from '@/components/admin/PrivatePage';
+import { adminTotpConfigured } from '@/lib/adminAuth';
+import { adminBasePath } from '@/lib/security/admin-gate';
 
-export const metadata: Metadata = createPageMetadata({
-  title: 'Admin Authentication Gateway | Tomato AI',
-  description: 'Secure admin authentication gateway for managing Tomato AI tools, categories, users, and platform analytics.',
-  path: '/admin/auth/login',
-});
+export const dynamic = 'force-dynamic';
 
+export const metadata: Metadata = {
+  title: 'Sign in',
+  robots: { index: false, follow: false, nocache: true },
+};
+
+/** Reached only through the secret path (the middleware rewrites it here after checking the gate cookie). */
 export default function AdminLoginPage() {
+  const base = adminBasePath();
+  if (!base) notFound();
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#070913] flex items-center justify-center text-white text-xs">Loading Security Gateway...</div>}>
-      <AdminLoginClient />
-    </Suspense>
+    <>
+      <PrivatePage />
+      <AdminLoginClient twoFactor={adminTotpConfigured()} />
+    </>
   );
 }

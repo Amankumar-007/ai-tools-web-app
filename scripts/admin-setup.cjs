@@ -4,9 +4,12 @@
  *
  *   node scripts/admin-setup.cjs
  *
- * Asks for the admin password (hidden), then prints ADMIN_JWT_SECRET and
- * ADMIN_PASSWORD_HASH lines to paste into .env.local and into your hosting
- * provider's environment settings. The password itself is never stored.
+ * Asks for the admin password and the secret keyword (both hidden), then prints
+ * ADMIN_JWT_SECRET, ADMIN_PASSWORD_HASH, ADMIN_KEYWORD_HASH, ADMIN_SECRET_PATH and
+ * ADMIN_TOTP_SECRET lines to paste into .env.local and into your hosting
+ * provider's environment settings. Neither the password nor the keyword is stored.
+ *
+ * The keyword is what you type in the Ctrl+K box (then Enter) to reach the admin sign-in.
  */
 const crypto = require('node:crypto');
 
@@ -52,6 +55,17 @@ function weak(password) {
   if (again !== password) { console.error('Passwords do not match.'); process.exit(1); }
 
   const N = 16384, r = 8, p = 1;
+  const keyword = (await askHidden('Secret keyword for the Ctrl+K box (not shown): ')).trim();
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(keyword)) { console.error('Keyword: 8-64 letters, digits, - or _.'); process.exit(1); }
+  const keywordHash = crypto.createHash('sha256').update(keyword).digest('hex');
+  const secretPath = crypto.randomBytes(18).toString('base64url');
+  // 20 random bytes in base32 for authenticator apps (RFC 6238).
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const b of crypto.randomBytes(20)) bits += b.toString(2).padStart(8, '0');
+  let totp = '';
+  for (let i = 0; i + 5 <= bits.length; i += 5) totp += alphabet[parseInt(bits.slice(i, i + 5), 2)];
+
   const salt = crypto.randomBytes(16);
   const hash = crypto.scryptSync(password, salt, 64, { N, r, p, maxmem: 256 * 1024 * 1024 });
   const secret = crypto.randomBytes(48).toString('base64url');
@@ -59,6 +73,15 @@ function weak(password) {
   console.log('\nAdd these to .env.local and to your hosting environment variables:\n');
   console.log('ADMIN_EMAIL=you@example.com');
   console.log(`ADMIN_JWT_SECRET=${secret}`);
-  console.log(`ADMIN_PASSWORD_HASH=scrypt$${N}$${r}$${p}$${salt.toString('base64')}$${hash.toString('base64')}`);
+  // Each $ is escaped: Next.js expands $NAME inside .env files and would cut the hash short.
+  const passwordHash = `scrypt$${N}$${r}$${p}$${salt.toString('base64')}$${hash.toString('base64')}`;
+  console.log(`ADMIN_PASSWORD_HASH=${passwordHash.replace(/\$/g, '\\$')}`);
+  console.log('  (.env.local needs the backslashes; in a hosting dashboard such as Vercel, paste it without them)');
+  console.log(`ADMIN_KEYWORD_HASH=${keywordHash}`);
+  console.log(`ADMIN_SECRET_PATH=${secretPath}`);
+  console.log(`ADMIN_TOTP_SECRET=${totp}`);
   console.log('\nReplace you@example.com with the email you will sign in with. Keep these values secret.');
+  console.log('ADMIN_TOTP_SECRET is optional (two-factor sign-in). To use it, add it to an authenticator app:');
+  console.log(`  otpauth://totp/TomatoAI%20Admin?secret=${totp}&issuer=TomatoAI`);
+  console.log('Leave it out to sign in with email and password only.');
 })().catch((e) => { console.error(e.message); process.exit(1); });

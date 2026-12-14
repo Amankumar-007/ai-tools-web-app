@@ -2,18 +2,7 @@
 
 import Link from 'next/link';
 import {
-  Image as ImageIcon,
-  Video,
-  Mic,
-  Briefcase,
-  Layers,
-  Code,
-  Bot,
-  Zap,
-  Palette,
-  FileText,
-  ArrowUpRight,
-  Sparkles
+  Image as ImageIcon, Video, Mic, Briefcase, Layers, Code, Bot, Zap, Palette, FileText, ArrowUpRight,
 } from 'lucide-react';
 
 const categories = [
@@ -42,7 +31,7 @@ export default function Categories() {
               <span className="text-transparent bg-clip-text bg-black dark:bg-white">Categories</span>
             </h2>
             <p className="text-neutral-400 max-w-md leading-relaxed">
-              Click any category to search the entire web for the best AI tools via <Sparkles size={14} className="inline text-indigo-400 mb-0.5" /> OpenRouter.
+              Click any category to search the entire web for the best AI tools via <Zap size={14} className="inline text-indigo-400 mb-0.5" /> OpenRouter.
             </p>
           </div>
           <div className="hidden md:block">

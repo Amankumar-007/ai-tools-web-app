@@ -30,6 +30,7 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
   { path: '/trending', priority: 0.9, changeFrequency: 'hourly' },
   { path: '/about', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/pricing', priority: 0.7, changeFrequency: 'weekly' },
+  { path: '/explore', priority: 0.6, changeFrequency: 'daily' },
   { path: '/prompts', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/prompt-generator', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/content-generator', priority: 0.7, changeFrequency: 'weekly' },

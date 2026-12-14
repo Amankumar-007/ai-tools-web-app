@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Loader2, Zap } from "lucide-react";
 import { postAiTool } from "@/lib/ai-tool-request";
 import type { FindResult } from "@/lib/ai/n8n";
 import type { ParsedTemplate } from "@/lib/n8n-templates";
@@ -46,7 +46,7 @@ export default function TemplateFinder({ templates, onExplain, onCopy }: { templ
 
   return (
     <section className={`${surface} mt-14 p-5 sm:p-8`} aria-labelledby="finder-heading">
-      <h2 id="finder-heading" className="flex items-center gap-2 text-xl font-semibold tracking-tight"><Sparkles className="h-5 w-5 text-orange-500" aria-hidden /> What do you want to automate?</h2>
+      <h2 id="finder-heading" className="flex items-center gap-2 text-xl font-semibold tracking-tight"><Zap className="h-5 w-5 text-orange-500" aria-hidden /> What do you want to automate?</h2>
       <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">Describe it in your own words. TomatoAI picks the closest templates and plans the workflow.</p>
       <form onSubmit={(event) => { event.preventDefault(); void find(); }} className="mt-4">
         <textarea

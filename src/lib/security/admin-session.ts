@@ -11,7 +11,7 @@ import { SignJWT, jwtVerify } from 'jose';
 
 export const ADMIN_ISSUER = 'tomato-ai';
 export const ADMIN_AUDIENCE = 'tomato-admin';
-export const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
+export const ADMIN_SESSION_SECONDS = 4 * 60 * 60;
 
 export interface AdminPayload {
   email: string;
@@ -33,10 +33,14 @@ export function adminAuthConfigured(): boolean {
   return secretKey() !== null;
 }
 
-export async function signAdminJwt(payload: AdminPayload): Promise<string> {
+/**
+ * `uaTag` (see admin-gate.ts) ties the session to the browser that signed in: a cookie lifted into
+ * another browser no longer verifies.
+ */
+export async function signAdminJwt(payload: AdminPayload, uaTag: string): Promise<string> {
   const key = secretKey();
   if (!key) throw new Error('ADMIN_JWT_SECRET is not configured');
-  return new SignJWT({ email: payload.email, role: payload.role, name: payload.name })
+  return new SignJWT({ email: payload.email, role: payload.role, name: payload.name, ua: uaTag })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuer(ADMIN_ISSUER)
     .setAudience(ADMIN_AUDIENCE)
@@ -46,12 +50,13 @@ export async function signAdminJwt(payload: AdminPayload): Promise<string> {
     .sign(key);
 }
 
-export async function verifyAdminJwt(token: string | undefined | null): Promise<AdminPayload | null> {
+export async function verifyAdminJwt(token: string | undefined | null, uaTag: string): Promise<AdminPayload | null> {
   const key = secretKey();
   if (!key || !token || token.length > 2048) return null;
   try {
     const { payload } = await jwtVerify(token, key, { issuer: ADMIN_ISSUER, audience: ADMIN_AUDIENCE, algorithms: ['HS256'] });
     if (typeof payload.email !== 'string' || typeof payload.role !== 'string') return null;
+    if (payload.ua !== uaTag) return null;
     return { email: payload.email, role: payload.role, name: typeof payload.name === 'string' ? payload.name : 'Administrator' };
   } catch {
     return null;

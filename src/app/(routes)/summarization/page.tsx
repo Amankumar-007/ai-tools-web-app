@@ -13,20 +13,7 @@ import AiToolNotice from "@/components/AiToolNotice";
 import ToolPageNavbar from "@/components/ToolPageNavbar";
 import { chipClass, fieldClass, gradientText, HeroPill, PageBackdrop, pageShell, primaryButton, secondaryButton, surface } from "@/components/ui/page-chrome";
 import {
-  FileText,
-  Sparkles,
-  MessageSquare,
-  Brain,
-  Copy,
-  Check,
-  X,
-  ChevronLeft,
-  Download,
-  HelpCircle,
-  LucideIcon,
-  RefreshCcw,
-  Upload,
-  Loader2,
+  FileText, MessageSquare, Brain, Copy, Check, X, ChevronLeft, Download, HelpCircle, LucideIcon, RefreshCcw, Upload, Loader2, Zap,
 } from "lucide-react";
 import SummarizationFileUploader from "@/components/SummarizationFileUploader";
 
@@ -56,7 +43,7 @@ const features: Feature[] = [
   {
     id: "keywords",
     name: "Keywords",
-    icon: Sparkles,
+    icon: Zap,
     description: "Extract key terms",
     color: "from-orange-500 to-yellow-500",
   },

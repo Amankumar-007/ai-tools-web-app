@@ -10,9 +10,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import dagre from 'dagre';
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft,
-  Clock3, Copy, ExternalLink, LayoutGrid, List, Loader2, Map, Plus,
-  Sparkles, Target, X,
+  ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, Clock3, Copy, ExternalLink, LayoutGrid, List, Loader2, Map, Plus, Target, X, Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import TopicNode from './TopicNode';
@@ -222,7 +220,7 @@ export default function RoadmapGeneratorPage() {
             <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Why you are learning<select value={aim} onChange={(event) => setAim(event.target.value)} className={`${fieldClass} mt-1 cursor-pointer dark:[color-scheme:dark]`}>{ROADMAP_AIMS.map((item) => <option key={item}>{item}</option>)}</select></label>
             <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Time available<select value={hours} onChange={(event) => setHours(Number(event.target.value))} className={`${fieldClass} mt-1 cursor-pointer dark:[color-scheme:dark]`}>{ROADMAP_HOURS.map((item) => <option key={item} value={item}>{item} hours a week</option>)}</select></label>
           </div>
-          <button type="submit" disabled={!prompt.trim() || isLoading} className={`${primaryButton} mt-5 w-full py-3`}>{isLoading ? <Loader2 size={17} className="animate-spin" /> : <Sparkles size={17} />}{isLoading ? 'Planning steps and checking links...' : 'Generate roadmap'}<ArrowRight size={17} /></button>
+          <button type="submit" disabled={!prompt.trim() || isLoading} className={`${primaryButton} mt-5 w-full py-3`}>{isLoading ? <Loader2 size={17} className="animate-spin" /> : <Zap size={17} />}{isLoading ? 'Planning steps and checking links...' : 'Generate roadmap'}<ArrowRight size={17} /></button>
           {isLoading && <p className="mt-3 text-center text-xs text-zinc-500 dark:text-zinc-400" aria-live="polite">This takes 15 to 60 seconds.</p>}
           <AiToolNotice error={error} onRetry={() => void generateRoadmap()} className="mt-4" />
         </form>

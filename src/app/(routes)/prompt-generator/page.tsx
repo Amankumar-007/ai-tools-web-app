@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { ArrowRight, Check, Copy, Download, Lightbulb, Loader2, MessageSquare, RefreshCcw, Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, Lightbulb, Loader2, MessageSquare, RefreshCcw, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { postAiTool } from "@/lib/ai-tool-request";
 import { fillBlanks, MAX_IDEA_CHARS, PROMPT_DETAIL, PROMPT_REFINEMENTS, PROMPT_TARGETS, type OptimizedPrompt, type PromptDetail, type PromptRefinement, type PromptTarget } from "@/lib/ai/prompt-model";
@@ -128,8 +128,8 @@ export default function PromptGeneratorPage() {
 
         <section className={`${surface} relative z-30 mt-10 p-4 shadow-[0_24px_70px_-35px_rgba(0,0,0,0.25)] sm:p-6 dark:shadow-none`} aria-label="Describe your prompt">
           <div className="flex gap-2" role="group" aria-label="What to do">
-            <button type="button" aria-pressed={mode === "create"} onClick={() => setMode("create")} className={chipClass(mode === "create")}><Sparkles className="h-3.5 w-3.5" aria-hidden /> Create from an idea</button>
-            <button type="button" aria-pressed={mode === "improve"} onClick={() => setMode("improve")} className={chipClass(mode === "improve")}><Wand2 className="h-3.5 w-3.5" aria-hidden /> Improve my prompt</button>
+            <button type="button" aria-pressed={mode === "create"} onClick={() => setMode("create")} className={chipClass(mode === "create")}><Zap className="h-3.5 w-3.5" aria-hidden /> Create from an idea</button>
+            <button type="button" aria-pressed={mode === "improve"} onClick={() => setMode("improve")} className={chipClass(mode === "improve")}><Zap className="h-3.5 w-3.5" aria-hidden /> Improve my prompt</button>
           </div>
 
           <textarea

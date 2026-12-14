@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Download, Loader2, Printer, Send, Share2, Sparkles, Trash2, Wand2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, Loader2, Printer, Send, Share2, Trash2, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { authFetch } from '@/lib/auth-fetch'
@@ -198,7 +198,7 @@ export default function AiToolRunner({ slug, peers }: { slug: string; peers: Too
               </div>
             ) : (
               <button type="submit" disabled={busy !== null} className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-pink-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-orange-500/20 transition-opacity hover:opacity-90 disabled:opacity-60">
-                {busy === 'run' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {busy === 'run' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                 {busy === 'run' ? 'Working…' : spec.action}
               </button>
             )}
@@ -264,7 +264,7 @@ export default function AiToolRunner({ slug, peers }: { slug: string; peers: Too
             </div>
 
             <div className="mt-4 print:hidden">
-              <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-500"><Wand2 className="h-3.5 w-3.5" />Refine it (each uses one AI run)</p>
+              <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-500"><Zap className="h-3.5 w-3.5" />Refine it (each uses one AI run)</p>
               <div className="flex flex-wrap gap-2">
                 {REFINE_CHIPS.filter((c) => !c.hideFor?.includes(slug)).map((c) => (
                   <button key={c.key} type="button" disabled={busy !== null || signedIn === false} onClick={() => void run(c.key)} className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-orange-500/15 disabled:opacity-50 dark:bg-zinc-800 dark:hover:bg-orange-500/20">
@@ -278,7 +278,7 @@ export default function AiToolRunner({ slug, peers }: { slug: string; peers: Too
           </Card>
         ) : (
           <Card className="flex min-h-[280px] flex-col items-center justify-center text-center">
-            <Sparkles className="mb-3 h-8 w-8 text-orange-500" />
+            <Zap className="mb-3 h-8 w-8 text-orange-500" />
             <p className="font-medium">Your result will appear here</p>
             <p className="mt-1 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">Fill in the form and press “{spec.action}”. You can then refine it, copy it, print it or send it on WhatsApp.</p>
           </Card>

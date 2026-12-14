@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ExternalLink, Heart, Sparkles, ArrowUpRight, Star } from 'lucide-react';
+import { ExternalLink, Heart, ArrowUpRight, Star, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export interface Tool {
@@ -50,13 +50,13 @@ export const ToolCard = ({ tool }: { tool: Tool }) => {
                   alt={`${tool.name} logo`} 
                   className="w-full h-full object-cover rounded-lg"
                   onError={(e) => {
-                    // Fallback to Sparkles icon if logo fails to load
+                    // Fallback to Zap icon if logo fails to load
                     e.currentTarget.style.display = 'none';
                     e.currentTarget.nextElementSibling?.classList.remove('hidden');
                   }}
                 />
               ) : null}
-              <Sparkles className={`h-5 w-5 text-purple-500 ${tool.logo ? 'hidden' : ''}`} />
+              <Zap className={`h-5 w-5 text-purple-500 ${tool.logo ? 'hidden' : ''}`} />
             </div>
             <div>
               <h3 className="text-lg font-bold text-slate-900">{tool.name}</h3>
@@ -66,7 +66,7 @@ export const ToolCard = ({ tool }: { tool: Tool }) => {
                 </span>
                 {tool.popular && (
                   <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                    <Sparkles className="w-3 h-3" />
+                    <Zap className="w-3 h-3" />
                     Popular
                   </span>
                 )}

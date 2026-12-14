@@ -82,3 +82,42 @@ export async function hit(key: string, limit: number, seconds: number): Promise<
 export function usingDurableStore(): boolean {
   return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
 }
+
+async function redisCommands(commands: unknown[][]): Promise<Array<{ result?: unknown }> | null> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  try {
+    const response = await fetch(`${url.replace(/\/+$/, '')}/pipeline`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(commands),
+      signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
+      cache: 'no-store',
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as Array<{ result?: unknown }>;
+  } catch {
+    return null;
+  }
+}
+
+/** Current count for `key` without adding to it (0 when the window has expired). */
+export async function peek(key: string): Promise<{ count: number; retryAfter: number }> {
+  const rows = await redisCommands([['GET', key], ['TTL', key]]);
+  if (rows) {
+    const count = Number(rows[0]?.result ?? 0);
+    const ttl = Number(rows[1]?.result);
+    return { count: Number.isFinite(count) ? count : 0, retryAfter: Number.isFinite(ttl) && ttl > 0 ? ttl : 0 };
+  }
+  const entry = memory.get(key);
+  const now = Date.now();
+  if (!entry || entry.resetAt <= now) return { count: 0, retryAfter: 0 };
+  return { count: entry.count, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+}
+
+/** Forget a counter (e.g. failed sign-ins after a successful one). */
+export async function reset(key: string): Promise<void> {
+  await redisCommands([['DEL', key]]);
+  memory.delete(key);
+}

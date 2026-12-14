@@ -27,6 +27,7 @@ interface MainNavbarProps {
 const NAV_LINKS = [
   { href: "/ai-tools", label: "AI Tools" },
   { href: "/tools", label: "Daily Tools" },
+  { href: "/explore", label: "Explore" },
   { href: "/#categories", label: "Categories" },
   { href: "/trending", label: "Trending" },
   { href: "/about", label: "About" },
@@ -202,7 +203,7 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
                     onClick={() => setExploreOpen(!exploreOpen)}
                     className="flex items-center justify-between w-full text-slate-400 dark:text-slate-500 text-sm font-semibold tracking-wider uppercase mb-4"
                   >
-                    <span>Explore Tools</span>
+                    <span>More tools</span>
                     <m.span animate={{ rotate: exploreOpen ? 180 : 0 }} transition={motionSpring}>
                       <ChevronDown className="w-4 h-4" />
                     </m.span>
@@ -363,7 +364,7 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
                 );
               })}
 
-              {/* Desktop Explore Dropdown */}
+              {/* Desktop "More" dropdown (the extra tools) */}
               <div
                 className="relative group/dropdown"
                 onMouseEnter={() => setHoveredHref("explore")}
@@ -396,7 +397,7 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
                   )}
 
                   <span className="relative z-10 flex items-center gap-1">
-                    Explore
+                    More
                     <ChevronDown className="w-4 h-4 opacity-60 transition-transform duration-300 group-hover/dropdown:rotate-180" />
                   </span>
                 </button>

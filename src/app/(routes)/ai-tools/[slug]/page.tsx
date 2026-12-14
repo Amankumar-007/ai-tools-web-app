@@ -2,17 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
-  ArrowLeft,
-  ArrowUpRight,
-  CheckCircle2,
-  XCircle,
-  HelpCircle,
-  Sparkles,
-  Cog,
-  Wallet,
-  Globe,
-  Tag,
-  Layers,
+  ArrowLeft, ArrowUpRight, CheckCircle2, XCircle, HelpCircle, Cog, Wallet, Globe, Tag, Layers, Zap,
 } from 'lucide-react'
 import ToolPageNavbar from '@/components/ToolPageNavbar'
 import Footer from '@/components/footer'
@@ -231,7 +221,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
             <div className="grid md:grid-cols-2 gap-5 mb-12">
               <div className="rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7">
                 <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4">
-                  <Sparkles size={18} />
+                  <Zap size={18} />
                 </div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-2.5">
                   What is {tool.name}?

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { motionFade } from "@/lib/motion";
 import {
-  Star, ExternalLink, RefreshCw, Sparkles, AlertCircle, ArrowUpRight
+  Star, ExternalLink, RefreshCw, AlertCircle, ArrowUpRight, Zap,
 } from 'lucide-react';
 
 interface CategoryTool {
@@ -163,7 +163,7 @@ export default function CategoryToolsResults({ category }: CategoryToolsResultsP
       <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/50">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-            <Sparkles size={18} className="text-slate-900 dark:text-white" />
+            <Zap size={18} className="text-slate-900 dark:text-white" />
           </div>
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">

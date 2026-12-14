@@ -54,16 +54,34 @@ const AI_ROUTES = [
 const SEARCH_ROUTES = ['/api/search', '/api/search-thumbnail', '/api/category-tools', '/api/ai-search', '/api/n8n-templates'];
 
 /** Routes callable without signing in (the rest require a valid Supabase user token). */
-const PUBLIC_ROUTES = [/* read-only list of the public template files */ '/api/n8n-templates', '/api/linkedin-video', '/api/x-video', '/api/chatgpt', '/api/analyze-tools', '/api/search-thumbnail', '/api/ai-search', '/api/category-tools', '/api/admin/', '/api/cron/', '/api/my-ip', '/api/email-check', '/api/youtube-tags'];
+const PUBLIC_ROUTES = [/* read-only list of the public template files */ '/api/n8n-templates', '/api/linkedin-video', '/api/x-video', '/api/chatgpt', '/api/analyze-tools', '/api/search-thumbnail', '/api/ai-search', '/api/category-tools', '/api/admin/', '/api/cron/', '/api/my-ip', '/api/email-check', '/api/youtube-tags', '/api/launcher', '/api/community/'];
 
 const matches = (path: string, routes: string[]) => routes.some((r) => path === r || path.startsWith(r.endsWith('/') ? r : `${r}/`));
 
-export function policyFor(path: string): Policy {
+export function policyFor(path: string, method = 'GET'): Policy {
   const isPublic = matches(path, PUBLIC_ROUTES);
+  const writing = method !== 'GET' && method !== 'HEAD';
+
+  if (path === '/api/launcher') {
+    // Ctrl+K fallback that checks the admin keyword. Tight per-IP limits make guessing pointless.
+    return { id: 'launcher', user: [w(6, MIN), w(40, DAY)], anon: [w(6, MIN), w(40, DAY)], maxBody: 1 * KB, public: true };
+  }
+  if (path.startsWith('/api/community/')) {
+    // Community feed. Reading is public; every write also checks sign-in inside the route
+    // (x-tomato-uid set here by the middleware) and whether the author is banned.
+    if (!writing) return { id: 'community-read', user: [w(120, MIN)], anon: [w(60, MIN), w(3000, DAY)], maxBody: 1 * KB, public: true };
+    if (path === '/api/community/posts') {
+      // New post: up to 4 images, compressed in the browser; 4.4 MB keeps under Vercel's 4.5 MB request cap.
+      return { id: 'community-post', user: [w(4, MIN), w(30, DAY)], anon: [w(2, MIN)], maxBody: 4_400_000, public: true };
+    }
+    if (/\/like$/.test(path)) return { id: 'community-like', user: [w(60, MIN), w(1500, DAY)], anon: [w(5, MIN)], maxBody: 1 * KB, public: true };
+    if (/\/comments$/.test(path)) return { id: 'community-comment', user: [w(8, MIN), w(200, DAY)], anon: [w(2, MIN)], maxBody: 4 * KB, public: true };
+    return { id: 'community-write', user: [w(20, MIN), w(300, DAY)], anon: [w(5, MIN)], maxBody: 8 * KB, public: true };
+  }
 
   if (path === ADMIN_LOGIN_PATH) {
-    // Per IP. The route adds a second, per-account limit on top.
-    return { id: 'admin-login', user: [w(5, 15 * MIN)], anon: [w(5, 15 * MIN)], maxBody: 4 * KB, public: true };
+    // Per IP, the only limit on admin sign-in (no lockout): roomy for typos, still stops scripted guessing.
+    return { id: 'admin-login', user: [w(30, 15 * MIN)], anon: [w(30, 15 * MIN)], maxBody: 4 * KB, public: true };
   }
   if (path.startsWith('/api/admin/')) {
     return { id: 'admin', user: [w(300, MIN)], anon: [w(300, MIN)], maxBody: 64 * KB, public: true };

@@ -2,16 +2,7 @@
 
 import React from 'react';
 import {
-  Box, Bot, Smile, MessageSquare, ShieldCheck, Cpu, Sparkles, Award,
-  Flame, Palette, Code2, Accessibility, Sliders, Zap, UserCheck, Briefcase,
-  MessagesSquare, Headphones, BarChart2, Heart, Terminal, ShoppingCart,
-  Mail, GraduationCap, Puzzle, RefreshCw, Shirt, FileSpreadsheet, DollarSign,
-  Rocket, Gamepad2, GitBranch, Activity, Crop, Image as ImageIcon, Scale,
-  HeartHandshake, Layers, Sparkle, Megaphone, Brain, Music, LayoutGrid,
-  Presentation, CheckSquare, FileCode, Wand2, Home, Microscope, TrendingUp,
-  Search, Target, Share2, BookOpen, AlignLeft, FileText, Volume2, Film,
-  HelpCircle, FileAudio, Languages, Compass, Scissors, Video, Mic2, Globe,
-  PenLine
+  Box, Bot, Smile, MessageSquare, ShieldCheck, Cpu, Zap as Sparkles, Award, Flame, Palette, Code2, Accessibility, Sliders, Zap, UserCheck, Briefcase, MessagesSquare, Headphones, BarChart2, Heart, Terminal, ShoppingCart, Mail, GraduationCap, Puzzle, RefreshCw, Shirt, FileSpreadsheet, DollarSign, Rocket, Gamepad2, GitBranch, Activity, Crop, Image as ImageIcon, Scale, HeartHandshake, Layers, Zap as Sparkle, Megaphone, Brain, Music, LayoutGrid, Presentation, CheckSquare, FileCode, Zap as Wand2, Home, Microscope, TrendingUp, Search, Target, Share2, BookOpen, AlignLeft, FileText, Volume2, Film, HelpCircle, FileAudio, Languages, Compass, Scissors, Video, Mic2, Globe, PenLine,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string; size?: number }>> = {
@@ -38,11 +29,10 @@ export const VoiceCloningWaveform = ({ className = 'w-4 h-4 text-amber-500' }: {
   </svg>
 );
 
-// Sparkle Stars Icon for Latest AI (as shown in user image 1)
+// "Latest AI": a filled bolt (no sparkle icons on the site).
 export const LatestAISparkles = ({ className = 'w-4 h-4 text-pink-500' }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-    <path d="M12 2L14.4 7.6L20 10L14.4 12.4L12 18L9.6 12.4L4 10L9.6 7.6L12 2Z" />
-    <path d="M19 16L20.2 18.8L23 20L20.2 21.2L19 24L17.8 21.2L15 20L17.8 18.8L19 16Z" opacity="0.7" />
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+    <path d="M13.5 2 4.8 13.2c-.4.5 0 1.3.6 1.3H11l-1.2 7.1c-.1.6.7 1 1.1.5l8.6-11.3c.4-.5 0-1.3-.6-1.3H13l1.6-6.9c.2-.6-.7-1-1.1-.6Z" />
   </svg>
 );
 

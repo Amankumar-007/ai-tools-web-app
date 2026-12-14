@@ -4,16 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import {
-    Rocket,
-    BarChart3,
-    Search,
-    Megaphone,
-    GraduationCap,
-    Code2,
-    Sparkles,
-    Layout,
-    Globe,
-    ArrowRight
+  Rocket, BarChart3, Search, Megaphone, GraduationCap, Code2, Layout, Globe, ArrowRight, Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -153,7 +144,7 @@ export default function WorkflowSection() {
                         viewport={{ once: true }}
                         className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-white/5 text-black dark:text-white/60 text-xs font-black mb-6 border border-black dark:border-white/20 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-none"
                     >
-                        <Sparkles size={12} />
+                        <Zap size={12} />
                         <span>Adaptive Workspaces</span>
                     </motion.div>
                     <motion.h2

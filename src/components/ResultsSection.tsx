@@ -2,7 +2,7 @@
 import React, { Suspense } from 'react';
 import { AnalysisResult } from '../types/types';
 import dynamic from 'next/dynamic';
-import { RotateCcw, Layout, FileText, AlertTriangle, Lightbulb, Target, Sparkles, Wand2, Edit, ListChecks, CircleCheck, CircleX } from 'lucide-react';
+import { RotateCcw, Layout, FileText, AlertTriangle, Lightbulb, Target, Edit, ListChecks, CircleCheck, CircleX, Zap } from 'lucide-react';
 
 const GaugeChart = dynamic(() => import('./GaugeChart'), {
   ssr: false,
@@ -31,7 +31,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
               onClick={onOptimize}
               className="px-4 md:px-6 py-2.5 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-105 transition-all font-bold flex items-center justify-center gap-2 text-sm md:text-base order-1 sm:order-2"
             >
-              <Wand2 className="w-4 h-4 md:w-5 md:h-5" />
+              <Zap className="w-4 h-4 md:w-5 md:h-5" />
               {hasJob ? 'Fix resume for this job' : 'Improve my resume'}
             </button>
           )}
@@ -227,7 +227,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
           {result.ats100Checklist && result.ats100Checklist.length > 0 && (
             <section className="bg-white dark:bg-white/[0.025] p-5 md:p-8 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
               <h3 className="text-lg md:text-xl font-bold text-zinc-800 dark:text-white mb-4 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 md:w-6 md:h-6 text-orange-500" />
+                <Zap className="w-5 h-5 md:w-6 md:h-6 text-orange-500" />
                 Your to-do list
               </h3>
               <ul className="space-y-2 md:space-y-3">
@@ -247,7 +247,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ result, onReset, onOpti
         <div className="space-y-8 lg:sticky lg:top-24 self-start">
           <section className="bg-white dark:bg-white/[0.025] p-5 md:p-8 rounded-3xl border border-zinc-200/80 dark:border-white/[0.07]">
             <h3 className="text-base md:text-lg font-bold text-zinc-800 dark:text-white mb-4 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 md:w-6 md:h-6 text-emerald-500" />
+              <Zap className="w-5 h-5 md:w-6 md:h-6 text-emerald-500" />
               Key Strengths
             </h3>
             <ul className="space-y-2 md:space-y-3">

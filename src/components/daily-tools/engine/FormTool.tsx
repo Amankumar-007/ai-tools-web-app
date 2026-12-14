@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ArrowUpDown, Download, FileUp, Loader2, RotateCcw, Sparkles, Wand2 } from 'lucide-react'
+import { ArrowUpDown, Download, FileUp, Loader2, RotateCcw, Zap } from 'lucide-react'
 
 import { downloadBlob, formatBytes } from '../download'
 import { Card, CopyButton, ErrorNote, Field, inputClass, Note, Stat } from '../ui'
@@ -208,14 +208,14 @@ export default function FormTool({ def }: { def: ToolDef }) {
           <div className="flex flex-wrap items-center gap-2 sm:col-span-full">
             {!live && (
               <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600 disabled:opacity-60">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />} {def.action ?? 'Run'}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />} {def.action ?? 'Run'}
               </button>
             )}
             {def.swap && (
               <button type="button" onClick={() => { const [a, b] = def.swap!; setValues((cur) => ({ ...cur, [a]: cur[b], [b]: cur[a] })) }} className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"><ArrowUpDown className="h-4 w-4" /> Swap</button>
             )}
             {def.example && (
-              <button type="button" onClick={() => { const v = { ...defaultsOf(def), ...def.example }; setValues(v); if (!live) void execute(v) }} className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"><Sparkles className="h-4 w-4 text-orange-500" /> Try an example</button>
+              <button type="button" onClick={() => { const v = { ...defaultsOf(def), ...def.example }; setValues(v); if (!live) void execute(v) }} className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"><Zap className="h-4 w-4 text-orange-500" /> Try an example</button>
             )}
             <button type="button" onClick={() => { const d = defaultsOf(def); setValues(d); if (live) void execute(d); else show(null) }} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><RotateCcw className="h-4 w-4" /> Reset</button>
             {live && busy && <Loader2 className="h-4 w-4 animate-spin text-zinc-400" aria-label="Working" />}

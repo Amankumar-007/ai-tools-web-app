@@ -16,6 +16,7 @@
 # next.js
 /.next/
 /.next-dev/
+/.next-test/
 /out/
 
 # production
@@ -43,6 +44,7 @@ yarn-error.log*
 /.tmp-work/
 /.tmp-test-libs/
 /.next-dev/
+/.next-test/
 
 # Lighthouse reports saved into public/ would be published with the site
 /public/localhost_*.json

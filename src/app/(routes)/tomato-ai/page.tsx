@@ -39,33 +39,7 @@ import {
 import { detectImageRequest } from "@/lib/ai-context/heuristics";
 import { AUTO_MODEL, type ChatContext, type ChatTurn, type TaskType } from "@/lib/ai-context/types";
 import {
-  Sparkles,
-  Code,
-  Brain,
-  Scan,
-  Eye,
-  Check,
-  X,
-  LogIn,
-  UserPlus,
-  ShieldCheck,
-  Search,
-  ChevronRight,
-  Info,
-  FileText,
-  Languages,
-  Type,
-  FileSearch,
-  Palette,
-  Scissors,
-  Maximize2,
-  Cat,
-  Image as ImageIcon,
-  Plus,
-  PanelLeftClose,
-  MessageSquareText,
-  Sun,
-  Moon
+  Code, Brain, Scan, Eye, Check, X, LogIn, UserPlus, ShieldCheck, Search, ChevronRight, Info, FileText, Languages, Type, FileSearch, Palette, Scissors, Maximize2, Cat, Image as ImageIcon, Plus, PanelLeftClose, MessageSquareText, Sun, Moon,
 } from 'lucide-react';
 import { toast } from "sonner";
 import { Flame, Zap } from "lucide-react";

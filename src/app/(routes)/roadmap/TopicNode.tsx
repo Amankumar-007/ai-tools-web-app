@@ -1,5 +1,5 @@
 import { Handle, Position } from '@xyflow/react';
-import { BookOpen, Check, Flag, Sparkles } from 'lucide-react';
+import { BookOpen, Check, Flag, Zap } from 'lucide-react';
 
 export default function TopicNode({ data, selected }: any) {
   const isCheckpoint = data.type === 'checkpoint';
@@ -20,7 +20,7 @@ export default function TopicNode({ data, selected }: any) {
       </div>
       {data.description && <p className="mt-3 line-clamp-2 text-xs leading-5 text-zinc-500 dark:text-zinc-400">{data.description}</p>}
       <div className="mt-4 flex items-center gap-3 border-t border-zinc-100 pt-3 text-[11px] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-        {data.skills?.length > 0 && <span className="flex items-center gap-1"><Sparkles size={12} /> {data.skills.length} skills</span>}
+        {data.skills?.length > 0 && <span className="flex items-center gap-1"><Zap size={12} /> {data.skills.length} skills</span>}
         {data.projects?.length > 0 && <span className="flex items-center gap-1"><Check size={12} /> {data.projects.length} {data.projects.length === 1 ? 'project' : 'projects'}</span>}
         <span className="ml-auto font-medium text-orange-600 dark:text-orange-400">View step →</span>
       </div>

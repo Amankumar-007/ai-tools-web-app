@@ -1,5 +1,7 @@
 import { readJsonLimited } from '@/lib/security/body';
-import { requireAdmin } from '@/lib/adminAuth';
+import { getAdminSession, requireAdmin } from '@/lib/adminAuth';
+import { audit } from '@/lib/admin/audit';
+import { clientIp } from '@/lib/security/ip';
 import { getAdminDb } from '@/lib/supabase-admin';
 import { NextResponse } from 'next/server';
 import { getAiToolsFromDb, upsertToolToDb, deleteToolFromDb } from '@/services/aiToolsDb';
@@ -65,6 +67,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Request failed.' }, { status: 400 });
     }
 
+    await audit({ actor: (await getAdminSession())?.email ?? 'admin', action: 'tool.upsert', target: clean.slug || name, ip: clientIp(request.headers), details: { name, website } });
     return NextResponse.json({ success: true, message: 'Tool added/updated successfully', tool: data });
   } catch {
     return NextResponse.json({ success: false, error: 'Request failed.' }, { status: 500 });
@@ -94,6 +97,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ success: false, error: 'Request failed.' }, { status: 400 });
     }
 
+    await audit({ actor: (await getAdminSession())?.email ?? 'admin', action: 'tool.delete', target: String(identifier), ip: clientIp(request.headers), details: null });
     return NextResponse.json({ success: true, message: 'Tool deleted successfully' });
   } catch {
     return NextResponse.json({ success: false, error: 'Request failed.' }, { status: 500 });

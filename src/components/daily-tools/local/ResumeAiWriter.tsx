@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { Loader2, Sparkles, X } from 'lucide-react'
+import { Loader2, X, Zap } from 'lucide-react'
 import { postAiTool } from '@/lib/ai-tool-request'
 import AiToolNotice from '@/components/AiToolNotice'
 
@@ -29,7 +29,7 @@ export default function ResumeAiWriter({ action, label, context, onUse }: { acti
   return (
     <div className="mt-3">
       <button type="button" onClick={() => void write()} disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-orange-300 bg-orange-50 px-3.5 py-1.5 text-sm font-medium text-orange-800 transition-colors hover:bg-orange-100 disabled:opacity-60 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300 dark:hover:bg-orange-500/20">
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}{busy ? 'Writing' : label}
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Zap className="h-4 w-4" aria-hidden />}{busy ? 'Writing' : label}
       </button>
       <AiToolNotice error={error} onRetry={() => void write()} className="mt-3" />
       {result && (

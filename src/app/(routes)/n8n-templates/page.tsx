@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
-import { Copy, Download, Play, Check, Search, Mail, MessageCircle, Database, FileText, Users, Calendar, Settings, Globe, Brain, Code, Folder, Send, X, Sparkles, type LucideIcon } from "lucide-react";
+import { Copy, Download, Play, Check, Search, Mail, MessageCircle, Database, FileText, Users, Calendar, Settings, Globe, Brain, Code, Folder, Send, X, type LucideIcon, Zap } from "lucide-react";
 import { toast } from "sonner";
 import ToolPageNavbar from "@/components/ToolPageNavbar";
 import ExplainDialog from "@/components/n8n/ExplainDialog";
@@ -251,7 +251,7 @@ export default function N8nTemplatesPage() {
                       {copied ? "Copied" : "Copy"}
                     </button>
                     <button type="button" onClick={() => setExplained(template)} className={`${secondaryButton} px-3`} aria-label={`Explain ${template.name}`}>
-                      <Sparkles className="h-4 w-4 text-orange-500" aria-hidden /> Explain
+                      <Zap className="h-4 w-4 text-orange-500" aria-hidden /> Explain
                     </button>
                     <button type="button" onClick={() => handleDownloadTemplate(template)} className={`${secondaryButton} px-3`} aria-label={`Download ${template.name}`} title="Download JSON">
                       <Download className="h-4 w-4" />

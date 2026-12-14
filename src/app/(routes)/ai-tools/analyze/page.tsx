@@ -4,13 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowLeft, Sparkles, RefreshCw, Star, Zap,
-  CheckCircle2, AlertCircle, ShieldCheck,
-  ExternalLink, ArrowUpRight, BarChart3, Clock,
-  Search, Plus, X, Layers, Check, ChevronDown,
-  Info, Cpu, Compass, HelpCircle, Code2, PenTool,
-  GraduationCap, Briefcase, Activity, Flame, Award,
-  Shuffle, AlertTriangle, Target, Bot, BrainCircuit
+  ArrowLeft, RefreshCw, Star, Zap, CheckCircle2, AlertCircle, ShieldCheck, ExternalLink, ArrowUpRight, BarChart3, Clock, Search, Plus, X, Layers, Check, ChevronDown, Info, Cpu, Compass, HelpCircle, Code2, PenTool, GraduationCap, Briefcase, Activity, Flame, Award, Shuffle, AlertTriangle, Target, Bot, BrainCircuit,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -1162,7 +1156,7 @@ function AnalyzeContent() {
                   href="/tomato-ai"
                   className="px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 rounded-xl font-bold text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
                 >
-                  <Sparkles size={16} />
+                  <Zap size={16} />
                   <span>Chat with Models in TomatoAI</span>
                 </Link>
               </div>

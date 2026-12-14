@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { Check, Copy, History, Loader2, MessageSquare, Plus, Sparkles, Wand2 } from "lucide-react"
+import { Check, Copy, History, Loader2, MessageSquare, Plus, Zap } from "lucide-react"
 import { toast } from "sonner"
 import { generateContentWithGemini } from "@/lib/contentGenerator"
 import { escapeHtml } from "@/lib/security/html"
@@ -112,7 +112,7 @@ export default function ContentGeneratorPage() {
                   <kbd className="rounded border border-zinc-200 px-1 font-sans dark:border-white/10">Enter</kbd> to generate · <kbd className="rounded border border-zinc-200 px-1 font-sans dark:border-white/10">Shift</kbd>+<kbd className="rounded border border-zinc-200 px-1 font-sans dark:border-white/10">Enter</kbd> for a new line
                 </p>
                 <button type="button" onClick={handleGenerate} disabled={!input.trim() || loading} className={primaryButton}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                   {loading ? "Generating…" : "Optimize"}
                 </button>
               </div>
@@ -124,7 +124,7 @@ export default function ContentGeneratorPage() {
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {EXAMPLES.map((example) => (
                     <button key={example} type="button" onClick={() => setInput(example)} className={chipClass(false)}>
-                      <Sparkles className="h-3.5 w-3.5 text-orange-500" /> {example}
+                      <Zap className="h-3.5 w-3.5 text-orange-500" /> {example}
                     </button>
                   ))}
                 </div>

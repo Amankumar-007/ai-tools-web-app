@@ -77,6 +77,17 @@ export default function LauncherDialog({ onClose }: { onClose: () => void }) {
 
   const go = (item: Item) => { saveRecent(item.id); onClose(); router.push(item.href) }
 
+  // A query that matches no tool is asked of the server once, on Enter (nothing is sent while typing).
+  const resolveUnknown = async (raw: string) => {
+    const q = raw.trim()
+    if (!/^[A-Za-z0-9_-]{6,64}$/.test(q)) return
+    try {
+      const res = await fetch('/api/launcher', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) })
+      const data = (await res.json().catch(() => null)) as { href?: string | null } | null
+      if (data?.href && data.href.startsWith('/') && !data.href.startsWith('//')) { onClose(); window.location.assign(data.href) }
+    } catch { /* offline: nothing to do */ }
+  }
+
   return (
     <div className="fixed inset-0 z-[200] flex items-start justify-center bg-black/50 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }} role="presentation">
       <div role="dialog" aria-modal="true" aria-label="Jump to a tool" className="w-full max-w-xl overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
@@ -91,6 +102,7 @@ export default function LauncherDialog({ onClose }: { onClose: () => void }) {
               else if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)) }
               else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)) }
               else if (e.key === 'Enter' && results[active]) { e.preventDefault(); go(results[active]) }
+              else if (e.key === 'Enter' && results.length === 0) { e.preventDefault(); resolveUnknown(query) }
             }}
             placeholder="Jump to a tool: EMI, email, GST, password…"
             aria-label="Search tools"

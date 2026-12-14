@@ -7,6 +7,8 @@ export default function LiveTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
+    // Private pages (the admin area) set this flag: their address must never leave the browser.
+    if ((window as unknown as { __tomatoPrivate?: boolean }).__tomatoPrivate) return;
     const pingTracker = () => {
       if (document.visibilityState !== 'visible') return;
       fetch('/api/track', {

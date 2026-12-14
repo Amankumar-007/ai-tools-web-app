@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, FileText, Gift, Sparkles } from "lucide-react"
+import { ArrowRight, FileText, Gift, Zap } from "lucide-react"
 
 import { rememberReferral } from "@/lib/growth/client"
 
@@ -28,7 +28,7 @@ export default function ReferralLanding({ code, bonus }: { code: string; bonus: 
         </div>
 
         <ul className="mt-6 space-y-2 text-left text-sm text-zinc-600 dark:text-zinc-400">
-          <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 shrink-0" /> Auto-picks the best AI model for each question</li>
+          <li className="flex items-center gap-2"><Zap className="h-4 w-4 shrink-0" /> Auto-picks the best AI model for each question</li>
           <li className="flex items-center gap-2"><FileText className="h-4 w-4 shrink-0" /> Ask questions about PDFs, Word files and images</li>
         </ul>
 

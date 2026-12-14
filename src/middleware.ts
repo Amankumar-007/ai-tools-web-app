@@ -4,6 +4,7 @@ import { checkSameOrigin } from "@/lib/security/origin";
 import { ADMIN_LOGIN_PATH, floodWindow, globalAiDailyCap, policyFor } from "@/lib/security/policies";
 import { hit, type RateResult } from "@/lib/security/ratelimit";
 import { adminCookieName, verifyAdminJwt } from "@/lib/security/admin-session";
+import { adminBasePath, gateCookieName, userAgentTag, verifyGate } from "@/lib/security/admin-gate";
 import { bearerToken, verifyUserToken } from "@/lib/security/user-auth";
 import { planLimits } from "@/lib/billing/plans";
 
@@ -50,6 +51,12 @@ function safeDecode(pathname: string): string | null {
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+/**
+ * Addresses that only attack scanners ask for (leaked secrets, WordPress, PHP admin panels, server internals).
+ * None exist on this site; answering a bare 404 here skips rendering the full not-found page for every probe.
+ */
+const SCANNER_PROBE = /^\/(?:\.(?:env|git|svn|hg|aws|ssh|htaccess|htpasswd|ds_store|vscode|idea)(?:[/.]|$)|wp-(?:admin|login|content|includes)|xmlrpc\.php|phpmyadmin|pma\/|cgi-bin|server-status|vendor\/phpunit|actuator|boaform|hnap1)|\.(?:php\d?|aspx?|jsp|cgi|env|bak|sql|ini|old|swp)$/i;
+
 async function handleApi(req: NextRequest, path: string): Promise<NextResponse> {
   const ip = clientIp(req.headers);
   const method = req.method;
@@ -62,7 +69,7 @@ async function handleApi(req: NextRequest, path: string): Promise<NextResponse> 
     return tooMany(floodResult);
   }
 
-  const policy = policyFor(path);
+  const policy = policyFor(path, method);
   // Cron and Razorpay's webhook are called server-to-server (no browser), so the browser Origin check cannot apply.
   // The webhook proves itself with Razorpay's signature; cron with its secret.
   const isCron = path.startsWith("/api/cron/") || path === "/api/razorpay/webhook";
@@ -90,13 +97,22 @@ async function handleApi(req: NextRequest, path: string): Promise<NextResponse> 
     }
   }
 
-  // 5. Admin APIs need a valid admin session (login and logout excepted).
+  // 5. Admin APIs need a valid admin session (login and logout excepted; login checks the gate cookie itself).
+  //    Without one they answer 404, so the admin API does not even reveal that it exists.
+  //    State-changing admin calls must also carry the X-Admin-CSRF header: a custom header cannot be sent
+  //    cross-site without a CORS preflight we never grant (on top of the Origin check and SameSite=Strict).
   const isAdminApi = path.startsWith("/api/admin/");
-  if (isAdminApi && path !== ADMIN_LOGIN_PATH && path !== "/api/admin/auth/logout") {
-    const admin = await verifyAdminJwt(req.cookies.get(adminCookieName())?.value);
-    if (!admin) {
-      log("admin-denied", { ip, path });
-      return json(401, { success: false, error: "Unauthorized" });
+  if (isAdminApi) {
+    if (MUTATING.has(method) && req.headers.get("x-admin-csrf") !== "1") {
+      log("admin-csrf-missing", { ip, path });
+      return json(403, { error: "Forbidden." });
+    }
+    if (path !== ADMIN_LOGIN_PATH && path !== "/api/admin/auth/logout") {
+      const admin = await verifyAdminJwt(req.cookies.get(adminCookieName())?.value, await userAgentTag(req.headers.get("user-agent")));
+      if (!admin) {
+        log("admin-denied", { ip, path });
+        return json(404, { error: "Not found." });
+      }
     }
   }
 
@@ -143,29 +159,45 @@ async function handleApi(req: NextRequest, path: string): Promise<NextResponse> 
   return response;
 }
 
+/** Renders the normal "page not found" (status 404) without revealing that anything is there. */
+function notFound(req: NextRequest) {
+  return NextResponse.rewrite(new URL("/__not-found", req.url), { status: 404 });
+}
+
+function privatePage(res: NextResponse) {
+  res.headers.set("Cache-Control", "no-store");
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  res.headers.set("Referrer-Policy", "no-referrer");
+  return res;
+}
+
+async function adminPage(req: NextRequest, base: string, sub: string): Promise<NextResponse> {
+  const ua = await userAgentTag(req.headers.get("user-agent"));
+  const admin = await verifyAdminJwt(req.cookies.get(adminCookieName())?.value, ua);
+  const gate = admin ? true : await verifyGate(req.cookies.get(gateCookieName())?.value, ua);
+  if (!gate) return notFound(req);
+  const to = (p: string) => privatePage(NextResponse.redirect(new URL(`${base}${p}`, req.url)));
+  const show = (internal: string) => privatePage(NextResponse.rewrite(new URL(internal, req.url)));
+  if (sub === "/" ) return admin ? to("/dashboard") : to("/login");
+  if (sub === "/login") return admin ? to("/dashboard") : show("/admin/auth/login");
+  if (sub === "/dashboard") return admin ? show("/admin/dashboard") : to("/login");
+  return notFound(req);
+}
+
 export async function middleware(req: NextRequest) {
   try {
     const rawPath = req.nextUrl.pathname;
     const path = safeDecode(rawPath);
     if (path === null) return json(400, { error: "Bad request." });
+    if (SCANNER_PROBE.test(path)) return new NextResponse("Not found", { status: 404, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
 
-    // Admin pages: the dashboard HTML is not served without a valid admin session.
-    if (path === "/admin" || path.startsWith("/admin/")) {
-      if (path.startsWith("/admin/auth/login")) {
-        const res = NextResponse.next();
-        res.headers.set("Cache-Control", "no-store");
-        return res;
-      }
-      const admin = await verifyAdminJwt(req.cookies.get(adminCookieName())?.value);
-      if (!admin) {
-        const login = new URL("/admin/auth/login", req.url);
-        if (/^\/admin(\/[A-Za-z0-9\-_/]*)?$/.test(path) && path !== "/admin") login.searchParams.set("redirect", path);
-        return NextResponse.redirect(login);
-      }
-      const res = NextResponse.next();
-      res.headers.set("Cache-Control", "no-store");
-      return res;
-    }
+    // The old, guessable admin address does not exist any more.
+    if (path === "/admin" || path.startsWith("/admin/")) return notFound(req);
+
+    // The admin area lives under a secret path (ADMIN_SECRET_PATH). Even there, nothing is served
+    // without the gate cookie (from typing the secret keyword) or a live admin session.
+    const base = adminBasePath();
+    if (base && (path === base || path.startsWith(`${base}/`))) return await adminPage(req, base, path.slice(base.length).replace(/\/+$/, "") || "/");
 
     if (path.startsWith("/api/")) return await handleApi(req, path);
 
@@ -190,5 +222,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/admin/:path*", "/admin", "/locked-page"],
+  // Every page and API route (the admin area's address is only known at run time), but not static files.
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpe?g|gif|webp|avif|ico|css|js|map|txt|xml|json|woff2?|ttf|mp4|webm|wasm|onnx|pdf)$).*)", "/api/:path*", "/admin/:path*"],
 };

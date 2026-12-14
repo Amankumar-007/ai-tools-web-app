@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
-import { ArrowRight, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Search, Zap } from "lucide-react";
 import Image from "next/image";
 
 // AI Models data with custom SVG path generators

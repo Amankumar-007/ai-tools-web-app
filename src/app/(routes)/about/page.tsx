@@ -1,17 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  FileText,
-  Mail,
-  Monitor,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Workflow,
+  ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, FileText, Mail, Monitor, Search, ShieldCheck, Workflow, Zap,
 } from "lucide-react";
 
 import JsonLd, {
@@ -25,7 +15,7 @@ import { SITE_URL } from "@/metadata-utils";
 
 const entryPoints = [
   { href: "/ai-tools", title: "AI Tools Directory", detail: "Find AI tools by task and pricing", icon: Search, color: "#f97316" },
-  { href: "/tomato-ai", title: "TomatoAi Assistant", detail: "Ask, brainstorm, and draft", icon: Sparkles, color: "#8b5cf6" },
+  { href: "/tomato-ai", title: "TomatoAi Assistant", detail: "Ask, brainstorm, and draft", icon: Zap, color: "#8b5cf6" },
   { href: "/tools", title: "Daily Tools", detail: "Work with PDFs, images, and more", icon: FileText, color: "#0ea5e9" },
   { href: "/n8n-templates", title: "n8n Templates", detail: "Start with a ready-made workflow", icon: Workflow, color: "#e11d48" },
 ];
@@ -144,7 +134,7 @@ export default function AboutPage() {
               <Link href="/tools/gst-calculator" className={`${textLink} mt-5`}>Try the GST calculator <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
             </article>
             <article className={`${surface} flex flex-col p-6 sm:p-7`}>
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400"><Zap aria-hidden="true" className="h-5 w-5" /></span>
               <h3 className="mt-5 text-lg font-semibold">Tools that use an AI model</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">Tools such as the Email Writer send the details you enter to TomatoAi’s server. The server passes the request to an AI provider and returns a draft you can refine.</p>
               <Link href="/tools/email-writer" className={`${textLink} mt-5`}>Try the Email Writer <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>

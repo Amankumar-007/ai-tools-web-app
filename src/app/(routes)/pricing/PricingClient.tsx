@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Check, ChevronDown, CreditCard, Loader2, RefreshCcw, Sparkles, Timer } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, CreditCard, Loader2, RefreshCcw, Timer, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 
 import MainNavbar from '@/components/MainNavbar'
@@ -166,7 +166,7 @@ export default function PricingClient({ plans, currency, billingReady }: { plans
                   ? 'border border-orange-500/40 bg-white shadow-[0_30px_80px_-40px_rgb(249_115_22/0.55)] ring-1 ring-orange-500/20 dark:bg-transparent dark:bg-gradient-to-b dark:from-orange-500/[0.09] dark:to-white/[0.02]'
                   : surface}`}
               >
-                {featured && <span className="absolute -top-3 left-7 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-3 py-1 text-xs font-semibold text-white shadow-sm"><Sparkles className="h-3 w-3" aria-hidden /> Most popular</span>}
+                {featured && <span className="absolute -top-3 left-7 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-3 py-1 text-xs font-semibold text-white shadow-sm"><Zap className="h-3 w-3" aria-hidden /> Most popular</span>}
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold">{card.name}</h2>
                   {isCurrent && user && <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Current plan</span>}

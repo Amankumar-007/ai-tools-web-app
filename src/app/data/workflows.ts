@@ -1,13 +1,6 @@
 
 import {
-    Youtube, Mic, Rocket, BookOpen, Palette,
-    Code, Megaphone, Video, Image as ImageIcon,
-    PenTool, MonitorPlay, ShoppingBag, Music,
-    GraduationCap, Briefcase, Camera, Film,
-    Newspaper, Share2, Layers, BrainCircuit,
-    Sparkles, Braces, CheckCircle, Search,
-    MessageCircle, Presentation, Mail, BarChart3,
-    Smartphone, Globe, Shield, Zap, Target
+  Youtube, Mic, Rocket, BookOpen, Palette, Code, Megaphone, Video, Image as ImageIcon, PenTool, MonitorPlay, ShoppingBag, Music, GraduationCap, Briefcase, Camera, Film, Newspaper, Share2, Layers, BrainCircuit, Braces, CheckCircle, Search, MessageCircle, Presentation, Mail, BarChart3, Smartphone, Globe, Shield, Zap, Target,
 } from 'lucide-react';
 
 export interface WorkflowStep {
@@ -63,7 +56,7 @@ export const workflows: Workflow[] = [
         icon: Film,
         color: 'from-pink-500 to-rose-500',
         steps: [
-            { id: 'trends', title: 'Trends', description: 'Spot viral sounds', toolName: 'TikTok Creative', toolUrl: 'https://ads.tiktok.com/business/creativecenter/inspiration/popular/music/pc/en', icon: Sparkles },
+            { id: 'trends', title: 'Trends', description: 'Spot viral sounds', toolName: 'TikTok Creative', toolUrl: 'https://ads.tiktok.com/business/creativecenter/inspiration/popular/music/pc/en', icon: Zap },
             { id: 'script', title: 'Hooks', description: 'Write viral hooks', toolName: 'Jasper', toolUrl: 'https://jasper.ai', icon: PenTool },
             { id: 'edit', title: 'Edit', description: 'Auto-captions & cuts', toolName: 'CapCut', toolUrl: 'https://www.capcut.com', icon: Video }
         ]
@@ -116,7 +109,7 @@ export const workflows: Workflow[] = [
         icon: Palette,
         color: 'from-fuchsia-500 to-purple-600',
         steps: [
-            { id: 'inspire', title: 'Prompt', description: 'Prompt helper', toolName: 'Lexica', toolUrl: 'https://lexica.art', icon: Sparkles },
+            { id: 'inspire', title: 'Prompt', description: 'Prompt helper', toolName: 'Lexica', toolUrl: 'https://lexica.art', icon: Zap },
             { id: 'generate', title: 'Create', description: 'Image generation', toolName: 'Midjourney', toolUrl: 'https://midjourney.com', icon: ImageIcon },
             { id: 'upscale', title: 'Upscale', description: 'Enhance quality', toolName: 'Upscale.media', toolUrl: 'https://upscale.media', icon: Layers }
         ]
@@ -130,7 +123,7 @@ export const workflows: Workflow[] = [
         steps: [
             { id: 'wireframe', title: 'Wireframe', description: 'Generate IA & layout', toolName: 'Relume', toolUrl: 'https://www.relume.io', icon: Layers },
             { id: 'design', title: 'Design', description: 'Design in Figma', toolName: 'Figma', toolUrl: 'https://figma.com', icon: Palette },
-            { id: 'icon', title: 'Icons', description: 'Custom icon set', toolName: 'Iconify', toolUrl: 'https://iconify.design', icon: Sparkles }
+            { id: 'icon', title: 'Icons', description: 'Custom icon set', toolName: 'Iconify', toolUrl: 'https://iconify.design', icon: Zap }
         ]
     },
     {
@@ -220,7 +213,7 @@ export const workflows: Workflow[] = [
         icon: Share2,
         color: 'from-blue-600 to-blue-800',
         steps: [
-            { id: 'idea', title: 'Ideas', description: 'Post inspiration', toolName: 'Taplio', toolUrl: 'https://taplio.com', icon: Sparkles },
+            { id: 'idea', title: 'Ideas', description: 'Post inspiration', toolName: 'Taplio', toolUrl: 'https://taplio.com', icon: Zap },
             { id: 'schedule', title: 'Post', description: 'Carousel maker', toolName: 'Canva', toolUrl: 'https://canva.com', icon: Palette },
             { id: 'engage', title: 'Engage', description: 'Smart replies', toolName: 'Engage AI', toolUrl: 'https://engageai.co', icon: MessageCircle }
         ]
