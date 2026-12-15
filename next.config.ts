@@ -84,6 +84,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     // Import only the icons/components actually used from these large packages.
+    // Put the site stylesheet inside each page instead of a separate render-blocking request:
+    // on slow phones the first paint no longer waits for a second download.
+    inlineCss: true,
     optimizePackageImports: ['framer-motion', 'motion', 'sonner', 'react-icons', '@heroicons/react', 'lucide-react', 'recharts', '@xyflow/react', 'es-toolkit', '@radix-ui/react-icons'],
   },
   // SEO optimizations
