@@ -152,6 +152,10 @@ interface ToolMetadataConfig {
   category: string
   description: string
   pricing?: string
+  /** Hand-written title for tools with a search term worth targeting (fits within MAX_TITLE_LENGTH). */
+  seoTitle?: string
+  /** Hand-written meta description (at most MAX_DESCRIPTION_LENGTH). */
+  seoDescription?: string
 }
 
 // Search engines truncate around these lengths, and Ahrefs/Screaming Frog
@@ -177,7 +181,9 @@ export function createToolMetadata(tool: ToolMetadataConfig): Metadata {
   // title only gets used when the whole thing still fits inside the limit.
   const fullTitle = `${tool.name} Review - Pricing & Features`
   const title =
-    fullTitle.length + BRAND_SUFFIX_LENGTH <= MAX_TITLE_LENGTH
+    tool.seoTitle && tool.seoTitle.length + BRAND_SUFFIX_LENGTH <= MAX_TITLE_LENGTH
+      ? tool.seoTitle
+      : fullTitle.length + BRAND_SUFFIX_LENGTH <= MAX_TITLE_LENGTH
       ? fullTitle
       : `${tool.name} Review`
 
@@ -187,7 +193,7 @@ export function createToolMetadata(tool: ToolMetadataConfig): Metadata {
   const prefix = `${tool.name} (${tool.category}): `
   const suffix = tool.pricing ? ` Pricing: ${tool.pricing}, plus features and alternatives.` : ' Features and alternatives.'
   const description =
-    prefix +
+    tool.seoDescription && tool.seoDescription.length <= MAX_DESCRIPTION_LENGTH ? tool.seoDescription : prefix +
     clampToWordBoundary(tool.description, MAX_DESCRIPTION_LENGTH - prefix.length - suffix.length) +
     suffix
 
