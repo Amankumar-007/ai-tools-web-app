@@ -94,14 +94,15 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="relative w-full py-12 px-5 sm:py-16 sm:px-6 md:px-12 bg-white dark:bg-[#070709] transition-colors duration-500 overflow-hidden">
+    <section className="relative w-full py-12 px-5 sm:py-16 sm:px-6 md:px-12 bg-white dark:bg-transparent transition-colors duration-500 overflow-hidden">
       <div className="max-w-7xl mx-auto">
         
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-8 sm:gap-6 sm:mb-12">
           <div className="max-w-2xl">
-            <h2 className="text-[1.75rem] sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
-              Frequently Asked Questions
+            <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">FAQ</p>
+            <h2 className="mt-2 mb-3 text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+              Frequently asked <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">questions</span>
             </h2>
             <p className="text-slate-500 dark:text-slate-400 text-base leading-relaxed">
               Quick answers to questions you may have. Can&apos;t find what you&apos;re looking for? Check out our{" "}
@@ -149,7 +150,7 @@ export default function FAQSection() {
                       <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 pr-4">
                         {faq.question}
                       </h3>
-                      <div className="text-slate-400 dark:text-slate-500 mt-0.5 transition-colors group-hover:text-blue-500 flex-shrink-0">
+                      <div className="text-slate-400 dark:text-slate-500 mt-0.5 transition-colors group-hover:text-orange-500 flex-shrink-0">
                         {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                       </div>
                     </div>

@@ -190,7 +190,7 @@ export default function ExploreHome() {
         </aside>
 
         <main className="min-w-0 space-y-3">
-          <h1 className="sr-only">Explore the TomatoAI community</h1>
+          <h2 className="sr-only">Latest posts</h2>
           {uid ? (
             me?.banned ? <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Your account can&apos;t post right now.</p> : <Composer me={me} onPosted={(post) => { setFresh(post); setMe((m) => (m ? { ...m, postCount: m.postCount + 1 } : m)) }} />
           ) : ready && (

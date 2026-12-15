@@ -91,7 +91,7 @@ export default function VeniceSection() {
           >
             <h2 className="text-[1.75rem] sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white tracking-tight leading-[1.15]">
               Intelligence, <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-500">Unleashed.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500">Unleashed.</span>
             </h2>
 
             <p className="text-slate-700 dark:text-slate-300 text-base sm:text-lg md:text-[19px] font-medium leading-relaxed tracking-tight">
@@ -102,7 +102,7 @@ export default function VeniceSection() {
 
             <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
               We believe AI should enhance human capability while respecting human dignity. It should be a tool for exploration and creation,
-              not surveillance and control. Venice exists to make this vision a reality.
+              not surveillance and control. TomatoAI exists to make this vision a reality.
             </p>
 
             {/* Ask Anything Input Bar */}
@@ -147,8 +147,9 @@ export default function VeniceSection() {
             alt="AI Platform"
             fill
             className="object-cover transition-transform duration-1000 group-hover:scale-105"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            priority
+            // Far below the fold: loaded lazily, so it no longer competes with the stylesheet on first paint.
+            sizes="(max-width: 1024px) 92vw, 45vw"
+            quality={70}
           />
 
           {/* Inner border */}

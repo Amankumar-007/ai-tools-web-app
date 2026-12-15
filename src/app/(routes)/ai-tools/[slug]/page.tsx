@@ -12,6 +12,7 @@ import { createToolMetadata, SITE_URL } from '@/metadata-utils'
 import { getAllTools, getToolBySlug, getToolContent, getToolLogoUrl } from '@/lib/tools'
 import { CATEGORY_TOOL_SLUGS } from '@/lib/categoryTools'
 import { categoryLabel, topicCategoriesForTool } from '@/lib/category-seo'
+import { fallbackToolContent } from '@/lib/tool-fallback-content'
 
 export const revalidate = 86400
 
@@ -33,6 +34,7 @@ const PRICING_BADGE: Record<string, string> = {
   Free: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
   Freemium: 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20',
   Paid: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
+  Discontinued: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20',
 }
 
 export async function generateStaticParams() {
@@ -51,7 +53,6 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
   const tool = getToolBySlug(slug)
   if (!tool) notFound()
 
-  const content = getToolContent(slug)
   const logoUrl = getToolLogoUrl(tool.website, tool.slug)
   const pricingBadge = PRICING_BADGE[tool.pricing] || PRICING_BADGE.Freemium
 
@@ -77,6 +78,9 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
     for (const slug of CATEGORY_TOOL_SLUGS[category.slug] || []) if (slug !== tool.slug) relatedSlugs.add(slug)
   }
   const related = [...relatedSlugs].flatMap((slug) => bySlug.get(slug) ?? []).slice(0, 8)
+
+  // Hand-written review where there is one; otherwise questions answered from the directory's facts.
+  const content = getToolContent(slug) ?? fallbackToolContent(tool, related)
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#0B0F1A]">

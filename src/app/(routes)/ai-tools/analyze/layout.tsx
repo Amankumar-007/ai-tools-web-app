@@ -56,20 +56,18 @@ const POPULAR_COMPARISONS = [
 
 const webAppStructuredData = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
+  "@type": "Service",
+  additionalType: "https://schema.org/WebApplication",
   name: "TomatoAI Tool Comparison & Intelligence Engine",
   url: `${SITE_URL}/ai-tools/analyze`,
   description: "Interactive AI software comparison engine with multi-dimensional radar charts, feature matrices, and live architectural benchmarks.",
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "All",
-  inLanguage: "en-US",
-  isAccessibleForFree: true,
+  serviceType: "AI tool comparison",
   offers: {
     "@type": "Offer",
     price: "0",
     priceCurrency: "USD"
   },
-  creator: {
+  provider: {
     "@type": "Organization",
     name: "TomatoAI",
     url: SITE_URL

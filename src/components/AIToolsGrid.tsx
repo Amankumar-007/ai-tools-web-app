@@ -97,11 +97,15 @@ const FeatureCard = ({
 
 export default function FeatureList() {
   return (
-    <section className="w-full px-0 sm:px-6 py-10 sm:py-16">
+    <section className="w-full px-0 pb-8 pt-6 sm:px-6 sm:py-16">
       <div className="max-w-6xl mx-auto">
-        <h2 className="text-2xl sm:text-4xl font-bold text-center text-gray-900 dark:text-white mb-6 sm:mb-12">
-          Explore <span className="text-blue-600">AI Tools</span>
-        </h2>
+        <div className="mb-6 text-center sm:mb-10">
+          <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">Built-in assistants</p>
+          <h2 className="mt-2 text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+            Explore <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">AI tools</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">Ready-made helpers for writing, careers and automation. Pick one and start in seconds.</p>
+        </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
           {features.map((feature, index) => (

@@ -11,5 +11,12 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function ExplorePage() {
   // Suspense: the page reads ?tag= in the browser.
-  return <Suspense><ExploreHome /></Suspense>
+  // The heading is rendered on the server: the feed below only fills in after the page loads,
+  // so a heading inside it is missing from the HTML crawlers read.
+  return (
+    <>
+      <h1 className="sr-only">Explore the TomatoAI community: posts and photos from AI builders</h1>
+      <Suspense><ExploreHome /></Suspense>
+    </>
+  )
 }

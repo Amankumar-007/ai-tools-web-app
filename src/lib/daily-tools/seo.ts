@@ -53,13 +53,6 @@ export function keyFacts(tool: DailyTool): Fact[] {
   ];
 }
 
-const APP_CATEGORY = (tool: DailyTool) =>
-  tool.category === 'Money' ? 'FinanceApplication'
-    : tool.category === 'Health & Fitness' ? 'HealthApplication'
-      : tool.category === 'Creator & Business' || tool.category === 'Career & Resume' ? 'BusinessApplication'
-        : tool.category === 'Media & Documents' || tool.category === 'On-device AI' ? 'MultimediaApplication'
-          : 'UtilitiesApplication';
-
 /**
  * One linked graph per tool page: the page, the web application it offers, how to use it, and the breadcrumb.
  * (The FAQ is emitted by the tool page next to the visible FAQ, so it appears exactly once.)
@@ -86,24 +79,21 @@ export function toolGraph(tool: DailyTool) {
         speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '[data-speakable]'] },
       },
       {
-        '@type': 'WebApplication',
+        // A free online Service, not a WebApplication: an app is read as a Software App rich result,
+        // which requires ratings and reviews, so every tool page was reported as a markup error.
+        '@type': 'Service',
+        additionalType: 'https://schema.org/WebApplication',
         '@id': `${url}#app`,
         name: tool.name,
         description: tool.description,
         url,
-        applicationCategory: APP_CATEGORY(tool),
-        applicationSubCategory: tool.category,
-        operatingSystem: 'Any (web browser)',
-        browserRequirements: 'Requires JavaScript. Works in current Chrome, Edge, Safari and Firefox.',
-        isAccessibleForFree: true,
+        serviceType: tool.category,
+        category: tool.category,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url },
-        featureList: tool.edge,
-        keywords: tool.keywords.join(', '),
-        inLanguage: tool.kind === 'ai' ? ['en', 'hi'] : 'en',
-        countriesSupported: 'IN',
+        areaServed: { '@type': 'Country', name: 'India' },
         audience: { '@type': 'Audience', audienceType: 'Anyone who needs this done quickly, built with people in India in mind', geographicArea: { '@type': 'Country', name: 'India' } },
-        publisher: { '@id': ORG_ID },
-        dateModified: TOOLS_UPDATED,
+        provider: { '@id': ORG_ID },
+        termsOfService: `${SITE_URL}/terms`,
       },
       {
         '@type': 'HowTo',

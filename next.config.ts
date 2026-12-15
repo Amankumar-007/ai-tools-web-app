@@ -226,7 +226,13 @@ const nextConfig: NextConfig = {
       ['/ai-tools/dall-e-3', '/ai-tools/chatgpt-images'],
       ['/ai-tools/anthropic-claude', '/ai-tools/claude'],
       ['/ai-tools/constant-contact-ai', '/ai-tools/constant-contact'],
-      ['/ai-tools/tome', '/ai-tools/gamma'],
+      // Tools whose sites no longer exist (domain gone or 404, Dec 2026): sent to the closest live alternative.
+      ['/ai-tools/hix-bypass', '/ai-tools/phrasly'],
+      ['/ai-tools/cliptalk', '/ai-tools/pictory'],
+      ['/ai-tools/biread', '/ai-tools/talkio-ai'],
+      ['/ai-tools/ghostcontent', '/ai-tools/alphana'],
+      ['/ai-tools/letplant', '/ai-tools'],
+      ['/ai-tools/sysarchitect', '/ai-tools/bubble-ai'],
       // The community feed was called Blog; old links and bookmarks keep working.
       ['/blog', '/explore'],
       ['/blog/:path*', '/explore/:path*'],

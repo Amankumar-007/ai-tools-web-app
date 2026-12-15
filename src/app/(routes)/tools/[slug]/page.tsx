@@ -4,16 +4,15 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight, Check, ChevronDown, ChevronRight } from 'lucide-react'
 
 import JsonLd, { faqPageStructuredData } from '@/components/JsonLd'
-import ToolPageNavbar from '@/components/ToolPageNavbar'
 import { ToolTile } from '@/components/daily-tools/icons'
-import ToolBody from '@/components/daily-tools/ToolBody'
+import { ToolSlot } from '@/components/daily-tools/workspace/ToolWorkspace'
 import RelatedTools from '@/components/daily-tools/RelatedTools'
 import ToolGuide from '@/components/daily-tools/ToolGuide'
 import { slugCat } from '@/lib/daily-tools/categories'
 import { getToolGuide } from '@/lib/daily-tools/guides'
 import { getToolPeers } from '@/lib/daily-tools/hub-data'
 import { DAILY_TOOLS, getDailyTool, type DailyTool } from '@/lib/daily-tools/registry'
-import { keyFacts, TOOLS_UPDATED, toolGraph, toolImageUrl, toolTitle, toolUrl } from '@/lib/daily-tools/seo'
+import { keyFacts, TOOLS_UPDATED, toolGraph, toolImageUrl, toolTitle } from '@/lib/daily-tools/seo'
 import { createPageMetadata } from '@/metadata-utils'
 
 // Every page is known at build time, so they are pre-rendered (fast, and fully crawlable).
@@ -25,12 +24,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const tool = getDailyTool((await params).slug)
   if (!tool) return {}
-  const url = toolUrl(tool.slug)
   const meta = createPageMetadata({ title: toolTitle(tool), description: tool.description, keywords: tool.keywords, path: `/tools/${tool.slug}` })
   return {
     ...meta,
-    // Indian English is the audience; one canonical address for every language and region.
-    alternates: { ...meta.alternates, languages: { 'en-IN': url, 'x-default': url } },
+    // No hreflang: the site has one language, and the tags were reported as conflicting with the canonical.
     // A share card made for each tool (app/og/tools/[slug]), instead of the generic poster.
     openGraph: { ...meta.openGraph, type: 'website', locale: 'en_IN', images: [{ url: toolImageUrl(tool.slug), width: 1200, height: 630, alt: `${tool.name}: ${tool.tagline}` }] },
     twitter: { ...meta.twitter, images: [toolImageUrl(tool.slug)] },
@@ -76,9 +73,7 @@ export default async function DailyToolPage({ params }: { params: Promise<{ slug
         <div className="absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full opacity-25 blur-3xl dark:opacity-20" style={{ background: `radial-gradient(closest-side, ${tool.color}, transparent)` }} />
       </div>
 
-      <div className="relative print:hidden"><ToolPageNavbar /></div>
-
-      <main className="relative mx-auto max-w-6xl px-5 pb-20 pt-28">
+      <main className="relative mx-auto max-w-6xl animate-[tool-in_240ms_cubic-bezier(0.22,1,0.36,1)] px-5 pb-20 pt-6 sm:pt-8">
         <nav aria-label="Breadcrumb" className="mb-6 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400 print:hidden">
           <Link href="/" className="transition-colors hover:text-zinc-900 dark:hover:text-white">Home</Link><ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden />
           <Link href="/tools" className="transition-colors hover:text-zinc-900 dark:hover:text-white">Daily Tools</Link><ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden />
@@ -105,7 +100,12 @@ export default async function DailyToolPage({ params }: { params: Promise<{ slug
           </div>
         </header>
 
-        <ToolBody slug={tool.slug} kind={tool.kind} peers={tool.kind === 'ai' ? getToolPeers() : []} />
+        <ToolSlot
+          meta={{ slug: tool.slug, name: tool.name, icon: tool.icon, color: tool.color }}
+          kind={tool.kind}
+          peers={tool.kind === 'ai' ? getToolPeers() : []}
+          fallback={<div key="tool-loading" className="h-72 animate-pulse rounded-3xl border border-zinc-200/80 bg-white dark:border-white/[0.07] dark:bg-white/[0.025]" />}
+        />
 
         <div className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12 print:hidden">
           <div className="min-w-0 space-y-14">

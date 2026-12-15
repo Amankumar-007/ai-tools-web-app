@@ -120,7 +120,7 @@ export const AI_TOOLS: Array<Omit<DailyTool, 'color'>> = [
   },
   {
     slug: 'image-caption-generator', name: 'Alt Text & Image Caption Generator', tagline: 'AI describes your image: alt text, caption and SEO file name.', category: 'On-device AI', kind: 'local', icon: 'ScanEye', model: 'florence2',
-    promise: 'Free AI Alt Text, No Upload', privacy: PRIVACY,
+    promise: 'Free, No Upload', privacy: PRIVACY,
     description: 'Generate alt text and image descriptions free with AI in your browser. Get short alt text, a detailed description, an SEO file name and the img tag. No upload.',
     keywords: ['alt text generator', 'image caption generator', 'image description generator', 'AI alt text', 'describe image AI', 'image SEO alt tag generator', 'photo caption generator'],
     edge: [...ON_DEVICE, 'Alt text under 125 characters', 'SEO file name and img tag'],

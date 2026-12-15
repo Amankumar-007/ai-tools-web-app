@@ -132,16 +132,22 @@
     "slug": "runway-ml",
     "name": "Runway ML",
     "category": "Video Generation",
-    "website": "https://runwayml.com",
+    "website": "https://runway.com",
     "pricing": "Freemium",
-    "description": "AI-powered video editing and generation platform for creative professionals.",
+    "description": "Runway (Runway ML) is an AI video tool: generate video from text or images with Gen-4.5, then edit, extend and restyle footage in the browser.",
     "features": [
-      "Video Generation",
-      "AI Editing",
-      "Creative Tools",
-      "Real-time Processing",
-      "Professional Grade"
-    ]
+      "Text to Video (Gen-4.5)",
+      "Image to Video",
+      "Video to Video Editing (Aleph)",
+      "AI Image Generation",
+      "Background Removal",
+      "Lip Sync & Act-Two",
+      "API Access"
+    ],
+    "source": "https://runway.com/pricing",
+    "sourceDate": "2026-12-15",
+    "seoTitle": "Runway ML Review: Runway AI Pricing & Gen-4.5",
+    "seoDescription": "Runway ML review: what the Runway AI video tool does, Gen-4.5 text-to-video, free credits vs Standard, Pro and Max plans, pros, cons and alternatives."
   },
   {
     "id": 10,
@@ -996,16 +1002,19 @@
     "slug": "tome",
     "name": "Tome",
     "category": "Presentation",
-    "website": "https://tome.app",
-    "pricing": "Freemium",
-    "description": "AI-powered presentation and storytelling tool with interactive features.",
+    "website": "https://lightfield.com",
+    "pricing": "Discontinued",
+    "description": "Tome was an AI presentation maker. Tome Slides shut down on 30 April 2025 and the team now builds Lightfield, an AI CRM. Here is what happened and what to use instead.",
     "features": [
+      "AI Presentation Generator (discontinued)",
       "AI Storytelling",
-      "Interactive Content",
-      "Multimedia",
-      "Collaboration",
-      "Analytics"
-    ]
+      "Interactive Pages",
+      "Now: Lightfield AI CRM"
+    ],
+    "source": "https://lightfield.com",
+    "sourceDate": "2026-12-15",
+    "seoTitle": "Tome AI Presentation Shut Down: Best Alternatives",
+    "seoDescription": "Tome AI presentation maker shut down in April 2025. What happened to Tome slides and the best Tome alternatives: Gamma, Beautiful.ai and Canva."
   },
   {
     "id": 64,
@@ -1508,7 +1517,7 @@
     "slug": "salesforce-einstein",
     "name": "Salesforce Einstein",
     "category": "CRM",
-    "website": "https://salesforce.com/products/einstein/",
+    "website": "https://www.salesforce.com/agentforce/",
     "pricing": "Paid",
     "description": "AI-powered CRM platform with predictive analytics and automation.",
     "features": [

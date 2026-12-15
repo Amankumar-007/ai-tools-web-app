@@ -119,12 +119,13 @@ export function TestimonialSection() {
 
   return (
     <div className="relative group w-full py-2">
-      <div className="text-center mb-6 px-4 sm:mb-16 sm:px-0">
-        <h2 className="text-[1.75rem] sm:text-4xl md:text-6xl font-bold tracking-tighter">
-          What Our Users Say
+      <div className="text-center mb-8 px-4 sm:mb-12 sm:px-0">
+        <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">Loved by users</p>
+        <h2 className="mt-2 text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+          What our <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">users say</span>
         </h2>
-        <p className="text-neutral-600 dark:text-neutral-400 mt-2 text-sm sm:mt-4 sm:text-lg">
-          Join thousands of creators who are building the future with Fresh AI.
+        <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+          Creators, students and teams who get more done with TomatoAI.
         </p>
       </div>
 

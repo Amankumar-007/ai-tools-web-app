@@ -142,30 +142,18 @@ export const softwareApplicationStructuredData = (tool: {
   // track, so no Offer is emitted rather than a made-up one.
   const hasFreeTier = tool.pricing === 'Free' || tool.pricing === 'Freemium'
 
+  // Typed as a plain Thing with additionalType SoftwareApplication: crawlers still learn it is an app,
+  // but it is not read as a Software App rich result, which demands ratings and reviews we don't
+  // have (every tool page was reported as a structured-data error for that).
   const application: Record<string, any> = {
-    '@type': 'SoftwareApplication',
+    '@type': 'Thing',
+    additionalType: 'https://schema.org/SoftwareApplication',
     name: tool.name,
     description: tool.description,
-    // schema.org expects a known application category here; the site's own
-    // finer-grained label ("AI Chat", "Video Editing", …) belongs in the
-    // subcategory field.
-    applicationCategory: 'WebApplication',
-    applicationSubCategory: tool.category,
-    operatingSystem: 'Web',
     url: tool.url,
-    ...(hasFreeTier
-      ? {
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-            availability: 'https://schema.org/InStock',
-            ...(tool.pricing === 'Freemium'
-              ? { description: 'Free tier available, with paid plans for additional usage' }
-              : {}),
-          },
-        }
-      : {}),
+    sameAs: tool.url,
+    // Category and pricing as plain words (a Thing has no offers or applicationCategory).
+    disambiguatingDescription: `${tool.category} tool${tool.pricing ? ` · ${tool.pricing}${hasFreeTier ? ' (free tier available)' : ''}` : ''}`,
   }
 
   return {

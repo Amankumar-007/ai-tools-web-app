@@ -116,16 +116,22 @@
     "slug": "runway-ml",
     "name": "Runway ML",
     "category": "Video Generation",
-    "website": "https://runwayml.com",
+    "website": "https://runway.com",
     "pricing": "Freemium",
-    "description": "AI-powered video editing and generation platform for creative professionals.",
+    "description": "Runway (Runway ML) is an AI video tool: generate video from text or images with Gen-4.5, then edit, extend and restyle footage in the browser.",
     "features": [
-      "Video Generation",
-      "AI Editing",
-      "Creative Tools",
-      "Real-time Processing",
-      "Professional Grade"
-    ]
+      "Text to Video (Gen-4.5)",
+      "Image to Video",
+      "Video to Video Editing (Aleph)",
+      "AI Image Generation",
+      "Background Removal",
+      "Lip Sync & Act-Two",
+      "API Access"
+    ],
+    "source": "https://runway.com/pricing",
+    "sourceDate": "2026-12-15",
+    "seoTitle": "Runway ML Review: Runway AI Pricing & Gen-4.5",
+    "seoDescription": "Runway ML review: what the Runway AI video tool does, Gen-4.5 text-to-video, free credits vs Standard, Pro and Max plans, pros, cons and alternatives."
   },
   {
     "id": 10,
@@ -1460,7 +1466,7 @@
     "slug": "salesforce-einstein",
     "name": "Salesforce Einstein",
     "category": "CRM",
-    "website": "https://salesforce.com/products/einstein/",
+    "website": "https://www.salesforce.com/agentforce/",
     "pricing": "Paid",
     "description": "AI-powered CRM platform with predictive analytics and automation.",
     "features": [
@@ -1552,22 +1558,6 @@
     ]
   },
   {
-    "id": 101,
-    "slug": "sysarchitect",
-    "name": "Sysarchitect",
-    "category": "No-Code Development",
-    "website": "https://sysarchitect.io",
-    "pricing": "Freemium",
-    "description": "Build functional web apps by describing them in plain English, generating source code and deployable projects.",
-    "features": [
-      "Plain English Input",
-      "Source Code Generation",
-      "Interactive Mockups",
-      "No Coding Required",
-      "Deployable Projects"
-    ]
-  },
-  {
     "id": 102,
     "slug": "icon",
     "name": "Icon",
@@ -1620,7 +1610,7 @@
     "slug": "thoughtly",
     "name": "Thoughtly",
     "category": "Voice AI",
-    "website": "https://thoughtly.ai",
+    "website": "https://thoughtly.com",
     "pricing": "Paid",
     "description": "Build human-like AI voice agents for seamless call handling, analytics, and lead qualification.",
     "features": [
@@ -1716,7 +1706,7 @@
     "slug": "letterly",
     "name": "Letterly",
     "category": "Voice to Text",
-    "website": "https://letterly.ai",
+    "website": "https://letterly.app",
     "pricing": "Paid",
     "description": "Turns your voice into structured, rewritten text for tweets, emails, notes, and more in seconds.",
     "features": [
@@ -1732,7 +1722,7 @@
     "slug": "contentshake-ai",
     "name": "ContentShake AI",
     "category": "Content Writing",
-    "website": "https://contentshake.ai",
+    "website": "https://www.semrush.com/content-studio/",
     "pricing": "Freemium",
     "description": "SEO-focused AI content writing assistant backed by Semrush with optimization and WordPress publishing.",
     "features": [
@@ -1936,22 +1926,6 @@
     ]
   },
   {
-    "id": 125,
-    "slug": "hix-bypass",
-    "name": "HIX Bypass",
-    "category": "Content Enhancement",
-    "website": "https://hixbypass.ai",
-    "pricing": "Paid",
-    "description": "AI content detector and remover converting AI text into undetectable, human-like content.",
-    "features": [
-      "AI Detection",
-      "Content Removal",
-      "Human-like Conversion",
-      "Meaning Preservation",
-      "ChatGPT Integration"
-    ]
-  },
-  {
     "id": 126,
     "slug": "apify",
     "name": "Apify",
@@ -2141,22 +2115,6 @@
       "Enhanced Captions",
       "Emoji Support",
       "Keyword Highlights"
-    ]
-  },
-  {
-    "id": 138,
-    "slug": "cliptalk",
-    "name": "Cliptalk",
-    "category": "Video Creation",
-    "website": "https://cliptalk.ai",
-    "pricing": "Freemium",
-    "description": "Rapidly convert scripts into publish-ready videos with automated edits, captions, and B-roll for social media.",
-    "features": [
-      "Script to Video",
-      "Automated Editing",
-      "Auto Captions",
-      "B-roll Integration",
-      "Social Media Ready"
     ]
   },
   {
@@ -2640,22 +2598,6 @@
     ]
   },
   {
-    "id": 169,
-    "slug": "biread",
-    "name": "BiRead",
-    "category": "Language Learning",
-    "website": "https://biread.ai",
-    "pricing": "Freemium",
-    "description": "AI-powered language learning tool with personalized insights and key phrase highlighting for comprehension.",
-    "features": [
-      "Language Learning",
-      "Personalized Insights",
-      "Key Phrases",
-      "Comprehension Boost",
-      "Reading Enhancement"
-    ]
-  },
-  {
     "id": 170,
     "slug": "openai-playground",
     "name": "OpenAI Playground",
@@ -2848,22 +2790,6 @@
     ]
   },
   {
-    "id": 182,
-    "slug": "ghostcontent",
-    "name": "GhostContent",
-    "category": "Content Repurposing",
-    "website": "https://ghostcontent.ai",
-    "pricing": "Paid",
-    "description": "Repurpose video and audio into social posts, blog articles, and more while maintaining brand voice.",
-    "features": [
-      "Content Repurposing",
-      "Brand Voice Consistency",
-      "Social Posts",
-      "Blog Articles",
-      "Time Saving"
-    ]
-  },
-  {
     "id": 183,
     "slug": "turncage",
     "name": "TurnCage",
@@ -2909,22 +2835,6 @@
       "Radiology Support",
       "Diagnostic Accuracy",
       "Healthcare AI"
-    ]
-  },
-  {
-    "id": 186,
-    "slug": "letplant",
-    "name": "LetPlant",
-    "category": "Indoor Farming",
-    "website": "https://letplant.ai",
-    "pricing": "Paid",
-    "description": "AI and sensor-based indoor plant monitoring with real-time health data and predictive insights.",
-    "features": [
-      "Plant Monitoring",
-      "Real-time Data",
-      "Predictive Insights",
-      "Indoor Farming",
-      "Disease Detection"
     ]
   },
   {
@@ -3544,7 +3454,7 @@
     "slug": "microsoft-copilot-studio",
     "name": "Microsoft Copilot Studio",
     "category": "AI Agents",
-    "website": "https://www.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-studio",
+    "website": "https://www.microsoft.com/en-us/microsoft-365-copilot/microsoft-copilot-studio",
     "pricing": "Paid",
     "description": "Low-code platform for building, deploying and governing custom AI agents at work.",
     "features": [
@@ -4084,7 +3994,7 @@
     "slug": "flowise",
     "name": "Flowise",
     "category": "AI Development",
-    "website": "https://flowiseai.com",
+    "website": "https://github.com/FlowiseAI/Flowise",
     "pricing": "Freemium",
     "description": "Open-source drag-and-drop builder for LLM chatflows and AI agents.",
     "features": [
@@ -6943,5 +6853,24 @@
       "AI Qualification",
       "Enrichment"
     ]
+  },
+  {
+    "id": 456,
+    "slug": "tome",
+    "name": "Tome",
+    "category": "Presentation",
+    "website": "https://lightfield.com",
+    "pricing": "Discontinued",
+    "description": "Tome was an AI presentation maker. Tome Slides shut down on 30 April 2025 and the team now builds Lightfield, an AI CRM. Here is what happened and what to use instead.",
+    "features": [
+      "AI Presentation Generator (discontinued)",
+      "AI Storytelling",
+      "Interactive Pages",
+      "Now: Lightfield AI CRM"
+    ],
+    "source": "https://lightfield.com",
+    "sourceDate": "2026-12-15",
+    "seoTitle": "Tome AI Presentation Shut Down: Best Alternatives",
+    "seoDescription": "Tome AI presentation maker shut down in April 2025. What happened to Tome slides and the best Tome alternatives: Gamma, Beautiful.ai and Canva."
   }
 ]

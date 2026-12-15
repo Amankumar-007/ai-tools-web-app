@@ -4,8 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
+import { ArrowRight, Globe } from "lucide-react";
 import WrapButton from "@/components/ui/wrap-button";
-import { Globe } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import Categories from "@/components/Categories";
@@ -101,17 +101,12 @@ export default function Home() {
           `
         }}
       />
-      {/* Dark mode background image like before */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 -z-10 hidden dark:block pointer-events-none"
-        style={{
-          backgroundImage: "url('/art/generated-image-dark.webp')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-        }}
-      />
+      {/* Dark mode: same look as the Trending page (near-black, dot grid, warm glow at the top) */}
+      <div aria-hidden="true" className="fixed inset-0 -z-10 hidden bg-[#09090b] dark:block pointer-events-none" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 hidden h-[760px] dark:block pointer-events-none">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(255_255_255/0.05)_1px,transparent_0)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <div className="absolute -top-48 left-1/2 h-[560px] w-[1000px] max-w-[160vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(249_115_22/0.16),rgb(139_92_246/0.1)_50%,transparent)] blur-2xl" />
+      </div>
 
       {/* Navbar */}
       <MainNavbar
@@ -120,60 +115,52 @@ export default function Home() {
         onProtectedLink={handleProtectedLink}
       />
 
-      {/* Hero Section */}
-      <section className="relative flex flex-col items-center justify-start pt-30 pb-10 sm:pt-25 md:pt-32 md:pb-14 px-3 sm:px-4 overflow-hidden">
-        <div className="relative z-10 text-center px-2 sm:px-4 w-full max-w-4xl mx-auto flex flex-col items-center">
-          {/* Main Headline */}
-          <h1 className="text-[2.15rem] xs:text-3xl sm:text-4xl md:text-5xl lg:text-[3.8rem] font-bold tracking-tight mb-3 sm:mb-4 max-w-4xl mx-auto leading-[1.16] sm:leading-[1.15] text-neutral-950 dark:text-white">
-            <span className="block sm:inline">Everything AI. </span>
-            <span className="inline-block">
-              With<span className="inline-flex items-center justify-center align-middle mx-[0.02em] -translate-y-[0.05em]"><img src="/logo-128.webp" alt="" aria-hidden="true" width={44} height={44} fetchPriority="high" className="w-[0.72em] h-[0.72em] object-contain inline-block" /><span className="sr-only">o</span></span>ut the{" "}
-            </span>{" "}
-            <span className="relative inline-block whitespace-nowrap font-serif italic font-normal text-blue-600 dark:text-blue-400 px-1 sm:px-2">
-              47 Open Tabs.
-              {/* Decorative hand-drawn accent stroke */}
-              <svg
-                className="absolute -bottom-1 left-0 w-full h-2.5 text-blue-500/60 dark:text-blue-400/60 pointer-events-none"
-                viewBox="0 0 100 12"
-                preserveAspectRatio="none"
-                fill="none"
-              >
-                <path
-                  d="M2,9 C25,2 50,11 98,4"
-                  stroke="currentColor"
-                  strokeWidth="3.2"
-                  strokeLinecap="round"
-                />
+      {/* Hero */}
+      <section className="relative px-4 pb-8 pt-24 sm:px-6 sm:pb-12 sm:pt-28 md:pt-32">
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center text-center">
+          <Link
+            href="/tools"
+            className="group inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/70 py-1 pl-1 pr-3 text-xs font-medium text-neutral-700 shadow-xs backdrop-blur-md transition-colors hover:border-black/15 dark:border-white/10 dark:bg-white/[0.06] dark:text-neutral-300"
+          >
+            <img src="/logo-128.webp" alt="" aria-hidden="true" width={20} height={20} fetchPriority="high" className="h-5 w-5 rounded-full" />
+            200+ free tools, no sign-up
+            <ArrowRight className="h-3.5 w-3.5 text-neutral-400 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+
+          <h1 className="mt-5 text-balance text-[2.45rem] font-bold leading-[1.07] tracking-[-0.03em] sm:mt-6 sm:text-[3.4rem] md:text-[4rem]">
+            <span className="bg-gradient-to-b from-neutral-950 to-neutral-700 bg-clip-text text-transparent dark:from-white dark:to-neutral-300">Everything AI.</span>
+            <br />
+            <span className="text-neutral-400 dark:text-neutral-500">Without the </span>
+            <span className="relative inline-block whitespace-nowrap">
+              <span className="font-serif font-normal italic text-neutral-950 dark:text-white">47 open tabs</span>
+              {/* hand-drawn strike: the tabs are gone */}
+              <svg aria-hidden="true" viewBox="0 0 200 20" preserveAspectRatio="none" className="pointer-events-none absolute -left-[3%] top-[52%] h-[0.3em] w-[106%] text-orange-500">
+                <path d="M3 13 C 50 5, 110 15, 197 6" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" className="[stroke-dasharray:220] [stroke-dashoffset:220] animate-[hero-strike_0.7s_0.4s_cubic-bezier(.22,1,.36,1)_forwards] motion-reduce:animate-none motion-reduce:[stroke-dashoffset:0]" />
               </svg>
             </span>
+            <span className="text-orange-500">.</span>
           </h1>
 
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base md:text-lg text-neutral-600 dark:text-neutral-300 max-w-xl mx-auto leading-relaxed mb-1.5 font-normal px-2">
-            Chat, create, discover tools, build roadmaps, fix your resume, and get things done → all in one place.
-          </p>
-          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 max-w-lg mx-auto font-medium mb-5 sm:mb-6">
-            Basically, AI without the headache.
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-neutral-600 sm:mt-5 sm:max-w-xl sm:text-lg dark:text-neutral-300">
+            Chat with every top model, find the right AI tool, and get everyday jobs done, all in one place.
           </p>
 
-          <WrapButton href="/ai-tools">
-            <Globe className="animate-spin" />
-            Explore Tools
-          </WrapButton>
+          <div className="mt-7">
+            <WrapButton href="/ai-tools">
+              <Globe className="animate-spin" />
+              Explore Tools
+            </WrapButton>
+          </div>
 
-          {/* AI Search Bar Container */}
-          <div className="relative w-full max-w-3xl mx-auto mt-4 sm:mt-6 z-10">
-            <div className="w-full flex justify-center py-2">
-              <AnimatedAiInput />
-            </div>
+          {/* Ask box */}
+          <div className="mt-8 w-full max-w-3xl sm:mt-10">
+            <AnimatedAiInput />
+          </div>
 
-            {/* AI Model Logos Row */}
-            <div className="flex flex-col items-center gap-1.5 sm:gap-2 mt-2 sm:mt-3">
-              <span className="text-[10px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                Explore & Chat with Top AI Models
-              </span>
-              <div className="flex items-center justify-center gap-2 sm:gap-2.5 flex-wrap px-1 max-w-[17rem] sm:max-w-none">
-                {[
+          {/* Models */}
+          <p className="mt-5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">Chat with the top AI models</p>
+          <div className="mt-2.5 grid w-full max-w-[22rem] grid-cols-9 gap-1.5 sm:flex sm:max-w-none sm:justify-center sm:gap-2.5">
+            {[
                   {
                     name: "ChatGPT",
                     query: "ChatGPT",
@@ -228,39 +215,27 @@ export default function Home() {
                     icon: "/icons/models/mistral-color.svg",
                     color: "hover:border-orange-500/50 hover:bg-orange-500/10",
                   },
-                ].map((model) => (
-                  <Link
-                    key={model.name}
-                    href={`/tomato-ai?q=${encodeURIComponent(model.query)}`}
-                    className={`group relative w-10 h-10 rounded-lg sm:rounded-xl flex items-center justify-center p-1.5 sm:p-2
-                      bg-white/80 dark:bg-neutral-900/80
-                      backdrop-blur-md
-                      border border-black/[0.08] dark:border-white/[0.12]
-                      shadow-xs hover:shadow-md
-                      transition-all duration-200
-                      hover:scale-110 active:scale-95
-                      ${model.color}
-                    `}
-                    title={model.name}
-                    aria-label={model.name}
-                  >
-                    <img
-                      src={model.icon}
-                      alt=""
-                      width={24}
-                      height={24}
-                      // Single-colour marks are black: flip them to white on the dark theme.
-                      className={`w-full h-full object-contain ${/\/(grok|midjourney)\.svg$/.test(model.icon) ? "dark:invert" : "dark:brightness-110"}`}
-                      loading="lazy"
-                    />
-                    {/* Tooltip */}
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute -bottom-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md text-[10px] font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 whitespace-nowrap shadow-md pointer-events-none z-30">
-                      {model.name}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
+            ].map((model) => (
+              <Link
+                key={model.name}
+                href={`/tomato-ai?q=${encodeURIComponent(model.query)}`}
+                className={`group relative flex aspect-square items-center justify-center rounded-lg border border-black/[0.07] bg-white/80 p-1.5 shadow-xs backdrop-blur-md transition-all duration-200 hover:scale-110 hover:shadow-md active:scale-95 sm:h-10 sm:w-10 sm:rounded-xl sm:p-2 dark:border-white/[0.12] dark:bg-neutral-900/80 ${model.color}`}
+                title={model.name}
+                aria-label={`Chat with ${model.name}`}
+              >
+                <img
+                  src={model.icon}
+                  alt=""
+                  width={24}
+                  height={24}
+                  // Single-colour marks are black: flip them to white on the dark theme.
+                  className={`h-full w-full object-contain ${/\/(grok|midjourney)\.svg$/.test(model.icon) ? "dark:invert" : "dark:brightness-110"}`}
+                />
+                <span className="pointer-events-none absolute -bottom-7 left-1/2 z-30 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 sm:block dark:bg-white dark:text-neutral-900">
+                  {model.name}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -292,11 +267,12 @@ export default function Home() {
           {user ? (
             <Categories />
           ) : (
-            <div className="my-6 w-full max-w-md rounded-3xl border border-black/[0.08] bg-white/70 px-5 py-7 text-center backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] sm:my-0 sm:max-w-none sm:rounded-none sm:border-0 sm:bg-transparent sm:py-10 sm:backdrop-blur-none dark:sm:bg-transparent">
-              <p className="text-sm font-semibold text-neutral-900 dark:text-white sm:hidden">Browse AI tools by category</p>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400 sm:mt-0 sm:text-base">Please log in to view categories.</p>
-              <Link href="/login?redirect=%2F%23categories" className="mt-4 inline-flex items-center justify-center rounded-full bg-neutral-900 px-5 py-2 text-sm font-semibold text-white dark:bg-white dark:text-neutral-900 sm:mt-0 sm:rounded-none sm:bg-transparent sm:p-0 sm:font-normal sm:text-purple-600 sm:hover:text-purple-800 dark:sm:bg-transparent dark:sm:text-purple-600 dark:sm:hover:text-purple-400">
-                Log in
+            <div className="my-8 w-full max-w-xl rounded-3xl border border-black/[0.08] bg-white/70 px-6 py-8 text-center backdrop-blur-md sm:py-10 dark:border-white/[0.07] dark:bg-white/[0.025]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">Categories</p>
+              <p className="mt-2 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-white">Browse AI tools by category</p>
+              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Log in to see every category, from writing and video to coding and automation.</p>
+              <Link href="/login?redirect=%2F%23categories" className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] dark:bg-white dark:text-zinc-950">
+                Log in <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           )}

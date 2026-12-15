@@ -20,14 +20,15 @@ export interface Tool {
   description: string;
   website: string;
   logo?: string;
-  pricing: 'Free' | 'Freemium' | 'Paid';
-  rating: number;
-  speed: 'Fast' | 'Moderate' | 'Slow';
-  founded: string;
-  pros: string[];
-  cons: string[];
-  bestFor: string;
-  apiAvailable: boolean;
+  pricing: 'Free' | 'Freemium' | 'Paid' | 'Discontinued';
+  // Not used by the directory page, which leaves them out to keep its payload small.
+  rating?: number;
+  speed?: 'Fast' | 'Moderate' | 'Slow';
+  founded?: string;
+  pros?: string[];
+  cons?: string[];
+  bestFor?: string;
+  apiAvailable?: boolean;
   upvotes?: number;
   trendScore?: number;
   isFeatured?: boolean;
@@ -50,6 +51,7 @@ const PRICE_PILL: Record<Tool['pricing'], string> = {
   Free: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
   Freemium: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
   Paid: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  Discontinued: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
 };
 
 // One steady colour per category, picked from its slug, so a category looks the same on every visit.
@@ -59,6 +61,8 @@ const hueFor = (slug: string) => HUES[[...slug].reduce((sum, ch) => (sum * 31 + 
 const card = 'rounded-3xl border border-zinc-200/80 bg-white dark:border-white/[0.07] dark:bg-white/[0.025]';
 const toolHref = (tool: Tool) => (tool.slug ? `/ai-tools/${tool.slug}` : tool.website);
 const LIST_PAGE = 60;
+// Category cards drawn on first load: all 70 with six tools each was ~7,000 elements, slow on phones.
+const GRID_FIRST = 12;
 
 function ToolLogo({ tool, size = 'sm', prominent = false }: { tool: Tool; size?: 'sm' | 'md' | 'lg'; prominent?: boolean }) {
   const sources = useMemo(() => getLogoFallbackChain(tool.website, tool.logo, tool.slug), [tool.website, tool.logo, tool.slug]);
@@ -98,9 +102,11 @@ function RecommendationResults() {
   );
 }
 
-export default function AIToolsDirectoryClient({ initialTools, initialFeatured = [], totalCount }: {
+export default function AIToolsDirectoryClient({ initialTools, initialFeatured = [], totalCount, popular = [] }: {
   initialTools: Tool[];
   initialFeatured?: Tool[];
+  /** Tool pages people often search for, shown as links under the featured tools. */
+  popular?: Array<{ label: string; href: string }>;
   totalCount?: number;
 }) {
   const router = useRouter();
@@ -113,6 +119,7 @@ export default function AIToolsDirectoryClient({ initialTools, initialFeatured =
   const [sort, setSort] = useState<SortOption>('recommended');
   const [view, setView] = useState<ViewMode>('grid');
   const [listLimit, setListLimit] = useState(LIST_PAGE);
+  const [allCategories, setAllCategories] = useState(false);
   const [compare, setCompare] = useState<Tool[]>([]);
   const [notice, setNotice] = useState('');
 
@@ -387,6 +394,16 @@ export default function AIToolsDirectoryClient({ initialTools, initialFeatured =
                   );
                 })}
               </div>
+              {popular.length > 0 && (
+                <nav aria-label="Popular searches" className="mt-6 flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Popular searches</span>
+                  {popular.map((p) => (
+                    <Link key={p.href} href={p.href} className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-[13px] text-zinc-700 transition-colors hover:border-orange-300 hover:text-zinc-950 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-orange-500/40 dark:hover:text-white">
+                      {p.label}
+                    </Link>
+                  ))}
+                </nav>
+              )}
             </section>
           )}
 
@@ -409,8 +426,9 @@ export default function AIToolsDirectoryClient({ initialTools, initialFeatured =
               <button type="button" onClick={reset} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">Clear filters <ArrowRight className="h-4 w-4" /></button>
             </div>
           ) : view === 'grid' ? (
+            <>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {categories.map(({ category: item, tools }) => {
+              {(allCategories || activeFilters ? categories : categories.slice(0, GRID_FIRST)).map(({ category: item, tools }) => {
                 const hue = hueFor(item.slug);
                 return (
                   <article key={item.slug} className={`${card} flex min-w-0 flex-col transition-colors hover:border-zinc-300 dark:hover:border-white/[0.14]`}>
@@ -446,6 +464,14 @@ export default function AIToolsDirectoryClient({ initialTools, initialFeatured =
                 );
               })}
             </div>
+            {!allCategories && !activeFilters && categories.length > GRID_FIRST && (
+              <div className="mt-6 flex justify-center">
+                <button type="button" onClick={() => setAllCategories(true)} className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-white/20 dark:hover:text-white">
+                  Show all {categories.length} categories <span className="text-zinc-400 dark:text-zinc-500">{categories.length - GRID_FIRST} more</span>
+                </button>
+              </div>
+            )}
+            </>
           ) : (
             <>
               <ul className={`${card} divide-y divide-zinc-200/70 overflow-hidden dark:divide-white/[0.06]`}>

@@ -367,44 +367,113 @@ export const toolContent: Record<string, ToolContentEntry> = {
 
   "runway-ml": {
     overview:
-      "Runway (Runway ML) is a suite of AI-powered video creation and editing tools, including text-to-video and image-to-video generation, green-screen removal, and other AI video effects. It's popular with filmmakers and content creators for both generative video and traditional editing enhanced by AI.",
+      "Runway, still widely searched as Runway ML or Runway AI, is a browser-based AI video tool used by filmmakers, ad agencies and YouTube creators. It turns a text prompt or a still image into a short video clip with its Gen-4.5 model, and it can also edit footage you already have: restyle a shot, change the lighting or camera angle with Aleph, remove a background without a green screen, or make a character speak with lip sync. The company moved from runwayml.com to runway.com, and the old address redirects there.",
     howItWorks:
-      "You provide a text prompt, image, or existing video clip, and Runway's generative models produce or transform video accordingly — for example, animating a still image into a short video clip, or automatically removing a background without a physical green screen.",
+      "You open a new session in the browser, pick a model and give it a starting point: a written prompt, a reference image, or a video clip. Runway renders a 5 or 10 second clip, which you can extend, re-roll or edit further. Every generation spends credits, and each model costs a different number of credits per second of video (Gen-4.5 is the most expensive, Gen-4 Turbo the cheapest). Finished clips download as MP4, and the same models are available to developers through the Runway API.",
     freeTierInfo:
-      "A free tier offers a limited number of generation credits to try the tools. Paid plans (Standard, Pro, Unlimited, Enterprise) provide monthly credit allowances for video generation and unlock higher resolution, longer clips, and faster processing.",
+      "Yes, there is a free plan, but it is a one-time allowance of 125 credits rather than a monthly refill, and Runway's newest model, Gen-4.5, needs a paid plan. At the time of writing (December 2026) the paid web plans are Standard at about $12 a month billed yearly ($15 monthly) with 625 credits a month, Pro at about $28 a month yearly ($35 monthly) with 2,250 credits, and Max at about $76 a month yearly ($95 monthly) with 9,500 credits, which replaced the old Unlimited plan. Prices are in US dollars and are charged in that currency from India; check runway.com/pricing before you buy, as Runway changes plans often.",
     useCases: [
-      "Generating short video clips from text prompts or still images",
-      "Removing or replacing video backgrounds without a green screen",
-      "Extending, inpainting, or editing existing video footage with AI",
-      "Rapid pre-visualization for film and ad concepts",
-      "Creating B-roll and social media video content",
+      "Making short AI video clips for Instagram Reels, YouTube Shorts and ads from a text prompt",
+      "Animating a product photo, poster or illustration into a moving shot (image to video)",
+      "Restyling or relighting existing footage, or changing the camera angle, with Aleph",
+      "Removing or replacing a video background without a green screen",
+      "Pre-visualising film, music video and ad concepts before a real shoot",
+      "Adding lip sync and facial performance to a character with Act-Two",
     ],
     pros: [
-      "One of the most capable text-to-video and image-to-video generators",
-      "Combines generative AI with practical editing tools in one app",
-      "Frequent model updates improving quality and consistency",
-      "Useful free tier to test before subscribing",
+      "Gen-4.5 is among the best text-to-video models for realistic motion and consistent characters",
+      "Generation and practical editing tools live in one browser app, with no install",
+      "Works from an image or a video as well as from text, which gives more control over the result",
+      "An API lets teams build Runway's models into their own apps",
     ],
     cons: [
-      "Generation credits are consumed quickly with heavier use",
-      "Higher-resolution, longer clips require a paid plan",
-      "Generated video can still show artifacts in complex motion",
+      "Credits run out quickly: 625 credits on Standard is under a minute of Gen-4.5 video",
+      "The free plan is a one-time 125 credits and does not include Gen-4.5",
+      "Priced in US dollars, so it costs more for creators in India than local tools",
+      "Clips are short (5 to 10 seconds), so longer videos are stitched together from many generations",
     ],
     faqs: [
       {
-        question: "Is Runway free?",
+        question: "Is Runway ML the same as Runway AI?",
         answer:
-          "There's a free tier with limited generation credits; ongoing or heavier use requires a paid subscription for more credits and features.",
+          "Yes. Runway ML, Runway AI and Runway are all the same product from Runway AI, Inc. The company dropped \"ML\" from its brand and moved from runwayml.com to runway.com, but many people still search for Runway ML.",
       },
       {
-        question: "What can Runway generate videos from?",
+        question: "Is Runway ML free?",
         answer:
-          "You can generate video from a text prompt, from a single image, or by editing/extending existing video footage.",
+          "There is a free plan with 125 one-time credits to try the tools. It does not refill each month and does not include Gen-4.5. For regular use you need a paid plan: Standard, Pro or Max.",
       },
       {
-        question: "Is Runway only for generating new video, or can it edit existing footage too?",
+        question: "How much does Runway cost per month?",
         answer:
-          "Both — it includes generative tools as well as AI-assisted editing features like background removal, inpainting, and video extension.",
+          "At the time of writing, Standard is about $15 a month ($12 billed yearly), Pro about $35 ($28 yearly) and Max about $95 ($76 yearly). Each plan includes a monthly pool of credits that video generation spends.",
+      },
+      {
+        question: "What is Runway Gen-4.5?",
+        answer:
+          "Gen-4.5 is Runway's most capable video model, released at the end of 2025. It makes higher-quality, more physically realistic clips from text or an image than Gen-4, and costs more credits per second.",
+      },
+      {
+        question: "Can Runway edit a video I already have?",
+        answer:
+          "Yes. You can upload footage and use Aleph to restyle it, change lighting or angles, add or remove objects, or use tools like background removal and lip sync, as well as generating new clips.",
+      },
+      {
+        question: "What are the best Runway alternatives?",
+        answer:
+          "Popular alternatives are Kling AI, Luma Dream Machine, Pika, Google Veo and OpenAI Sora. Kling and Luma have more generous free plans, while Runway stands out for its editing tools and API.",
+      },
+    ],
+  },
+
+  tome: {
+    overview:
+      "Tome was one of the first AI presentation makers: you typed a prompt and it built a full slide deck, or \"tome\", with text, images and layouts. It grew to more than 20 million users. In 2025 the company shut down the presentation product. Tome Slides stopped taking new sign-ups, cancelled paid subscriptions by 31 March 2025, and closed on 30 April 2025, after which remaining user content was deleted. The same team now builds Lightfield, an AI-native CRM for founders and sales teams, which is why the old tome.app address no longer opens the slide editor.",
+    howItWorks:
+      "When it was running, Tome worked like a chat-to-deck generator: you described the presentation you needed, Tome drafted an outline, then generated each page with copy and AI images that you could edit, rearrange and share as a link. Today none of that is available. If you are looking for the same prompt-to-presentation workflow, tools such as Gamma, Beautiful.ai, Canva and Pitch do the same job, and Gamma is the closest match to how Tome felt.",
+    freeTierInfo:
+      "Tome is no longer available, free or paid. The presentation app closed on 30 April 2025 and there is no plan to sign up for. Gamma and Canva both have free plans that cover what most Tome users did, so start there if you need a free AI presentation maker.",
+    useCases: [
+      "Understanding what happened to Tome and whether old Tome decks can still be opened (they cannot)",
+      "Choosing a replacement AI presentation maker: Gamma, Beautiful.ai, Canva or Pitch",
+      "Moving a pitch-deck workflow from Tome to a tool that is still maintained",
+      "Following the Tome team's new product, the Lightfield AI CRM",
+    ],
+    pros: [
+      "Pioneered prompt-to-presentation AI, which set the pattern most AI slide tools now follow",
+      "Was known for fast, good-looking decks with web-style scrolling pages",
+      "The team behind it continues to build, now as Lightfield",
+    ],
+    cons: [
+      "Discontinued: Tome Slides closed on 30 April 2025",
+      "User content was deleted after the shutdown, so old decks cannot be recovered from Tome",
+      "tome.app no longer opens a presentation editor",
+    ],
+    faqs: [
+      {
+        question: "Is Tome AI shut down?",
+        answer:
+          "Yes. Tome shut down its AI presentation product (Tome Slides) on 30 April 2025. Paid subscriptions were cancelled by 31 March 2025, and the team moved on to build Lightfield, an AI CRM.",
+      },
+      {
+        question: "Can I still open or download my old Tome presentations?",
+        answer:
+          "No. Tome asked users to export their work before the shutdown, and remaining content was deleted afterwards. If you exported a PDF before April 2025, that copy is all that remains.",
+      },
+      {
+        question: "What is the best Tome alternative for presentations?",
+        answer:
+          "Gamma is the closest replacement: it turns a prompt into a deck, document or web page with a similar card-based editor and has a free plan. Beautiful.ai is good for teams that need consistent branded slides, Canva for design-heavy decks, and Pitch for collaborative pitch decks.",
+      },
+      {
+        question: "What is Lightfield?",
+        answer:
+          "Lightfield is the new product from the team that built Tome. It is an AI-native CRM that records customer conversations and keeps sales data up to date automatically. It is not a presentation tool.",
+      },
+      {
+        question: "Was Tome free?",
+        answer:
+          "Tome had a free plan with limited AI credits and a paid Pro plan. Neither is available now. Gamma and Canva offer free plans that cover most of what Tome's free plan did.",
       },
     ],
   },

@@ -24,9 +24,12 @@ export default function AgentManagerSection() {
 
         {/* Right Side: Content */}
         <div className="w-full md:w-1/3 space-y-4 sm:space-y-6">
-          <h2 className="text-2xl font-semibold ">
-            Tomato AI
-          </h2>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">Meet the assistant</p>
+            <h2 className="mt-2 text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+              Tomato <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">AI</span>
+            </h2>
+          </div>
           <p className="text-base sm:text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
             Your intelligent assistant for managing multiple agents in parallel,
             across multiple workspaces.

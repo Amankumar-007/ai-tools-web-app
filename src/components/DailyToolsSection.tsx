@@ -101,14 +101,14 @@ export default function DailyToolsSection() {
   return (
     <section
       aria-labelledby="daily-tools-heading"
-      className="w-full px-5 py-16 sm:px-8 md:py-20 [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
+      className="w-full px-0 py-12 sm:px-8 md:py-20 [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold text-orange-700 dark:text-orange-400">67 free tools</p>
-            <h2 id="daily-tools-heading" className="mt-2 text-balance text-3xl font-semibold leading-tight tracking-tight text-neutral-950 dark:text-white sm:text-4xl">
-              Free Daily Tools for India
+            <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">200+ free tools</p>
+            <h2 id="daily-tools-heading" className="mt-2 text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+              Free <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">daily tools</span> for India
             </h2>
             <p className="mt-3 text-base leading-relaxed text-neutral-700 dark:text-neutral-300">
               Small jobs, done in one click. Files stay in your browser; no sign-in, no watermark.
@@ -118,14 +118,14 @@ export default function DailyToolsSection() {
             href="/tools"
             className="group inline-flex items-center gap-2 text-sm font-semibold text-neutral-950 underline decoration-neutral-950/25 underline-offset-[6px] transition-colors hover:decoration-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 dark:text-white dark:decoration-white/30 dark:hover:decoration-orange-400"
           >
-            See all 67 tools
+            See all 200+ tools
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
           </Link>
         </div>
 
         {/* Phones: one row you slide through. From 640px: a grid with two wide tiles. */}
         <div
-          className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-10 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-10 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
           role="group"
           aria-label="Popular Daily Tools"
           tabIndex={0}

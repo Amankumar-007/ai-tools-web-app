@@ -71,7 +71,7 @@ const MarqueeRow = ({ items, direction = "left", speed = 35 }: { items: typeof R
 
 export default function ProfessionalBentoMarquee() {
   return (
-    <section className="marquee-section relative w-full py-10 md:py-32 overflow-hidden bg-transparent">
+    <section className="marquee-section relative w-full py-10 md:py-20 overflow-hidden bg-transparent">
       {/* Header */}
       <div className="max-w-7xl mx-auto px-6 mb-8 md:mb-16 text-center relative z-20">
         <motion.div
@@ -80,12 +80,10 @@ export default function ProfessionalBentoMarquee() {
           viewport={{ once: true }}
           transition={motionReveal}
         >
-          <h2 className="text-red-500 dark:text-red-400 text-[10px] md:text-xs font-bold uppercase tracking-[0.4em] mb-4">
-            Trusted by Creators
+          <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">Works with</p>
+          <h2 className="mt-2 text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+            Every top model, <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">one place.</span>
           </h2>
-          <p className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white tracking-tight">
-            Seamless integration with the world&apos;s best AI.
-          </p>
         </motion.div>
       </div>
 

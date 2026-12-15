@@ -64,7 +64,7 @@ export default function AnimatedAiInput() {
     };
 
     return (
-        <div className="w-full max-w-3xl mx-auto px-2 sm:px-4 py-2">
+        <div className="w-full max-w-3xl mx-auto px-0 sm:px-4 py-2">
             <form
                 onSubmit={handleSubmit}
                 className={cn(

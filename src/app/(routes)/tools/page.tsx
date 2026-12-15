@@ -6,10 +6,11 @@ import ToolsHub from '@/components/daily-tools/ToolsHub'
 import { getHubTools } from '@/lib/daily-tools/hub-data'
 import { DAILY_TOOLS, NEW_SLUGS } from '@/lib/daily-tools/registry'
 import { HUB_FAQS, hubGraph, hubImageUrl } from '@/lib/daily-tools/seo'
-import { createPageMetadata, SITE_URL } from '@/metadata-utils'
+import { createPageMetadata } from '@/metadata-utils'
 
 const hubMeta = createPageMetadata({
-  title: `${DAILY_TOOLS.length} Free Online Tools: PDF Converter, Background Remover, QR Code & More`,
+  // Kept under 60 characters with the " | TomatoAi" suffix, so search results show it whole.
+  title: `${DAILY_TOOLS.length} Free Online Tools: PDF, QR Code & More`,
   description: 'Free tools that run in your browser: AI background remover, voice to text, PDF to Word, QR codes, image compressor, GST invoices, video downloaders and calculators.',
   keywords: ['free online tools', 'background remover', 'voice to text', 'PDF to Word converter', 'favicon generator', 'QR code generator', 'GST invoice generator', 'LinkedIn video downloader', 'image compressor', 'EMI calculator', 'Hinglish translator'],
   path: '/tools',
@@ -17,7 +18,6 @@ const hubMeta = createPageMetadata({
 
 export const metadata: Metadata = {
   ...hubMeta,
-  alternates: { ...hubMeta.alternates, languages: { 'en-IN': `${SITE_URL}/tools`, 'x-default': `${SITE_URL}/tools` } },
   openGraph: { ...hubMeta.openGraph, locale: 'en_IN', images: [{ url: hubImageUrl, width: 1200, height: 630, alt: 'TomatoAi Daily Tools: free online tools' }] },
   twitter: { ...hubMeta.twitter, images: [hubImageUrl] },
 }

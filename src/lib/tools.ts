@@ -14,6 +14,9 @@ export interface DirectoryTool {
   features: string[]
   source?: string
   sourceDate?: string
+  /** Optional hand-written search title and description (see createToolMetadata). */
+  seoTitle?: string
+  seoDescription?: string
 }
 
 let cache: DirectoryTool[] | null = null
