@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { usePageRouter } from "@/components/PageTransition";
+import { savePendingPrompt } from "@/lib/pending-prompt";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowRight, Check, Copy, Download, Lightbulb, Loader2, MessageSquare, RefreshCcw, Zap } from "lucide-react";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { postAiTool } from "@/lib/ai-tool-request";
 import { fillBlanks, MAX_IDEA_CHARS, PROMPT_DETAIL, PROMPT_REFINEMENTS, PROMPT_TARGETS, type OptimizedPrompt, type PromptDetail, type PromptRefinement, type PromptTarget } from "@/lib/ai/prompt-model";
 import { useDraft } from "@/lib/use-draft";
-import { getCurrentUser, signOut } from "@/lib/supabase";
+import { getCurrentUser, signOut, type User } from "@/lib/supabase";
 import AiToolNotice from "@/components/AiToolNotice";
 import MainNavbar from "@/components/MainNavbar";
 import { chipClass, fieldClass, gradientText, HeroPill, PageBackdrop, pageShell, primaryButton, secondaryButton, surface } from "@/components/ui/page-chrome";
@@ -29,7 +30,7 @@ const keys = <T extends object>(options: T) => Object.keys(options) as Array<key
 
 export default function PromptGeneratorPage() {
   const router = usePageRouter();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [mode, setMode] = useState<Mode>("create");
   const [idea, setIdea] = useDraft("tomato_prompt_idea");
   const [target, setTarget] = useState<PromptTarget>("any");
@@ -100,7 +101,7 @@ export default function PromptGeneratorPage() {
 
   // The chat picks this up when it opens (the same way the home page hands over a question).
   function tryInChat() {
-    try { localStorage.setItem("pending_prompt", finalPrompt); } catch { /* storage blocked: the chat opens empty */ }
+    savePendingPrompt(finalPrompt);
     router.push("/tomato-ai");
   }
 

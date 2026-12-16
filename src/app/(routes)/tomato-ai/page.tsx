@@ -2,11 +2,15 @@
 
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePageRouter } from "@/components/PageTransition";
+import { useSearchParams } from "next/navigation";
+import { useTheme } from "next-themes";
+import type { User } from "@supabase/supabase-js";
 import Image from "next/image";
 import Link from "@/components/PageTransitionLink";
 import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase-browser";
 import { authFetch } from "@/lib/auth-fetch";
+import { savePendingPrompt, takePendingPrompt } from "@/lib/pending-prompt";
 import Modal from 'react-modal';
 import TomatoComposer from "@/components/chat/composer/tomato-composer";
 import { MessageActions } from "@/components/chat/message-actions";
@@ -306,6 +310,12 @@ function SuggestionMarquee({ onSelect }: { onSelect: (query: string) => void }) 
   );
 }
 
+function ChatPromptQuery({ onChange }: { onChange: (prompt: string) => void }) {
+  const prompt = useSearchParams().get("q")?.trim() ?? "";
+  useEffect(() => onChange(prompt), [onChange, prompt]);
+  return null;
+}
+
 function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [convos, setConvos] = useState<Conversation[]>([]);
@@ -319,9 +329,11 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [conversationSearch, setConversationSearch] = useState('');
   const [hasStartedChat, setHasStartedChat] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDarkMode = resolvedTheme === "dark";
+  const [urlPrompt, setUrlPrompt] = useState<string | null>(null);
   const [accent, setAccent] = useState<AccentId>(DEFAULT_ACCENT);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isAuthChecking, setIsAuthChecking] = useState(true);
   const [showLoginPopup, setShowLoginPopup] = useState(false);
   // Files chosen for the next message (read in the background), and a counter that
@@ -426,7 +438,8 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
   }, [sidebarOpen]);
 
   const router = usePageRouter();
-  const hasTriggeredRef = useRef(false);
+  const checkedStoredPrompt = useRef(false);
+  const handledUrlPrompt = useRef<string | null>(null);
 
   // Once a day: count today for the streak (and award milestone credits), and load how much is left today.
   useEffect(() => {
@@ -447,30 +460,25 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
   }, [user?.id, isAuthChecking]);
 
   useEffect(() => {
-    if (isAuthChecking) return;
+    if (urlPrompt === null || isAuthChecking || loading || attach.busy) return;
     if (!isLoaded || loadedUid !== (user?.id || 'anon')) return;
-    if (hasTriggeredRef.current) return;
-
-    const pendingPrompt = localStorage.getItem('pending_prompt');
-    const urlQuery = new URLSearchParams(window.location.search).get('q');
-    const promptToUse = pendingPrompt || urlQuery;
-
-    if (promptToUse) {
-      hasTriggeredRef.current = true;
-      const isFromUrl = !!urlQuery;
-
-      // Cleanup localStorage and URL
-      if (pendingPrompt) localStorage.removeItem('pending_prompt');
-      if (urlQuery && typeof window !== 'undefined') {
-        const newUrl = new URL(window.location.href);
-        newUrl.searchParams.delete('q');
-        window.history.replaceState({}, '', newUrl.pathname);
-      }
-
-      // Submit immediately
-      submitMessage(promptToUse, isFromUrl);
+    if (urlPrompt) {
+      if (handledUrlPrompt.current === urlPrompt) return;
+      handledUrlPrompt.current = urlPrompt;
+      checkedStoredPrompt.current = true;
+      takePendingPrompt();
+      const url = new URL(window.location.href);
+      url.searchParams.delete("q");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      void submitMessage(urlPrompt, true);
+    } else {
+      handledUrlPrompt.current = null;
+      if (checkedStoredPrompt.current) return;
+      checkedStoredPrompt.current = true;
+      const stored = takePendingPrompt();
+      if (stored) void submitMessage(stored);
     }
-  }, [isAuthChecking, isLoaded, loadedUid, user?.id]);
+  }, [isAuthChecking, isLoaded, loadedUid, user?.id, loading, attach.busy, urlPrompt]);
 
   // Authentication check
   useEffect(() => {
@@ -496,15 +504,6 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Dark mode initialization
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const shouldUseDark = savedTheme !== "light";
-
-    setIsDarkMode(shouldUseDark);
-    document.documentElement.classList.toggle("dark", shouldUseDark);
-  }, []);
-
   // Accent colour: restore the saved choice, and apply it on <html> so portalled
   // menus and dialogs pick it up too. Removed again when leaving the page.
   useEffect(() => {
@@ -519,12 +518,6 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
     document.documentElement.dataset.accent = accent;
     try { localStorage.setItem(ACCENT_STORAGE_KEY, accent); } catch { }
   }, [accent]);
-
-  // Update dark mode
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDarkMode);
-    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
-  }, [isDarkMode]);
 
   // Load conversations from localStorage
   useEffect(() => {
@@ -896,7 +889,7 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
     if (!user) {
       const totalAnonMessages = convos.reduce((acc, c) => acc + c.messages.filter(m => m.role === 'user').length, 0);
       if (totalAnonMessages >= 1) {
-        localStorage.setItem('pending_prompt', text);
+        savePendingPrompt(text);
         setShowLoginPopup(true);
         return;
       }
@@ -1041,7 +1034,7 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
   if (isAuthChecking) {
     return (
       <div
-        className="flex min-h-dvh items-center justify-center bg-[#0b0b0d] text-white"
+        className="flex min-h-dvh items-center justify-center bg-[#faf9f7] dark:bg-[#0b0b0d]"
       >
         {/* `isAuthChecking` starts true, so this is what the server renders
             and what a crawler sees. It therefore carries the page's heading
@@ -1079,6 +1072,7 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
     <div
       className="relative flex h-dvh overflow-clip bg-[#faf9f7] font-inter text-zinc-900 antialiased transition-[background-color,color] duration-700 dark:bg-[#0b0b0d] dark:text-zinc-100"
     >
+      <Suspense fallback={null}><ChatPromptQuery onChange={setUrlPrompt} /></Suspense>
       {/* Accent colour variables (--accent, --accent-soft, …), one block per theme */}
       <style dangerouslySetInnerHTML={{ __html: accentCss() }} />
       {/* Enhanced Custom Styles */}
@@ -1410,13 +1404,12 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
 
       {/* Main Content */}
       <main ref={mainRef} className="flex-1 min-h-0 flex flex-col relative overflow-clip">
-        <div aria-hidden="true" className={`welcome-artwork pointer-events-none absolute inset-0 transition-opacity duration-700 ${showWelcome && !isDarkMode ? 'opacity-100' : 'opacity-0'}`}>
-          {/* Compact WebP, resized to the screen by next/image. Only the artwork for the current theme is fetched with priority. */}
-          <Image src="/art/chatbot-light.webp" alt="" fill sizes="100vw" quality={70} priority={!isDarkMode} className="object-cover object-center" />
-        </div>
-        <div aria-hidden="true" className={`welcome-artwork pointer-events-none absolute inset-0 transition-opacity duration-700 ${showWelcome && isDarkMode ? 'opacity-100' : 'opacity-0'}`}>
-          <Image src="/art/chatbot-dark.webp" alt="" fill sizes="100vw" quality={70} priority={isDarkMode} className="object-cover object-center" />
-        </div>
+        {showWelcome && (
+          <div aria-hidden="true" className="welcome-artwork pointer-events-none absolute inset-0">
+            <Image src="/art/chatbot-light.webp" alt="" fill sizes="100vw" className="object-cover object-center dark:hidden" />
+            <Image src="/art/chatbot-dark.webp" alt="" fill sizes="100vw" className="hidden object-cover object-center dark:block" />
+          </div>
+        )}
         {/* Transparent Navbar — inline, scrolls with content, takes no fixed space */}
         <header ref={headerRef} className={`absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-700 sm:px-8 ${showWelcome ? "bg-transparent" : "bg-[#faf9f7]/92 backdrop-blur-md dark:bg-[#0b0b0d]/92"}`}>
           <div className="flex min-w-0 items-center gap-3">
@@ -1460,13 +1453,13 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
             )}
             <ThemePicker value={accent} onChange={setAccent} />
             <button
-              onClick={() => setIsDarkMode(!isDarkMode)}
+              onClick={() => setTheme(isDarkMode ? "light" : "dark")}
               className="relative flex h-10 w-10 items-center justify-center rounded-xl text-zinc-700 transition-colors duration-500 ease-[ease-in-out] hover:bg-black/10 dark:text-zinc-100 dark:hover:bg-white/10"
               title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
               aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
             >
-              <Sun aria-hidden="true" className={`absolute h-5 w-5 transition-[opacity,rotate,scale] duration-500 ease-[ease-in-out] ${isDarkMode ? 'rotate-0 scale-100 opacity-100' : 'rotate-90 scale-75 opacity-0'}`} />
-              <Moon aria-hidden="true" className={`absolute h-5 w-5 transition-[opacity,rotate,scale] duration-500 ease-[ease-in-out] ${isDarkMode ? '-rotate-90 scale-75 opacity-0' : 'rotate-0 scale-100 opacity-100'}`} />
+              <Sun aria-hidden="true" className="absolute h-5 w-5 rotate-90 scale-75 opacity-0 transition-[opacity,rotate,scale] duration-500 ease-[ease-in-out] dark:rotate-0 dark:scale-100 dark:opacity-100" />
+              <Moon aria-hidden="true" className="absolute h-5 w-5 transition-[opacity,rotate,scale] duration-500 ease-[ease-in-out] dark:-rotate-90 dark:scale-75 dark:opacity-0" />
             </button>
 
             {user ? (

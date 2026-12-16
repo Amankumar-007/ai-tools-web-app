@@ -4,8 +4,8 @@ import "@/components/PageTransition.css";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { MotionProvider } from "@/components/ui/motion-provider";
 import PageTransition from "@/components/PageTransition";
+import CookieConsent from "@/components/CookieConsent";
 import { Toaster } from "sonner";
-import Script from "next/script";
 import JsonLd, { WebSiteStructuredData, OrganizationStructuredData } from "@/components/JsonLd";
 import { SITE_URL } from '@/metadata-utils'
 
@@ -120,7 +120,6 @@ export const metadata: Metadata = {
   },
 };
 
-import LiveTracker from "@/components/LiveTracker";
 import { GrowthBootstrap } from "@/components/growth/growth-bootstrap";
 import ToolLauncher from "@/components/daily-tools/ToolLauncher";
 
@@ -144,24 +143,15 @@ export default function RootLayout({
           enableSystem
         >
           <MotionProvider>
-            <PageTransition>{children}</PageTransition>
+            <PageTransition>
+              <CookieConsent>{children}</CookieConsent>
+            </PageTransition>
             <Toaster position="top-center" richColors />
-            <LiveTracker />
             <GrowthBootstrap />
             <ToolLauncher />
           </MotionProvider>
 
         </ThemeProvider>
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-YDZ0RQNZ2M" strategy="lazyOnload" />
-        <Script id="google-analytics" strategy="lazyOnload">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-
-            gtag('config', 'G-YDZ0RQNZ2M');
-          `}
-        </Script>
       </body>
     </html>
   );

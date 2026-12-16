@@ -56,9 +56,6 @@ export default function AnimatedAiInput() {
         const queryValue = inputValue.trim();
         const query = encodeURIComponent(queryValue);
 
-        // Save to localStorage so it can be restored if user is redirected to login
-        localStorage.setItem('pending_prompt', queryValue);
-
         router.push(`/tomato-ai?q=${query}`);
         setInputValue("");
     };

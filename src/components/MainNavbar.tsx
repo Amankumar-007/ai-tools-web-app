@@ -35,6 +35,7 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
   { href: "/pricing", label: "Pricing" },
 ];
+const PREFETCH_NAV_LINKS = new Set(["/tools", "/ai-tools"]);
 
 const EXPLORE_LINKS = [
   { path: '/tomato-ai', label: 'AI Assistant' },
@@ -118,7 +119,7 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
           <div className="flex items-center justify-between px-6">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2">
-              <Image src="/logo.png" alt="TomatoTool Logo" width={32} height={32} priority className="w-8 h-8" />
+              <Image src="/logo-128.webp" alt="TomatoTool Logo" width={32} height={32} unoptimized loading="eager" className="w-8 h-8" />
               <span className="font-bold tracking-tight bg-gradient-to-r from-[#ff512f] to-[#dd2476] bg-clip-text text-transparent font-[Montserrat] text-lg">
                 tomato<span className="font-light">Tool</span>
               </span>
@@ -166,11 +167,12 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
                   return (
                     <Link
                       key={link.href}
-                      prefetch={false}
+                      prefetch={PREFETCH_NAV_LINKS.has(link.href) ? null : false}
+                      prefetchOnIntent={!PREFETCH_NAV_LINKS.has(link.href)}
                       href={link.href}
                       onClick={closeMobileMenu}
                       aria-current={active ? "page" : undefined}
-                      style={{ "--menu-item-delay": `${155 + index * 28}ms` } as CSSProperties}
+                      style={{ "--menu-item-delay": `${96 + index * 24}ms` } as CSSProperties}
                       className={cn(
                         styles.reveal,
                         "block rounded-xl px-3 py-2 text-xl font-medium tracking-tight transition-colors",
@@ -213,6 +215,7 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
                           return (
                             <Link
                               key={item.path}
+                              prefetchOnIntent
                               prefetch={false}
                               href={item.path}
                               onClick={closeMobileMenu}
@@ -282,7 +285,7 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
           {/* Desktop Logo */}
           <Link href="/" className="flex items-center z-30 group">
             <div className="flex items-center gap-3">
-              <Image src="/logo.png" alt="TomatoTool Logo" width={40} height={40} priority className="w-10 h-10 group-hover:scale-105 transition-transform" />
+              <Image src="/logo-128.webp" alt="TomatoTool Logo" width={40} height={40} unoptimized loading="eager" className="w-10 h-10 group-hover:scale-105 transition-transform" />
               <span className="font-bold tracking-wide bg-gradient-to-r from-[#ff512f] to-[#dd2476] bg-clip-text text-transparent font-[Montserrat] text-2xl">
                 tomato<span className="font-light">Tool</span>
               </span>
@@ -316,7 +319,8 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
                 return (
                   <Link
                     key={link.href}
-                    prefetch={false}
+                    prefetch={PREFETCH_NAV_LINKS.has(link.href) ? null : false}
+                    prefetchOnIntent={!PREFETCH_NAV_LINKS.has(link.href)}
                     href={link.href}
                     onMouseEnter={() => setHoveredHref(link.href)}
                     onClick={(e) => link.href !== "/#categories" && link.href !== "/trending" && link.href !== "/tools" ? onProtectedLink(e, link.href) : undefined}
@@ -398,6 +402,7 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
                       return (
                         <Link
                           key={item.path}
+                          prefetchOnIntent
                           prefetch={false}
                           href={item.path}
                           className={cn(

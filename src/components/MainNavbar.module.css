@@ -4,27 +4,27 @@
 }
 
 .panel[data-state="open"] {
-  animation: expand-menu 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: expand-menu 390ms var(--motion-settle) both;
 }
 
 .panel[data-state="closed"] {
-  animation: collapse-menu 300ms cubic-bezier(0.55, 0, 0.8, 0.4) both;
+  animation: collapse-menu 280ms cubic-bezier(0.5, 0, 0.75, 0.45) both;
 }
 
 .backdrop[data-state="open"] {
-  animation: fade-backdrop 250ms ease-out both;
+  animation: fade-backdrop 270ms var(--motion-settle) both;
 }
 
 .backdrop[data-state="closed"] {
-  animation: hide-backdrop 300ms ease-in both;
+  animation: hide-backdrop 280ms ease-in both;
 }
 
 .panel[data-state="open"] .reveal {
-  animation: reveal-item 240ms ease-out var(--menu-item-delay) both;
+  animation: reveal-item 220ms var(--motion-settle) var(--menu-item-delay) both;
 }
 
 .panel[data-state="open"] .closeIcon {
-  animation: reveal-item 160ms ease-out 80ms both;
+  animation: reveal-item 160ms var(--motion-settle) 45ms both;
 }
 
 .panel[data-state="closed"] .reveal,
@@ -33,11 +33,11 @@
 }
 
 .moreTools {
-  --menu-item-delay: 345ms;
+  --menu-item-delay: 264ms;
 }
 
 .account {
-  --menu-item-delay: 375ms;
+  --menu-item-delay: 288ms;
 }
 
 @keyframes expand-menu {
@@ -61,7 +61,7 @@
 }
 
 @keyframes reveal-item {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 

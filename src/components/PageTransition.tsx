@@ -18,7 +18,7 @@ type Phase = "initial" | "idle" | "covering" | "revealing";
 type ScheduleNavigation = (href: string, navigate: () => void) => boolean;
 
 const NavigationContext = createContext<ScheduleNavigation>(() => false);
-const coverDuration = 380;
+const coverDuration = 360;
 const navigationTimeout = 2400;
 
 export function useScheduleNavigation() {
@@ -44,15 +44,28 @@ export function usePageRouter() {
 
 export default function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const lastPathname = useRef(pathname);
   const [phase, setPhase] = useState<Phase>("initial");
   const overlay = useRef<HTMLDivElement>(null);
+  const pendingNavigation = useRef<(() => void) | null>(null);
   const coverTimer = useRef<number>(undefined);
   const recoveryTimer = useRef<number>(undefined);
 
   const clearTimers = useCallback(() => {
+    pendingNavigation.current = null;
     window.clearTimeout(coverTimer.current);
     window.clearTimeout(recoveryTimer.current);
+  }, []);
+
+  const commitNavigation = useCallback(() => {
+    const navigate = pendingNavigation.current;
+    if (!navigate) return;
+
+    pendingNavigation.current = null;
+    window.clearTimeout(coverTimer.current);
+    recoveryTimer.current = window.setTimeout(() => setPhase("revealing"), navigationTimeout);
+    navigate();
   }, []);
 
   const schedule = useCallback<ScheduleNavigation>((href, navigate) => {
@@ -70,13 +83,14 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     ) return false;
 
     clearTimers();
+    pendingNavigation.current = navigate;
     setPhase("covering");
-    coverTimer.current = window.setTimeout(() => {
-      recoveryTimer.current = window.setTimeout(() => setPhase("revealing"), navigationTimeout);
-      navigate();
-    }, coverDuration);
+    coverTimer.current = window.setTimeout(commitNavigation, coverDuration + 100);
+    if (process.env.NODE_ENV === "production") {
+      router.prefetch(destination.pathname + destination.search);
+    }
     return true;
-  }, [clearTimers]);
+  }, [clearTimers, commitNavigation, router]);
 
   useLayoutEffect(() => {
     if (pathname === lastPathname.current) return;
@@ -104,7 +118,9 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         aria-hidden="true"
         style={{ "--page-cover-duration": `${coverDuration}ms` } as CSSProperties}
         onAnimationEnd={(event) => {
-          if (event.target === event.currentTarget && (phase === "initial" || phase === "revealing")) {
+          if (phase === "covering" && event.animationName === "page-transition-cover") {
+            commitNavigation();
+          } else if (event.target === event.currentTarget && (phase === "initial" || phase === "revealing")) {
             setPhase("idle");
           }
         }}

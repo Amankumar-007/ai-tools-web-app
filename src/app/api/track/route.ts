@@ -1,9 +1,14 @@
-import { NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { recordLiveVisitor } from '@/lib/visitorTracker';
 import { readJsonLimited } from '@/lib/security/body';
+import { analyticsConsentCookie } from '@/lib/analytics-consent';
 
 /** Public page-view ping, rate limited by the middleware. Only the page path is taken from the browser (never an email). */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  if (request.cookies.get(analyticsConsentCookie)?.value !== 'accepted') {
+    return new NextResponse(null, { status: 204 });
+  }
+
   const read = await readJsonLimited<{ path?: unknown }>(request, 2 * 1024);
   if (!read.ok) return NextResponse.json({ success: false }, { status: read.status });
   const body = read.data && typeof read.data === 'object' ? read.data : {};

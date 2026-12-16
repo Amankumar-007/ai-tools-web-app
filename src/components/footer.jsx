@@ -1,6 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
+import { CookieSettingsButton } from "@/components/CookieConsent"
 import Link from "@/components/PageTransitionLink"
 import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from "lucide-react"
 import Image from "next/image"
@@ -44,7 +45,7 @@ function GithubChip() {
   )
 }
 
-export default function Footer() {
+export default function Footer({ className = "" }) {
   const links = [
     { name: "AI Tools", href: "/ai-tools" },
     { name: "Daily Tools", href: "/tools" },
@@ -63,7 +64,7 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="w-full bg-[#02040a] dark:bg-[#e6ebe0] text-white dark:text-black pt-14 pb-10 md:pt-24 md:pb-12 relative overflow-hidden font-sans">
+    <footer className={`w-full bg-[#02040a] dark:bg-[#e6ebe0] text-white dark:text-black pt-14 pb-10 md:pt-24 md:pb-12 relative overflow-hidden font-sans ${className}`}>
       {/* Sharp top border with glow */}
       <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent shadow-[0_0_15px_rgba(99,102,241,0.3)]"></div>
 
@@ -139,10 +140,11 @@ export default function Footer() {
 
         {/* Legal & Status */}
         <div className="pt-8 md:pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-8 text-[10px] font-bold tracking-[0.2em] text-neutral-400 dark:text-neutral-600">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[10px] font-bold tracking-[0.2em] text-neutral-400 md:justify-start dark:text-neutral-600">
             <span>© 2026 TOMATO AI INC.</span>
             <Link href="/privacy" className="hover:text-white dark:hover:text-black transition-colors">PRIVACY</Link>
             <Link href="/terms" className="hover:text-white dark:hover:text-black transition-colors">TERMS</Link>
+            <CookieSettingsButton className="uppercase hover:text-white dark:hover:text-black transition-colors" />
           </div>
 
           <GithubChip />

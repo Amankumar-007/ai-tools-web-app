@@ -4,80 +4,24 @@ import { useState } from "react";
 import { usePageRouter } from "@/components/PageTransition";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
-import { ArrowRight, Search, Zap } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import Image from "next/image";
-
-// AI Models data with custom SVG path generators
-const MODELS = [
-  {
-    id: "gpt-oss-120b",
-    name: "GPT OSS 120B",
-    tags: ["LARGE"],
-    desc: "OPENAI FOUNDATION",
-    iconBg: "bg-[#00A699]/10 text-[#00A699]",
-    logoUrl: "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/openai.svg"
-  },
-  {
-    id: "nemotron-3-ultra",
-    name: "Nemotron 3 Ultra 550B",
-    tags: ["LARGE"],
-    desc: "NVIDIA SUPERCOMPUTER",
-    iconBg: "bg-[#76B900]/10 text-[#76B900]",
-    logoUrl: "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/nvidia.svg"
-  },
-  {
-    id: "gemma-4-31b",
-    name: "Gemma 4 31B IT",
-    tags: ["BALANCED"],
-    desc: "GOOGLE DEEPMIND",
-    iconBg: "bg-[#4285F4]/10 text-[#4285F4]",
-    logoUrl: "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/gemma-color.svg"
-  },
-  {
-    id: "llama-3-3",
-    name: "Llama 3.3 70B Instruct",
-    tags: ["BALANCED"],
-    desc: "META AI OPEN SOURCE",
-    iconBg: "bg-[#0467F1]/10 text-[#0467F1]",
-    logoUrl: "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/meta-color.svg"
-  },
-  {
-    id: "cohere-north-mini",
-    name: "Cohere North Mini Code",
-    tags: ["CODE"],
-    desc: "COHERE ENTERPRISE",
-    iconBg: "bg-white/10 text-white",
-    logoUrl: "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/cohere-color.svg"
-  },
-  {
-    id: "qwen-3-coder",
-    name: "Qwen 3 Coder",
-    tags: ["CODE"],
-    desc: "ALIBABA GROUP",
-    iconBg: "bg-[#FF6A00]/10 text-[#FF6A00]",
-    logoUrl: "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg"
-  }
-];
 
 export default function VeniceSection() {
   const router = usePageRouter();
   const [query, setQuery] = useState("");
-  const [hoveredModel, setHoveredModel] = useState<string | null>(null);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const queryValue = query.trim();
     if (queryValue) {
-      localStorage.setItem('pending_prompt', queryValue);
       router.push(`/tomato-ai?q=${encodeURIComponent(queryValue)}`);
     }
   };
 
   return (
     <section className="relative w-full py-10 px-4 sm:py-20 sm:px-6 md:px-12  duration-500 overflow-hidden rounded-3xl sm:rounded-[2.5rem] my-4 border border-slate-200/50 dark:border-white/5">
-      {/* Decorative ambient glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] h-[30vw] bg-blue-500/5 dark:bg-blue-500/5 rounded-full blur-[160px] pointer-events-none" />
-
+      <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 h-[30vw] w-[70vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500/5 blur-[160px] dark:hidden" />
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center relative z-10">
 
         {/* ===================== LEFT: CONTENT & INPUT ===================== */}
@@ -149,7 +93,6 @@ export default function VeniceSection() {
             className="object-cover transition-transform duration-1000 group-hover:scale-105"
             // Far below the fold: loaded lazily, so it no longer competes with the stylesheet on first paint.
             sizes="(max-width: 1024px) 92vw, 45vw"
-            quality={70}
           />
 
           {/* Inner border */}

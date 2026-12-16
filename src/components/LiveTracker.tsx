@@ -2,15 +2,19 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { readAnalyticsConsent } from '@/lib/analytics-consent';
 
 export default function LiveTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Private pages (the admin area) set this flag: their address must never leave the browser.
-    if ((window as unknown as { __tomatoPrivate?: boolean }).__tomatoPrivate) return;
     const pingTracker = () => {
-      if (document.visibilityState !== 'visible') return;
+      // Private pages set this flag before analytics can send their address.
+      if (
+        (window as unknown as { __tomatoPrivate?: boolean }).__tomatoPrivate ||
+        document.visibilityState !== 'visible' ||
+        readAnalyticsConsent(document.cookie) !== 'accepted'
+      ) return;
       fetch('/api/track', {
         method: 'POST',
         headers: {

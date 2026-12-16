@@ -1,122 +1,28 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import { usePageRouter } from "@/components/PageTransition";
-import { motion } from "framer-motion";
-import { motionReveal } from "@/lib/motion";
 import { ArrowRight, Globe } from "lucide-react";
 import WrapButton from "@/components/ui/wrap-button";
 import Link from "@/components/PageTransitionLink";
-import dynamic from "next/dynamic";
-import Categories from "@/components/Categories";
-import MainNavbar from "@/components/MainNavbar";
 import AnimatedAiInput from "@/components/ui/animated-ai-input";
-import JsonLd, { faqPageStructuredData } from "@/components/JsonLd";
-import { FAQS } from "@/components/FAQSection";
-
-// Dynamic imports for below-the-fold components. SSR is left on (the
-// default) for all of these so their real text content renders into the
-// initial HTML for crawlers/answer engines instead of appearing only after
-// client-side hydration.
-const AIToolsGrid = dynamic(() => import('../components/AIToolsGrid'));
-const ToolMarquee = dynamic(() => import('@/components/ToolMarquee'));
-// Plain links to the Daily Tools: the front page is where search engines look first.
-const DailyToolsSection = dynamic(() => import('@/components/DailyToolsSection'));
-const TestimonialSection = dynamic(() => import('@/components/clean-testimonial').then(mod => mod.TestimonialSection));
-const AgentManager = dynamic(() => import('@/components/AgentManager'));
-const VeniceSection = dynamic(() => import('@/components/VeniceSection'));
-const FAQSection = dynamic(() => import('@/components/FAQSection'));
-const Footer = dynamic(() => import('@/components/footer'));
-
-// Define types for the signed-in user
-interface User {
-  subscription_tier?: string;
-}
+import AIToolsGrid from "@/components/AIToolsGrid";
+import DailyToolsSection from "@/components/DailyToolsSection";
+import AgentManager from "@/components/AgentManager";
+import {
+  HomeCategories,
+  HomeFAQSection,
+  HomeFooter,
+  HomeNavbar,
+  HomeSession,
+  HomeTestimonialSection,
+  HomeToolMarquee,
+  HomeVeniceSection,
+} from "@/components/HomeInteractive";
+import styles from "./Home.module.css";
 
 export default function Home() {
-  const [user, setUser] = useState<User | null>(null);
-  const router = usePageRouter();
-
-  useEffect(() => {
-    // The sign-in library is downloaded after the page is shown, not as part of it.
-    let cancelled = false;
-    void import("@/lib/supabase").then(({ getCurrentUser }) => getCurrentUser()).then((currentUser) => {
-      if (!cancelled) setUser(currentUser);
-    }).catch(() => {});
-    return () => { cancelled = true; };
-  }, []);
-
-
-  const handleProtectedLink = (
-    e: React.MouseEvent<HTMLAnchorElement | HTMLDivElement>,
-    href: string
-  ) => {
-    e.preventDefault();
-    if (!user) {
-      router.push(`/login?redirect=${encodeURIComponent(href)}`);
-    } else {
-      router.push(href);
-    }
-  };
-
-  const handleSignOut = async () => {
-    const { signOut } = await import("@/lib/supabase");
-    await signOut();
-    setUser(null);
-    router.push("/");
-  };
-
-  // Update the sectionVariants object
-  const sectionVariants = {
-    hidden: {
-      opacity: 0,
-      scale: 0.95
-    },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: motionReveal
-    }
-  } as const;
-
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      <JsonLd
-        data={faqPageStructuredData(
-          FAQS.map((faq) => ({ question: faq.question, answer: faq.answer }))
-        )}
-      />
-      {/* Fixed background for whole page matching reference image in light mode */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 -z-10 pointer-events-none dark:hidden transition-colors duration-500"
-        style={{
-          background: `
-            radial-gradient(ellipse 65% 60% at 0% 0%, rgba(59, 130, 246, 0.58) 0%, transparent 68%),
-            radial-gradient(ellipse 55% 55% at 100% 0%, rgba(96, 165, 250, 0.48) 0%, transparent 65%),
-            radial-gradient(ellipse 65% 65% at 100% 70%, rgba(251, 191, 36, 0.65) 0%, transparent 65%),
-            radial-gradient(ellipse 50% 50% at 0% 85%, rgba(244, 114, 182, 0.38) 0%, transparent 60%),
-            radial-gradient(ellipse 65% 55% at 50% 35%, rgba(255, 255, 255, 0.95) 0%, transparent 75%),
-            linear-gradient(180deg, #ecf4fe 0%, #ffffff 35%, #fffdf8 75%, #ffffff 100%)
-          `
-        }}
-      />
-      {/* Dark mode: same look as the Trending page (near-black, dot grid, warm glow at the top) */}
-      <div aria-hidden="true" className="fixed inset-0 -z-10 hidden bg-[#09090b] dark:block pointer-events-none" />
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 hidden h-[760px] dark:block pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(255_255_255/0.05)_1px,transparent_0)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        <div className="absolute -top-48 left-1/2 h-[560px] w-[1000px] max-w-[160vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(249_115_22/0.16),rgb(139_92_246/0.1)_50%,transparent)] blur-2xl" />
-      </div>
-
-      {/* Navbar */}
-      <MainNavbar
-        user={user}
-        onSignOut={handleSignOut}
-        onProtectedLink={handleProtectedLink}
-      />
-
+    <HomeSession className={`relative min-h-screen ${styles.home}`}>
+      <HomeNavbar />
       {/* Hero */}
-      <section className="relative px-4 pb-8 pt-24 sm:px-6 sm:pb-12 sm:pt-28 md:pt-32">
+      <section className={`${styles.ambient} ${styles.hero} relative px-4 pb-8 pt-24 sm:px-6 sm:pb-12 sm:pt-28 md:pt-32`}>
         <div className="mx-auto flex w-full max-w-4xl flex-col items-center text-center">
           <Link
             href="/tools"
@@ -130,7 +36,7 @@ export default function Home() {
           <h1 className="mt-5 text-balance text-[2.45rem] font-bold leading-[1.07] tracking-[-0.03em] sm:mt-6 sm:text-[3.4rem] md:text-[4rem]">
             <span className="bg-gradient-to-b from-neutral-950 to-neutral-700 bg-clip-text text-transparent dark:from-white dark:to-neutral-300">Everything AI.</span>
             <br />
-            <span className="text-neutral-400 dark:text-neutral-500">Without the </span>
+            <span className="text-neutral-400">Without the </span>
             <span className="relative inline-block whitespace-nowrap">
               <span className="font-serif font-normal italic text-neutral-950 dark:text-white">47 open tabs</span>
               {/* hand-drawn strike: the tabs are gone */}
@@ -147,7 +53,7 @@ export default function Home() {
 
           <div className="mt-7">
             <WrapButton href="/ai-tools">
-              <Globe className="animate-spin" />
+              <Globe className="motion-safe:animate-[spin_5s_linear_infinite]" />
               Explore Tools
             </WrapButton>
           </div>
@@ -242,9 +148,15 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-2 sm:py-5">
-        <AIToolsGrid />
-        <ToolMarquee />
-        <DailyToolsSection />
+        <div className={`${styles.ambient} ${styles.directory}`}>
+          <AIToolsGrid />
+        </div>
+        <div className={`${styles.ambient} ${styles.models}`}>
+          <HomeToolMarquee />
+        </div>
+        <div className={`${styles.ambient} ${styles.dailyTools}`}>
+          <DailyToolsSection />
+        </div>
         <div className="hidden sm:flex justify-center" aria-hidden="true">
           <svg width="100" height="50" viewBox="0 0 100 50" fill="none" xmlns="http://www.w3.org/2000/svg" className="fill-black dark:fill-white">
             <path d="M68.6958 5.40679C67.3329 12.7082 68.5287 20.1216 68.5197 27.4583C68.5189 29.5382 68.404 31.6054 68.1147 33.682C67.9844 34.592 69.4111 34.751 69.5414 33.8411C70.5618 26.5016 69.2488 19.104 69.4639 11.7325C69.5218 9.65887 69.7222 7.6012 70.0939 5.56265C70.1638 5.1949 69.831 4.81112 69.4601 4.76976C69.0891 4.72841 68.7689 5.01049 68.6958 5.40679Z" />
@@ -256,61 +168,34 @@ export default function Home() {
         </div>
 
 
-        <motion.div
-          id="categories"
-          variants={sectionVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          className="flex flex-col items-center w-full"
-        >
-          {user ? (
-            <Categories />
-          ) : (
-            <div className="my-8 w-full max-w-xl rounded-3xl border border-black/[0.08] bg-white/70 px-6 py-8 text-center backdrop-blur-md sm:py-10 dark:border-white/[0.07] dark:bg-white/[0.025]">
-              <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">Categories</p>
-              <p className="mt-2 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-white">Browse AI tools by category</p>
-              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Log in to see every category, from writing and video to coding and automation.</p>
-              <Link href="/login?redirect=%2F%23categories" className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] dark:bg-white dark:text-zinc-950">
-                Log in <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          )}
-        </motion.div>
-        {/* <WorkflowSection /> */}
-        {/* Below-the-fold blocks skip layout and paint until they near the screen; their HTML is still sent in full. */}
-        <div className="[content-visibility:auto] [contain-intrinsic-size:auto_2300px]">
-          <VeniceSection />
+        <div id="categories" className={`${styles.ambient} ${styles.categories}`}>
+          <HomeCategories />
         </div>
-        {/* <FeatureStepsDemo /> */}
+        {/* Below-the-fold blocks skip layout and paint until they near the screen; their HTML is still sent in full. */}
+        <div className={`${styles.ambient} ${styles.assistant}`}>
+          <div className="[content-visibility:auto] [contain-intrinsic-size:auto_2300px]">
+            <HomeVeniceSection />
+          </div>
+        </div>
       </main>
 
 
       <main className="w-full">
 
-        <div className="[content-visibility:auto] [contain-intrinsic-size:auto_1000px]">
+        <div className={`${styles.ambient} ${styles.agents} [content-visibility:auto] [contain-intrinsic-size:auto_1000px]`}>
           <AgentManager />
         </div>
-        <section className="w-full bg-neutral-50/50 dark:bg-neutral-900/10 py-8 sm:py-10 border-y border-neutral-100 dark:border-neutral-800/50 [content-visibility:auto] [contain-intrinsic-size:auto_560px]">
-          <TestimonialSection />
+        <section className={`${styles.ambient} ${styles.testimonials} w-full border-y border-neutral-100 bg-neutral-50/50 py-8 sm:py-10 [content-visibility:auto] [contain-intrinsic-size:auto_560px] dark:border-transparent dark:bg-transparent`}>
+          <HomeTestimonialSection />
         </section>
 
-        <div className="[content-visibility:auto] [contain-intrinsic-size:auto_900px]">
-          <FAQSection />
+        <div className={`${styles.ambient} ${styles.faq} [content-visibility:auto] [contain-intrinsic-size:auto_900px]`}>
+          <HomeFAQSection />
         </div>
         <div className="[content-visibility:auto] [contain-intrinsic-size:auto_1100px]">
-          <Footer />
+          <HomeFooter className={styles.footer} />
         </div>
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={motionReveal}
-          className="fixed bottom-6 right-6"
-        >
-          {/* <Chatbot /> */}
-
-        </motion.div>
       </main>
-    </div>
+    </HomeSession>
   );
 }

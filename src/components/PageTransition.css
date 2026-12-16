@@ -15,32 +15,39 @@
 .page-transition[data-phase="covering"] {
   visibility: visible;
   pointer-events: auto;
+}
+
+.page-transition[data-phase="covering"]::before {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 28%);
   animation: page-transition-dim var(--page-cover-duration) ease-out both;
+  content: "";
 }
 
 .page-transition[data-phase="covering"] .page-transition-curtain {
-  animation: page-transition-cover var(--page-cover-duration) cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation: page-transition-cover var(--page-cover-duration) cubic-bezier(0.65, 0.05, 0.24, 1) both;
 }
 
 .page-transition:is([data-phase="initial"], [data-phase="revealing"]) {
-  animation: page-transition-reveal 720ms var(--motion-settle) both;
+  animation: page-transition-reveal 640ms var(--motion-settle) both;
 }
 
 body:has(> .page-transition:is([data-phase="initial"], [data-phase="revealing"])) :is(h1, h1 + p) {
-  animation: page-transition-intro 560ms var(--motion-settle) 90ms both;
+  animation: page-transition-intro 500ms var(--motion-settle) 65ms both;
 }
 
 body:has(> .page-transition:is([data-phase="initial"], [data-phase="revealing"])) h1 + p {
-  animation-delay: 150ms;
+  animation-delay: 115ms;
 }
 
 body:has(> .page-transition:is([data-phase="initial"], [data-phase="revealing"])) [data-page-transition-feature] {
-  animation: page-transition-feature 600ms var(--motion-settle) 110ms both;
+  animation: page-transition-feature 540ms var(--motion-settle) 90ms both;
 }
 
 @keyframes page-transition-dim {
-  from { background-color: transparent; }
-  to { background-color: rgb(0 0 0 / 28%); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes page-transition-cover {
@@ -49,17 +56,17 @@ body:has(> .page-transition:is([data-phase="initial"], [data-phase="revealing"])
 }
 
 @keyframes page-transition-reveal {
-  0%, 12% { opacity: 1; visibility: visible; }
-  65%, 100% { opacity: 0; visibility: hidden; }
+  0%, 7% { opacity: 1; visibility: visible; }
+  58%, 100% { opacity: 0; visibility: hidden; }
 }
 
 @keyframes page-transition-intro {
-  from { clip-path: inset(0 0 100%); translate: 0 0.35em; opacity: 0; }
-  to { clip-path: inset(-0.15em 0); translate: 0 0; opacity: 1; }
+  from { clip-path: inset(0 -0.2em 100%); translate: 0 0.26em; opacity: 0; }
+  to { clip-path: inset(-0.2em); translate: 0 0; opacity: 1; }
 }
 
 @keyframes page-transition-feature {
-  from { opacity: 0; scale: 0.94; }
+  from { opacity: 0; scale: 0.97; }
   to { opacity: 1; scale: 1; }
 }
 

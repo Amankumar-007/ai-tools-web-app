@@ -1,0 +1,179 @@
+.home {
+  isolation: isolate;
+  overflow: clip;
+}
+
+.home::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 60% at 0% 0%, rgb(59 130 246 / 58%), transparent 68%),
+    radial-gradient(ellipse 55% 55% at 100% 0%, rgb(96 165 250 / 48%), transparent 65%),
+    radial-gradient(ellipse 65% 65% at 100% 70%, rgb(251 191 36 / 65%), transparent 65%),
+    radial-gradient(ellipse 50% 50% at 0% 85%, rgb(244 114 182 / 38%), transparent 60%),
+    radial-gradient(ellipse 65% 55% at 50% 35%, rgb(255 255 255 / 95%), transparent 75%),
+    linear-gradient(180deg, #ecf4fe, #fff 35%, #fffdf8 75%, #fff);
+  content: "";
+}
+
+:global(.dark) .home {
+  --peach: rgb(249 115 22 / 17%);
+  --rose: rgb(219 68 136 / 13%);
+  --violet: rgb(139 92 246 / 14%);
+  --blue: rgb(76 116 255 / 15%);
+  --dots: rgb(223 209 255 / 16%);
+  background: #09090b;
+}
+
+:global(.dark) .home::before {
+  content: none;
+}
+
+:global(.dark) :is(.ambient, .footer) {
+  position: relative;
+  isolation: isolate;
+}
+
+.ambient {
+  --glow-x: 50%;
+  --glow-y: 38%;
+  --halo-x: 68%;
+  --halo-y: 32%;
+  --glow-width: 39%;
+  --halo-width: 52%;
+  --glow: var(--peach);
+  --halo: var(--violet);
+}
+
+:global(.dark) .ambient::before,
+:global(.dark) .ambient::after,
+:global(.dark) .footer::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+
+.ambient::before,
+.ambient::after {
+  inset-inline: calc((100% - 100vw) / 2);
+}
+
+.ambient::before {
+  background:
+    radial-gradient(ellipse var(--glow-width) 48% at var(--glow-x) var(--glow-y), var(--glow), transparent),
+    radial-gradient(ellipse var(--halo-width) 54% at var(--halo-x) var(--halo-y), var(--halo), transparent);
+  mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent);
+}
+
+.ambient::after {
+  background-image: radial-gradient(circle, var(--dots) 0.8px, transparent 1.2px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 66% 55% at var(--glow-x) var(--glow-y), #000, transparent 90%);
+}
+
+.hero {
+  --glow-y: 24%;
+}
+
+.hero::before {
+  background:
+    radial-gradient(ellipse 39% 20rem at 50% 18%, var(--peach), transparent 82%),
+    radial-gradient(ellipse 64% 27rem at 50% 27%, var(--violet), transparent);
+  mask-image: linear-gradient(#000 75%, transparent);
+}
+
+.directory {
+  --glow-x: 21%;
+  --glow-y: 32%;
+  --halo-x: 40%;
+  --halo-y: 57%;
+  --glow: var(--violet);
+  --halo: var(--blue);
+}
+
+.models {
+  --glow-x: 78%;
+  --glow-y: 53%;
+  --halo-x: 61%;
+  --halo-y: 37%;
+  --glow: var(--blue);
+}
+
+.dailyTools {
+  --glow-x: 76%;
+  --glow-y: 35%;
+  --halo-x: 56%;
+  --halo-y: 60%;
+  --halo: var(--rose);
+}
+
+.categories {
+  --glow-x: 34%;
+  --glow-y: 46%;
+  --halo-x: 60%;
+  --halo-y: 56%;
+  --glow: var(--rose);
+  scroll-margin-top: 5rem;
+}
+
+.assistant {
+  --glow-x: 83%;
+  --glow-y: 48%;
+  --halo-x: 57%;
+  --halo-y: 55%;
+  --glow: var(--blue);
+}
+
+.agents {
+  --glow-x: 26%;
+  --glow-y: 57%;
+  --halo-x: 57%;
+  --halo-y: 50%;
+  --glow: var(--violet);
+  --halo: var(--blue);
+}
+
+.testimonials {
+  --glow-x: 69%;
+  --glow-y: 48%;
+  --halo-x: 48%;
+  --halo-y: 62%;
+  --halo: var(--rose);
+}
+
+.faq {
+  --glow-x: 19%;
+  --glow-y: 45%;
+  --halo-x: 68%;
+  --halo-y: 64%;
+  --glow: var(--violet);
+  --halo: var(--blue);
+}
+
+.footer::before {
+  background:
+    radial-gradient(ellipse 48% 75% at 18% 12%, rgb(132 80 250 / 19%), transparent),
+    radial-gradient(ellipse 40% 60% at 83% 68%, rgb(242 126 77 / 13%), transparent);
+}
+
+@media (max-width: 639px) {
+  .ambient {
+    --glow-width: 66%;
+    --halo-width: 82%;
+  }
+
+  .ambient::after {
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 82% 53% at var(--glow-x) var(--glow-y), #000, transparent);
+  }
+
+  .hero::before {
+    background:
+      radial-gradient(ellipse 85% 15rem at 50% 24%, var(--peach), transparent),
+      radial-gradient(ellipse 115% 20rem at 50% 32%, var(--violet), transparent);
+  }
+}

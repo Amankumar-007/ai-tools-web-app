@@ -3,6 +3,7 @@ import Link from "@/components/PageTransitionLink";
 import { createPageMetadata, SITE_URL } from "@/metadata-utils";
 import LegalPage, { type LegalSection } from "@/components/LegalPage";
 import JsonLd, { breadcrumbListStructuredData } from "@/components/JsonLd";
+import { CookieSettingsButton } from "@/components/CookieConsent";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Privacy Policy",
@@ -84,17 +85,17 @@ const sections: LegalSection[] = [
     heading: "Cookies and analytics",
     body: (
       <>
-        <p>We use two categories of cookies:</p>
+        <p>We use cookies and similar browser storage for two purposes.</p>
         <ul>
           <li>
-            <strong>Essential cookies</strong> keep you signed in and remember your theme preference. The site cannot
-            function without them.
+            <strong>Essential storage</strong> keeps you signed in and remembers your theme and cookie choices.
           </li>
           <li>
-            <strong>Analytics cookies</strong> from Google Analytics give us aggregate traffic statistics. You can
-            block these in your browser settings or with any standard content blocker without losing functionality.
+            <strong>Optional analytics</strong> include Google Analytics cookies and our live-visitor measurement.
+            These start only if you accept optional analytics.
           </li>
         </ul>
+        <p><CookieSettingsButton className="font-medium underline underline-offset-2" /> lets you change your choice at any time.</p>
       </>
     ),
   },

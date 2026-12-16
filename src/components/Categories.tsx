@@ -20,10 +20,8 @@ const categories = [
 
 export default function Categories() {
   return (
-    <section className="relative w-full py-24 px-6 overflow-hidden" id="categories">
-      {/* Subtle Background Radial Gradient */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-neutral-900/50 via-black to-black -z-10" />
-
+    <section className="relative w-full py-24 px-6 overflow-hidden">
+      <div aria-hidden="true" className="absolute top-0 left-1/2 -z-10 h-full w-full -translate-x-1/2 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-neutral-900/50 via-black to-black dark:hidden" />
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div className="space-y-3">

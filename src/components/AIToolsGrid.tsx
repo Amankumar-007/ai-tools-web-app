@@ -1,10 +1,5 @@
-"use client";
-
-import React from "react";
 import Image from "next/image";
 import Link from "@/components/PageTransitionLink";
-import { motion } from "framer-motion";
-import { motionFade } from "@/lib/motion";
 
 interface Feature {
   title: string;
@@ -17,83 +12,61 @@ const features: Feature[] = [
   {
     title: "summarization",
     bgColor: "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500",
-    imageSrc: "/feature1.png",
+    imageSrc: "/home/feature1.webp",
     link: "/summarization",
   },
   {
     title: "n8n templates",
     bgColor: "bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600",
-    imageSrc: "/feature2.png",
+    imageSrc: "/home/feature2.webp",
     link: "/n8n-templates",
   },
   {
     title: "Roadmap With AI",
     bgColor: "bg-gradient-to-r from-purple-600 via-violet-700 to-indigo-800",
-    imageSrc: "/feature3.png",
+    imageSrc: "/home/feature3.webp",
     link: "/roadmap",
   },
   {
     title: "Score And Fix Your Resume",
     bgColor: "bg-gradient-to-r from-green-400 via-teal-500 to-cyan-600",
-    imageSrc: "/feature-4.png",
+    imageSrc: "/home/feature-4.webp",
     link: "/resume-analyzer",
   },
   {
     title: "Resume Builder",
     bgColor: "bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-700",
-    imageSrc: "/feature5.png",
+    imageSrc: "/home/feature5.webp",
     link: "/tools/resume-builder",
   },
   {
     title: "Optimize prompt",
     bgColor: "bg-gradient-to-r from-red-600 via-pink-600 to-purple-700",
-    imageSrc: "/feature6.png",
+    imageSrc: "/home/feature6.webp",
     link: "/prompt-generator",
   },
 ];
 
-const FeatureCard = ({
-  title,
-  imageSrc,
-  link,
-  bgColor,
-  priority = false,
-}: Feature & { priority?: boolean }) => {
+function FeatureCard({ title, imageSrc, link, bgColor }: Feature) {
   return (
-    <motion.div
-      whileHover={{ scale: 1.03, boxShadow: "0 15px 35px rgba(0,0,0,0.2)" }}
-      transition={motionFade}
-      className={`${bgColor} relative rounded-2xl shadow-lg sm:shadow-xl cursor-pointer group min-h-[128px] sm:min-h-[170px] h-full overflow-hidden`}
+    <Link
+      href={link}
+      className={`${bgColor} group relative flex h-full min-h-[128px] flex-col overflow-hidden rounded-2xl shadow-lg transition-[scale,box-shadow] duration-200 hover:shadow-[0_15px_35px_rgba(0,0,0,0.2)] motion-safe:hover:scale-[1.03] sm:min-h-[170px] sm:shadow-xl`}
     >
-      <Link href={link} className="block h-full w-full" {...(link.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-        {/* Background Image */}
-        <div className="absolute inset-0 scale-95">
-          <Image
-            src={imageSrc}
-            alt=""
-            fill
-            // A faint (15%) decorative texture: low quality and width are invisible here but cut the bytes.
-            // The first card is the largest paint on phones, so it is fetched early instead of lazily.
-            quality={45}
-            priority={priority}
-            className="object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-300"
-            sizes="(max-width: 640px) 60vw, (max-width: 1024px) 40vw, 25vw"
-          />
-        </div>
-
-        {/* Content Overlay */}
-        <div className="relative z-10 p-3.5 sm:p-5 flex flex-col justify-between h-full">
-          <h3 className="text-white font-bold text-[15px] leading-snug first-letter:uppercase sm:text-xl drop-shadow-md">
-            {title}
-          </h3>
-          <span className="mt-3 text-xs sm:text-base font-medium text-white bg-black/25 group-hover:bg-black/35 backdrop-blur-sm px-3 py-1 sm:px-4 sm:py-1.5 rounded-full transition-all duration-200 w-fit">
-            Get Started
-          </span>
-        </div>
-      </Link>
-    </motion.div>
+      <div className="absolute inset-0 scale-95">
+        <Image src={imageSrc} alt="" fill unoptimized className="object-cover opacity-15 transition-opacity duration-300 group-hover:opacity-25" />
+      </div>
+      <div className="relative z-10 flex flex-1 flex-col justify-between p-3.5 sm:p-5">
+        <h3 className="text-[15px] font-bold leading-snug text-white drop-shadow-md first-letter:uppercase sm:text-xl">
+          {title}
+        </h3>
+        <span className="mt-3 w-fit rounded-full bg-black/25 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm transition-colors duration-200 group-hover:bg-black/35 sm:px-4 sm:py-1.5 sm:text-base">
+          Get Started
+        </span>
+      </div>
+    </Link>
   );
-};
+}
 
 export default function FeatureList() {
   return (
@@ -108,8 +81,8 @@ export default function FeatureList() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-          {features.map((feature, index) => (
-            <FeatureCard key={index} {...feature} priority={index === 0} />
+          {features.map((feature) => (
+            <FeatureCard key={feature.link} {...feature} />
           ))}
         </div>
       </div>

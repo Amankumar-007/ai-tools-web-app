@@ -5,8 +5,9 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { motionFade, motionReveal } from "@/lib/motion";
 import { ExternalLink, HelpCircle, Shield, Zap, Cpu, Search, Database, Plus, Minus, Code, FileText, UserPlus } from "lucide-react";
 import Link from "@/components/PageTransitionLink";
+import JsonLd, { faqPageStructuredData } from "@/components/JsonLd";
 
-export const FAQS = [
+const FAQS = [
   {
     question: "Is TomatoAI really free?",
     answer: "Yes, you can use our top-tier AI models directly in your browser without requiring any sign-ups or payments. We want to provide a frictionless experience for everyone.",
@@ -94,7 +95,8 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="relative w-full py-12 px-5 sm:py-16 sm:px-6 md:px-12 bg-white dark:bg-transparent transition-colors duration-500 overflow-hidden">
+    <section className="relative w-full overflow-hidden bg-white px-5 py-12 transition-colors duration-500 sm:px-6 sm:py-16 md:px-12 dark:bg-transparent">
+      <JsonLd data={faqPageStructuredData(FAQS.map(({ question, answer }) => ({ question, answer })))} />
       <div className="max-w-7xl mx-auto">
         
         {/* Header Section */}
