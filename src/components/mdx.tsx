@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import React from "react";
 
 function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import type { CSSProperties } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 

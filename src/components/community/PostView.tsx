@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import { PiArrowLeft, PiSpinnerGap } from 'react-icons/pi'
 import CommunityNavbar from './CommunityNavbar'
 import { authFetch } from '@/lib/auth-fetch'

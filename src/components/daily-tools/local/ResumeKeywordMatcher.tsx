@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import { Check, ClipboardPaste, X } from 'lucide-react'
 
 import { matchKeywords } from '@/lib/daily-tools/resume/keywords'

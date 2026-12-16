@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePageRouter } from '@/components/PageTransition'
 import { ArrowRight, Check, ChevronDown, CreditCard, Loader2, RefreshCcw, Timer, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -35,7 +35,7 @@ const FAQ = [
 const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function PricingClient({ plans, currency, billingReady }: { plans: PlanCard[]; currency: Currency; billingReady: boolean }) {
-  const router = useRouter()
+  const router = usePageRouter()
   const [user, setUser] = useState<User | null>(null)
   const [currentPlan, setCurrentPlan] = useState<PlanId | null>(null)
   const [endsAt, setEndsAt] = useState<number | null>(null)

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { supabase } from "@/lib/supabase-browser";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import { friendlyAuthError } from "@/lib/auth-errors";
@@ -16,7 +16,7 @@ export default function ForgotPassword() {
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-    const router = useRouter();
+    const router = usePageRouter();
 
     const handleSendOtp = async (e: React.FormEvent) => {
         e.preventDefault();

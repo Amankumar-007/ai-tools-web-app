@@ -1,5 +1,5 @@
 import React from "react"
-import Link from "next/link"
+import Link from "@/components/PageTransitionLink"
 import { ArrowRight, Globe } from "lucide-react"
 
 import { cn } from "@/lib/utils"

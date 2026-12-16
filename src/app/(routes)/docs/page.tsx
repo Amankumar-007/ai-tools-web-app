@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import { ArrowLeft, Search, Zap, Shield, Cpu, Code, Clock } from "lucide-react";
 
 export default function DocsPage() {

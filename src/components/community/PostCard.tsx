@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import { PiCaretLeft, PiCaretRight, PiChatCircle, PiDotsThreeBold, PiGlobeHemisphereWest, PiHeart, PiHeartFill, PiLinkSimple, PiPaperPlaneTilt, PiShareFat, PiSpinnerGap, PiTrash, PiX } from 'react-icons/pi'
 import { toast } from 'sonner'
 import { authFetch } from '@/lib/auth-fetch'

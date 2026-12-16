@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/PageTransitionLink';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Clock3 } from 'lucide-react';
 import { agentWorkflows } from '@/app/data/agent-workflows';

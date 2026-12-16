@@ -1,14 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePageRouter } from '@/components/PageTransition'
 import MainNavbar from '@/components/MainNavbar'
 import { getCurrentUser, signOut, type User } from '@/lib/supabase'
 import { supabase } from '@/lib/supabase-browser'
 
 /** The site navbar, wired to the signed-in member. */
 export default function CommunityNavbar() {
-  const router = useRouter()
+  const router = usePageRouter()
   const [user, setUser] = useState<User | null>(null)
   useEffect(() => {
     void getCurrentUser().then(setUser)

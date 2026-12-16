@@ -3,7 +3,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { getCurrentUser, getSession, supabase } from "@/lib/supabase";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 
 type AuthContextType = {
   user: any;
@@ -20,7 +20,7 @@ const AuthContext = createContext<AuthContextType>({
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
+  const router = usePageRouter();
 
   useEffect(() => {
     const fetchUser = async () => {

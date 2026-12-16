@@ -1,0 +1,75 @@
+.panel {
+  --collapsed-menu: inset(0 0 calc(100% - 2.75rem) calc(100% - 2.75rem) round 1.375rem);
+  --expanded-menu: inset(0 round 1.5rem);
+}
+
+.panel[data-state="open"] {
+  animation: expand-menu 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.panel[data-state="closed"] {
+  animation: collapse-menu 300ms cubic-bezier(0.55, 0, 0.8, 0.4) both;
+}
+
+.backdrop[data-state="open"] {
+  animation: fade-backdrop 250ms ease-out both;
+}
+
+.backdrop[data-state="closed"] {
+  animation: hide-backdrop 300ms ease-in both;
+}
+
+.panel[data-state="open"] .reveal {
+  animation: reveal-item 240ms ease-out var(--menu-item-delay) both;
+}
+
+.panel[data-state="open"] .closeIcon {
+  animation: reveal-item 160ms ease-out 80ms both;
+}
+
+.panel[data-state="closed"] .reveal,
+.panel[data-state="closed"] .closeIcon {
+  animation: hide-backdrop 100ms ease-in both;
+}
+
+.moreTools {
+  --menu-item-delay: 345ms;
+}
+
+.account {
+  --menu-item-delay: 375ms;
+}
+
+@keyframes expand-menu {
+  from { clip-path: var(--collapsed-menu); }
+  to { clip-path: var(--expanded-menu); }
+}
+
+@keyframes collapse-menu {
+  from { clip-path: var(--expanded-menu); }
+  to { clip-path: var(--collapsed-menu); }
+}
+
+@keyframes fade-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hide-backdrop {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes reveal-item {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-state],
+  .backdrop[data-state],
+  .panel[data-state] .reveal,
+  .panel[data-state] .closeIcon {
+    animation: none;
+  }
+}

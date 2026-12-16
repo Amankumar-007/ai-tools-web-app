@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePageRouter } from '@/components/PageTransition'
 import { useTheme } from 'next-themes'
 import { CornerDownLeft, Loader2, Search } from 'lucide-react'
 
@@ -38,7 +38,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 export default function LauncherDialog({ onClose }: { onClose: () => void }) {
-  const router = useRouter()
+  const router = usePageRouter()
   const { resolvedTheme, setTheme } = useTheme()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)

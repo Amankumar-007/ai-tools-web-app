@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '@/components/PageTransitionLink';
+import { usePageRouter } from '@/components/PageTransition';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BarChart3, Users, Wrench, Database, Plus, Trash2, Edit3, ExternalLink, Search, Check, X, Shield, Activity, RefreshCw, Eye, ArrowUpRight, Tag, Layers, Globe, Star, CheckCircle2, AlertCircle, LogOut, Lock, Download, Upload, Server, Cpu, Clock, Key, DollarSign, TrendingUp, Compass, Settings, AlertTriangle, ShieldCheck, UserCheck, Laptop, Smartphone, Tablet, ChevronLeft, ChevronRight, Filter, Copy, Zap,
@@ -118,7 +118,7 @@ export default function AdminDashboardClient({
     trendScore: 8500,
   });
 
-  const router = useRouter();
+  const router = usePageRouter();
 
   const showToast = (msg: string) => {
     setToastMessage(msg);

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { getCurrentUser } from "@/lib/supabase";
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
+  const router = usePageRouter();
 
   useEffect(() => {
     const checkAuth = async () => {

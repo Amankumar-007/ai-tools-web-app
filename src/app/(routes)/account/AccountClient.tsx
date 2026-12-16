@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import Link from '@/components/PageTransitionLink'
+import { useSearchParams } from 'next/navigation'
+import { usePageRouter } from '@/components/PageTransition'
 import { Check, Copy, CreditCard, Flame, Gift, Loader2, MessageSquare, Share2, Users, Wrench, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -42,7 +43,7 @@ function Meter({ label, icon, used, limit, credits }: { label: string; icon: Rea
 }
 
 export default function AccountClient() {
-  const router = useRouter()
+  const router = usePageRouter()
   const params = useSearchParams()
   const [user, setUser] = useState<User | null>(null)
   const [summary, setSummary] = useState<GrowthSummary | null>(null)

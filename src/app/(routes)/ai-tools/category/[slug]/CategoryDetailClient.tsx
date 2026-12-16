@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '@/components/PageTransitionLink';
+import { usePageRouter } from '@/components/PageTransition';
 import { motion, AnimatePresence } from 'framer-motion';
 import { motionFade } from "@/lib/motion";
 import {
@@ -71,7 +71,7 @@ export default function CategoryDetailClient({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
 
-  const router = useRouter();
+  const router = usePageRouter();
 
   useEffect(() => {
     getCurrentUser().then(setUser);

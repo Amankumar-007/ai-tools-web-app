@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/cards";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import Markdown from "react-markdown";
 
 interface Props {

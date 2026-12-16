@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/components/PageTransitionLink'
+import { usePageRouter } from '@/components/PageTransition'
 import { useTheme } from 'next-themes'
 import { LayoutGrid, Moon, Plus, Sun, X } from 'lucide-react'
 
@@ -25,7 +25,7 @@ const iconBtn = 'flex h-8 w-8 items-center justify-center rounded-full text-zinc
  */
 export default function ToolTabsBar() {
   const ws = useToolWorkspace()!
-  const router = useRouter()
+  const router = usePageRouter()
   const { resolvedTheme, setTheme } = useTheme()
   const [drag, setDrag] = useState<number | null>(null)
   const strip = useRef<HTMLDivElement>(null)

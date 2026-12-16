@@ -1,0 +1,74 @@
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page-transition-curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+}
+
+.page-transition[data-phase="covering"] {
+  visibility: visible;
+  pointer-events: auto;
+  animation: page-transition-dim var(--page-cover-duration) ease-out both;
+}
+
+.page-transition[data-phase="covering"] .page-transition-curtain {
+  animation: page-transition-cover var(--page-cover-duration) cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.page-transition:is([data-phase="initial"], [data-phase="revealing"]) {
+  animation: page-transition-reveal 720ms var(--motion-settle) both;
+}
+
+body:has(> .page-transition:is([data-phase="initial"], [data-phase="revealing"])) :is(h1, h1 + p) {
+  animation: page-transition-intro 560ms var(--motion-settle) 90ms both;
+}
+
+body:has(> .page-transition:is([data-phase="initial"], [data-phase="revealing"])) h1 + p {
+  animation-delay: 150ms;
+}
+
+body:has(> .page-transition:is([data-phase="initial"], [data-phase="revealing"])) [data-page-transition-feature] {
+  animation: page-transition-feature 600ms var(--motion-settle) 110ms both;
+}
+
+@keyframes page-transition-dim {
+  from { background-color: transparent; }
+  to { background-color: rgb(0 0 0 / 28%); }
+}
+
+@keyframes page-transition-cover {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes page-transition-reveal {
+  0%, 12% { opacity: 1; visibility: visible; }
+  65%, 100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes page-transition-intro {
+  from { clip-path: inset(0 0 100%); translate: 0 0.35em; opacity: 0; }
+  to { clip-path: inset(-0.15em 0); translate: 0 0; opacity: 1; }
+}
+
+@keyframes page-transition-feature {
+  from { opacity: 0; scale: 0.94; }
+  to { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    display: none;
+  }
+
+  body:has(> .page-transition:is([data-phase="initial"], [data-phase="revealing"])) :is(h1, h1 + p, [data-page-transition-feature]) {
+    animation: none;
+  }
+}

@@ -1,8 +1,9 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import Link from '@/components/PageTransitionLink';
+import { useSearchParams } from 'next/navigation';
+import { usePageRouter } from '@/components/PageTransition';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, LayoutGrid, List, Plus, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import { ALL_CATEGORIES } from '@/lib/categories';
 import { getToolsForCategory } from '@/lib/categoryTools';
@@ -109,7 +110,7 @@ export default function AIToolsDirectoryClient({ initialTools, initialFeatured =
   popular?: Array<{ label: string; href: string }>;
   totalCount?: number;
 }) {
-  const router = useRouter();
+  const router = usePageRouter();
   const searchRef = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<User | null>(null);
   const [search, setSearch] = useState('');

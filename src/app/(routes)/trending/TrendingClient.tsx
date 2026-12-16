@@ -12,8 +12,8 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '@/components/PageTransitionLink';
+import { usePageRouter } from '@/components/PageTransition';
 import React, { useEffect, useMemo, useState } from 'react';
 import MainNavbar from '@/components/MainNavbar';
 import { gradientText, HeroPill, PageBackdrop, pageShell, SectionHeading, surface } from '@/components/ui/page-chrome';
@@ -82,7 +82,7 @@ function formatCount(n: number): string {
 export default function TrendingClient({ initialTools, initialNews, initialRepos, totalRepoCount, lastUpdated }: TrendingClientProps) {
   const [activeFilter, setActiveFilter] = useState('All');
   const [user, setUser] = useState<User | null>(null);
-  const router = useRouter();
+  const router = usePageRouter();
 
   useEffect(() => { getCurrentUser().then(setUser); }, []);
 

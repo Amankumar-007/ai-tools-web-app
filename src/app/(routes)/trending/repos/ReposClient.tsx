@@ -1,8 +1,8 @@
 "use client";
 
 import { Star, GitFork, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '@/components/PageTransitionLink';
+import { usePageRouter } from '@/components/PageTransition';
 import React, { useMemo, useState, useEffect } from 'react';
 import MainNavbar from '@/components/MainNavbar';
 import { getCurrentUser, signOut, User } from "@/lib/supabase";
@@ -36,7 +36,7 @@ export default function ReposClient({ repos, lastUpdated }: ReposClientProps) {
   // Local date and time are only known in the browser: render them after the page is live (avoids a server/browser mismatch).
   const [updated, setUpdated] = useState(lastUpdated.slice(0, 10));
   useEffect(() => { setUpdated(new Date(lastUpdated).toLocaleString()); }, [lastUpdated]);
-  const router = useRouter();
+  const router = usePageRouter();
 
   useEffect(() => {
     const fetchUser = async () => {

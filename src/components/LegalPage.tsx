@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import { ArrowLeft } from "lucide-react";
 
 export interface LegalSection {

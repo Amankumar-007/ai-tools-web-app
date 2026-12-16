@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/PageTransitionLink"
 import Modal from "react-modal"
 import { Gift, X, Zap } from "lucide-react"
 

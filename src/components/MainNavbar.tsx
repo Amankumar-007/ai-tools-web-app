@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { m, LazyMotion, AnimatePresence, useReducedMotion } from "framer-motion";
+import * as Dialog from "@radix-ui/react-dialog";
 import { motionFade, motionReveal, motionSpring } from "@/lib/motion";
 import ThemeToggleButton from "@/components/ui/theme-toggle-button";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import Image from "next/image";
 import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import styles from "./MainNavbar.module.css";
 
 // The animation engine is fetched after the page is shown (see lib/motion-features.ts), not as part of the first download.
 const loadMotionFeatures = () => import("@/lib/motion-features").then((mod) => mod.default);
@@ -50,7 +52,7 @@ const EXPLORE_LINKS = [
 
 export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNavbarProps) {
   const reducedMotion = useReducedMotion();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
@@ -59,23 +61,22 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 60);
-      if (drawerOpen) setDrawerOpen(false);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [drawerOpen]);
+  }, []);
 
-  // Lock body scroll when drawer is open
   useEffect(() => {
-    if (drawerOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [drawerOpen]);
+    const desktop = window.matchMedia("(min-width: 1180px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileMenuOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
 
-  const closeDrawer = () => setDrawerOpen(false);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
 
   const isLinkActive = (href: string) => {
     if (!pathname) return false;
@@ -107,180 +108,168 @@ export default function MainNavbar({ user, onSignOut, onProtectedLink }: MainNav
   return (
     <LazyMotion features={loadMotionFeatures}>
     <>
-      {/* Below 1180px the full menu does not fit (its pill ran over the logo and the sign-in buttons): use the drawer. */}
-      {/* ===================== MOBILE TOP BAR ===================== */}
-      <header className={`min-[1180px]:hidden fixed left-0 right-0 z-50 transition-all duration-300 
-        ${isScrolled
-          ? 'top-0 bg-white/80 dark:bg-[#0A0A0A]/80 backdrop-blur-md py-3 shadow-xs border-b border-black/5 dark:border-white/5'
-          : 'top-0 bg-transparent py-4'
-        }`}
-      >
-        <div className="flex items-center justify-between px-6">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2" onClick={closeDrawer}>
-            <Image src="/logo.png" alt="TomatoTool Logo" width={32} height={32} priority className="w-8 h-8" />
-            <span className="font-bold tracking-tight bg-gradient-to-r from-[#ff512f] to-[#dd2476] bg-clip-text text-transparent font-[Montserrat] text-lg">
-              tomato<span className="font-light">Tool</span>
-            </span>
-          </Link>
+      <Dialog.Root open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <header className={`min-[1180px]:hidden fixed left-0 right-0 z-50 transition-all duration-300
+          ${isScrolled
+            ? 'top-0 bg-white/80 dark:bg-[#0A0A0A]/80 backdrop-blur-md py-3 shadow-xs border-b border-black/5 dark:border-white/5'
+            : 'top-0 bg-transparent py-4'
+          }`}
+        >
+          <div className="flex items-center justify-between px-6">
+            {/* Logo */}
+            <Link href="/" className="flex items-center gap-2">
+              <Image src="/logo.png" alt="TomatoTool Logo" width={32} height={32} priority className="w-8 h-8" />
+              <span className="font-bold tracking-tight bg-gradient-to-r from-[#ff512f] to-[#dd2476] bg-clip-text text-transparent font-[Montserrat] text-lg">
+                tomato<span className="font-light">Tool</span>
+              </span>
+            </Link>
 
-          {/* Right: Theme + Hamburger (2-line minimal icon) */}
-          <div className="flex items-center gap-3">
-            <ThemeToggleButton variant="circle-blur" start="top-right" />
-            <button
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open menu"
-              className="w-10 h-10 flex flex-col justify-center items-end gap-1.5 px-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
-            >
-              <span className="w-6 h-0.5 bg-slate-800 dark:bg-slate-200 rounded-full" />
-              <span className="w-4 h-0.5 bg-slate-800 dark:bg-slate-200 rounded-full" />
-            </button>
+            <div className="flex items-center gap-3">
+              <ThemeToggleButton variant="circle-blur" start="top-right" />
+              <Dialog.Trigger
+                aria-label="Open menu"
+                className="size-11 flex items-center justify-center gap-1 rounded-full bg-white text-slate-900 shadow-sm ring-1 ring-black/5 transition-colors hover:bg-slate-100 dark:bg-[#171717] dark:text-white dark:ring-white/10 dark:hover:bg-[#222]"
+              >
+                <span aria-hidden className="size-1 rounded-full bg-current" />
+                <span aria-hidden className="size-1 rounded-full bg-current" />
+              </Dialog.Trigger>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* ===================== MOBILE DRAWER ===================== */}
-      <AnimatePresence>
-        {drawerOpen && (
-          <>
-            {/* Backdrop */}
-            <m.div
-              key="backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={motionFade}
-              className="min-[1180px]:hidden fixed inset-0 z-[60] bg-black/40"
-              onClick={closeDrawer}
-            />
-
-            <m.div
-              key="drawer"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={motionReveal}
-              className="min-[1180px]:hidden fixed top-0 right-0 bottom-0 z-[70] w-[85vw] max-w-sm bg-white dark:bg-[#070708] flex flex-col"
-            >
-              <div className="flex items-center justify-between px-8 pt-8 pb-4">
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-600">
-                  Navigation
+        <Dialog.Portal>
+          <Dialog.Overlay className={cn(styles.backdrop, "min-[1180px]:hidden fixed inset-0 z-[60] bg-black/45")} />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className={cn(
+              styles.panel,
+              "min-[1180px]:hidden fixed right-6 z-[70] flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-3rem)] max-w-sm flex-col overflow-hidden rounded-3xl bg-white dark:bg-[#171717]",
+              isScrolled ? "top-3" : "top-4"
+            )}
+          >
+            <Dialog.Title className="sr-only">Navigation</Dialog.Title>
+            <div className="flex h-11 shrink-0 justify-end">
+              <Dialog.Close
+                aria-label="Close menu"
+                className="flex size-11 items-center justify-center rounded-full focus-visible:outline-offset-[-3px]"
+              >
+                <span className={cn(styles.closeIcon, "flex size-8 items-center justify-center rounded-full bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300")}>
+                  <X aria-hidden className="size-4" />
                 </span>
+              </Dialog.Close>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3">
+              <nav aria-label="Mobile navigation" className="flex flex-col">
+                {NAV_LINKS.map((link, index) => {
+                  const active = isLinkActive(link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      prefetch={false}
+                      href={link.href}
+                      onClick={closeMobileMenu}
+                      aria-current={active ? "page" : undefined}
+                      style={{ "--menu-item-delay": `${155 + index * 28}ms` } as CSSProperties}
+                      className={cn(
+                        styles.reveal,
+                        "block rounded-xl px-3 py-2 text-xl font-medium tracking-tight transition-colors",
+                        active
+                          ? "bg-orange-500/10 text-orange-800 dark:text-orange-300"
+                          : "text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-white/5"
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className={cn(styles.reveal, styles.moreTools, "mt-2 border-t border-slate-100 pt-2 dark:border-white/10")}>
                 <button
-                  onClick={closeDrawer}
-                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+                  type="button"
+                  onClick={() => setExploreOpen((open) => !open)}
+                  aria-expanded={exploreOpen}
+                  className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
                 >
-                  <X className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                  <span>More tools</span>
+                  <m.span animate={{ rotate: exploreOpen ? 180 : 0 }} transition={reducedMotion ? { duration: 0 } : motionSpring}>
+                    <ChevronDown className="w-4 h-4" />
+                  </m.span>
                 </button>
+
+                <AnimatePresence>
+                  {exploreOpen && (
+                    <m.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={reducedMotion ? { duration: 0 } : { ...motionReveal, opacity: motionFade }}
+                      className="overflow-hidden"
+                    >
+                      <div className="grid gap-1 px-3 pb-2">
+                        {EXPLORE_LINKS.map((item) => {
+                          const itemActive = pathname === item.path || (pathname && pathname.startsWith(item.path + "/"));
+                          return (
+                            <Link
+                              key={item.path}
+                              prefetch={false}
+                              href={item.path}
+                              onClick={closeMobileMenu}
+                              aria-current={itemActive ? "page" : undefined}
+                              className={cn(
+                                "block py-2 text-base transition-colors",
+                                itemActive
+                                  ? "font-medium text-orange-800 dark:text-orange-300"
+                                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-light"
+                              )}
+                            >
+                              {item.label}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </m.div>
+                  )}
+                </AnimatePresence>
               </div>
+            </div>
 
-              <div className="flex-1 overflow-y-auto no-scrollbar px-8 py-4">
-                {/* Main Nav Links */}
-                <nav className="flex flex-col gap-6 mb-8">
-                  {NAV_LINKS.map((link) => {
-                    const active = isLinkActive(link.href);
-                    return (
-                      <Link
-                        key={link.href}
-                        prefetch={false}
-                        href={link.href}
-                        onClick={closeDrawer}
-                        className={cn(
-                          "text-2xl font-light tracking-tight transition-colors block py-1",
-                          active
-                            ? "text-blue-600 dark:text-blue-400 font-normal"
-                            : "text-slate-800 dark:text-slate-100 hover:text-blue-500 dark:hover:text-blue-400"
-                        )}
-                      >
-                        {link.label}
-                      </Link>
-                    );
-                  })}
-                </nav>
-
-                <div className="border-t border-slate-100 dark:border-white/5 pt-6">
+            <div className={cn(styles.reveal, styles.account, "shrink-0 border-t border-slate-100 px-4 py-3 dark:border-white/10")}>
+              {user ? (
+                <div className="flex items-center justify-between">
+                  <Link href="/account" onClick={closeMobileMenu} className="rounded-xl bg-orange-500/10 px-3 py-2.5 text-sm font-semibold text-orange-800 dark:text-orange-300">
+                    {user.subscription_tier} · Account
+                  </Link>
                   <button
-                    onClick={() => setExploreOpen(!exploreOpen)}
-                    className="flex items-center justify-between w-full text-slate-400 dark:text-slate-500 text-sm font-semibold tracking-wider uppercase mb-4"
+                    onClick={() => { closeMobileMenu(); onSignOut(); }}
+                    className="px-3 py-2.5 text-sm font-semibold text-red-600 hover:text-red-700 dark:text-red-400"
                   >
-                    <span>More tools</span>
-                    <m.span animate={{ rotate: exploreOpen ? 180 : 0 }} transition={motionSpring}>
-                      <ChevronDown className="w-4 h-4" />
-                    </m.span>
+                    Logout
                   </button>
-
-                  <AnimatePresence>
-                    {exploreOpen && (
-                      <m.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={reducedMotion ? { duration: 0 } : { ...motionReveal, opacity: motionFade }}
-                        className="overflow-hidden"
-                      >
-                        <div className="grid grid-cols-1 gap-4 py-2">
-                          {EXPLORE_LINKS.map((item) => {
-                            const itemActive = pathname === item.path || (pathname && pathname.startsWith(item.path + "/"));
-                            return (
-                              <Link
-                                key={item.path}
-                                prefetch={false}
-                                href={item.path}
-                                onClick={closeDrawer}
-                                className={cn(
-                                  "text-base transition-colors block py-0.5",
-                                  itemActive
-                                    ? "text-blue-600 dark:text-blue-400 font-medium"
-                                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-light"
-                                )}
-                              >
-                                {item.label}
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </m.div>
-                    )}
-                  </AnimatePresence>
                 </div>
-              </div>
-
-              <div className="px-8 py-8 border-t border-slate-100 dark:border-white/5">
-                {user ? (
-                  <div className="flex items-center justify-between">
-                    <Link href="/account" onClick={closeDrawer} className="text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-md">
-                      {user.subscription_tier} · Account
-                    </Link>
-                    <button
-                      onClick={() => { closeDrawer(); onSignOut(); }}
-                      className="text-xs font-semibold uppercase tracking-wider text-red-500 hover:text-red-600"
-                    >
-                      Logout
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    <Link
-                      href="/login"
-                      onClick={closeDrawer}
-                      className="w-full text-center text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 py-3.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 transition-all"
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      href="/register"
-                      onClick={closeDrawer}
-                      className="w-full text-center text-xs font-bold uppercase tracking-wider text-white py-3.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black hover:opacity-90 transition-all"
-                    >
-                      Sign Up
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </m.div>
-          </>
-        )}
-      </AnimatePresence>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/login"
+                    onClick={closeMobileMenu}
+                    className="rounded-xl border border-slate-200 py-2.5 text-center text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={closeMobileMenu}
+                    className="rounded-xl bg-slate-900 py-2.5 text-center text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-black"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {/* ===================== DESKTOP NAV ===================== */}
       <m.nav

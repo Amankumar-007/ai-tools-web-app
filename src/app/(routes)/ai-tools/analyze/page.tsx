@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { usePageRouter } from '@/components/PageTransition';
+import Link from '@/components/PageTransitionLink';
 import {
   ArrowLeft, RefreshCw, Star, Zap, CheckCircle2, AlertCircle, ShieldCheck, ExternalLink, ArrowUpRight, BarChart3, Clock, Search, Plus, X, Layers, Check, ChevronDown, Info, Cpu, Compass, HelpCircle, Code2, PenTool, GraduationCap, Briefcase, Activity, Flame, Award, Shuffle, AlertTriangle, Target, Bot, BrainCircuit,
 } from 'lucide-react';
@@ -205,7 +206,7 @@ function computeFallbackAnalysis(tools: Tool[]): AnalysisData {
 
 function AnalyzeContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
+  const router = usePageRouter();
   const namesParam = searchParams.get('names');
 
   const [allTools, setAllTools] = useState<Tool[]>([]);

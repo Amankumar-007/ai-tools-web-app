@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowRight, Check, Copy, Download, Lightbulb, Loader2, MessageSquare, RefreshCcw, Zap } from "lucide-react";
@@ -28,7 +28,7 @@ const IDEAS: Record<Mode, string[]> = {
 const keys = <T extends object>(options: T) => Object.keys(options) as Array<keyof T>;
 
 export default function PromptGeneratorPage() {
-  const router = useRouter();
+  const router = usePageRouter();
   const [user, setUser] = useState<any>(null);
   const [mode, setMode] = useState<Mode>("create");
   const [idea, setIdea] = useDraft("tomato_prompt_idea");

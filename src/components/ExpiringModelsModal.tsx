@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { motionPanel, motionReveal } from "@/lib/motion";
-import Link from 'next/link';
+import Link from '@/components/PageTransitionLink';
 
 const expiringModels = [
   {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import { ArrowRight, Search, Zap } from "lucide-react";
@@ -60,7 +60,7 @@ const MODELS = [
 ];
 
 export default function VeniceSection() {
-  const router = useRouter();
+  const router = usePageRouter();
   const [query, setQuery] = useState("");
   const [hoveredModel, setHoveredModel] = useState<string | null>(null);
 

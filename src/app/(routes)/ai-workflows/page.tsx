@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, type CSSProperties } from 'react';
-import Link from 'next/link';
+import Link from '@/components/PageTransitionLink';
 import { ArrowRight, Clock3, Search, X } from 'lucide-react';
 import ToolPageNavbar from '@/components/ToolPageNavbar';
 import {

@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import Link from "next/link"
+import Link from "@/components/PageTransitionLink"
 import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from "lucide-react"
 import Image from "next/image"
 import { NewsletterSignup } from "@/components/growth/newsletter-signup"

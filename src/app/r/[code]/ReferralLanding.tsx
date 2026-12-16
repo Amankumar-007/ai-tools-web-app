@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/PageTransitionLink"
 import { ArrowRight, FileText, Gift, Zap } from "lucide-react"
 
 import { rememberReferral } from "@/lib/growth/client"

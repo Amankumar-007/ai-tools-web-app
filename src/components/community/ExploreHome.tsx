@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import Link from '@/components/PageTransitionLink'
+import { useSearchParams } from 'next/navigation'
+import { usePageRouter } from '@/components/PageTransition'
 import { PiArrowUpRight, PiChatCircleText, PiHash, PiNotePencil, PiPencilSimpleLine, PiRobot, PiShieldCheck, PiSignIn, PiToolbox, PiTrendUp, PiUserCircle, PiX } from 'react-icons/pi'
 import CommunityNavbar from './CommunityNavbar'
 import { authFetch } from '@/lib/auth-fetch'
@@ -156,7 +157,7 @@ function RulesCard() {
 type Sort = 'latest' | 'top'
 
 export default function ExploreHome() {
-  const router = useRouter()
+  const router = usePageRouter()
   const params = useSearchParams()
   const tagParam = params.get('tag')
   const tag = tagParam && /^[\p{L}\p{N}_]{2,40}$/u.test(tagParam) ? tagParam : null

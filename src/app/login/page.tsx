@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useMemo, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { supabase } from "@/lib/supabase-browser";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import { toast } from "sonner";
@@ -23,7 +24,7 @@ function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const router = usePageRouter();
   const searchParams = useSearchParams();
 
   // Detect errors from Google Login redirect

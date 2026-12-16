@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useMemo, FormEvent, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { signUp } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase-browser";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import { toast } from "sonner";
@@ -21,7 +22,7 @@ function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
-  const router = useRouter();
+  const router = usePageRouter();
   const searchParams = useSearchParams();
 
   // Detect errors from Google Login redirect

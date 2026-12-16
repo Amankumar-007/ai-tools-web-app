@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import { supabase } from '@/lib/supabase-browser'
 
 /** Shared look for the Explore pages: one card style, one accent, quiet borders. */

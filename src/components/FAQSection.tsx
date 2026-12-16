@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { motionFade, motionReveal } from "@/lib/motion";
 import { ExternalLink, HelpCircle, Shield, Zap, Cpu, Search, Database, Plus, Minus, Code, FileText, UserPlus } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 
 export const FAQS = [
   {

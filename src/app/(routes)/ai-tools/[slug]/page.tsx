@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import { notFound } from 'next/navigation'
 import {
   ArrowLeft, ArrowUpRight, CheckCircle2, XCircle, HelpCircle, Cog, Wallet, Globe, Tag, Layers, Zap,

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import { usePathname } from "next/navigation";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { AiToolError } from "@/lib/ai-tool-request";

@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import QRCode from 'qrcode'
 import { Download, Link2, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'

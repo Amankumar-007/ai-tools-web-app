@@ -1,9 +1,9 @@
 "use client";
 
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase-browser";
 import { authFetch } from "@/lib/auth-fetch";
@@ -206,7 +206,7 @@ function ModelSelectionModal({ isOpen, onClose, selectedModel, onSelectModel }: 
 
 // Login Popup Component
 function LoginPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const router = useRouter();
+  const router = usePageRouter();
 
   return (
     <Modal
@@ -425,7 +425,7 @@ function ChatInterface({ forceChatView = false }: { forceChatView?: boolean }) {
     };
   }, [sidebarOpen]);
 
-  const router = useRouter();
+  const router = usePageRouter();
   const hasTriggeredRef = useRef(false);
 
   // Once a day: count today for the streak (and award milestone credits), and load how much is left today.

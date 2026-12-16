@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/PageTransitionLink';
 import {
   Image as ImageIcon, Video, Mic, Briefcase, Layers, Code, Bot, Zap, Palette, FileText, ArrowUpRight,
 } from 'lucide-react';

@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
+import { usePageRouter } from '@/components/PageTransition'
 
 import ToolBody from '../ToolBody'
 import type { ToolPeer } from '@/lib/daily-tools/categories'
@@ -57,7 +58,7 @@ const slugFrom = (path: string | null) => path?.match(/^\/tools\/([a-z0-9-]+)\/?
 
 export default function ToolWorkspace({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const router = useRouter()
+  const router = usePageRouter()
   const routeSlug = slugFrom(pathname)
   // The tab you clicked, shown as active right away instead of after the page arrives.
   const [pending, setPending] = useState<string | null>(null)

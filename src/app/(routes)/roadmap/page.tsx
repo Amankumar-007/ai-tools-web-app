@@ -2,7 +2,7 @@
 
 import { useTheme } from 'next-themes';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/PageTransitionLink';
 import {
   ReactFlow, useNodesState, useEdgesState, MiniMap, Controls,
   Background, BackgroundVariant, Position,

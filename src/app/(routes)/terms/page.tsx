@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import { createPageMetadata, SITE_URL } from "@/metadata-utils";
 import LegalPage, { type LegalSection } from "@/components/LegalPage";
 import JsonLd, { breadcrumbListStructuredData } from "@/components/JsonLd";

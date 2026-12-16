@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePageRouter } from '@/components/PageTransition'
 import MainNavbar from '@/components/MainNavbar'
 import type { User } from '@/lib/supabase'
 
@@ -10,7 +10,7 @@ import type { User } from '@/lib/supabase'
 // server/client boundary.
 export default function ToolPageNavbar() {
   const [user, setUser] = useState<User | null>(null)
-  const router = useRouter()
+  const router = usePageRouter()
 
   // The sign-in client is downloaded after the page is shown, not as part of the first load.
   useEffect(() => {

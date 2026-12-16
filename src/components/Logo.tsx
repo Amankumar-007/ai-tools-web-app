@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/PageTransitionLink';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { motionSpring } from "@/lib/motion";

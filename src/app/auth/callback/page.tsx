@@ -1,8 +1,9 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "@/components/PageTransitionLink";
+import { useSearchParams } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { supabase } from "@/lib/supabase";
 import { friendlyAuthError } from "@/lib/auth-errors";
 import { safeRedirectPath } from "@/lib/security/redirect";
@@ -22,7 +23,7 @@ function problemInAddress(): string | null {
 }
 
 function Callback() {
-  const router = useRouter();
+  const router = usePageRouter();
   const searchParams = useSearchParams();
   const [problem, setProblem] = useState<string | null>(null);
 

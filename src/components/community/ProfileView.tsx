@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/components/PageTransitionLink'
+import { usePageRouter } from '@/components/PageTransition'
 import { PiArrowLeft, PiCalendarBlank, PiGridFour, PiHeartFill, PiPencilSimple, PiRows, PiSpinnerGap } from 'react-icons/pi'
 import CommunityNavbar from './CommunityNavbar'
 import { authFetch } from '@/lib/auth-fetch'
@@ -36,7 +36,7 @@ function Grid({ uid }: { uid: string }) {
 }
 
 export default function ProfileView({ uid: wanted }: { uid: string | 'me' }) {
-  const router = useRouter()
+  const router = usePageRouter()
   const { uid: sessionUid, ready } = useSessionUid()
   const [me, setMe] = useMyProfile(sessionUid)
   const [other, setOther] = useState<PublicProfile | null>(null)

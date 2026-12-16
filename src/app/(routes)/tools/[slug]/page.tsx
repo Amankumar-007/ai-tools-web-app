@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight, Check, ChevronDown, ChevronRight } from 'lucide-react'
 

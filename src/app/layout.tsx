@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "@/components/PageTransition.css";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { MotionProvider } from "@/components/ui/motion-provider";
+import PageTransition from "@/components/PageTransition";
 import { Toaster } from "sonner";
 import Script from "next/script";
 import JsonLd, { WebSiteStructuredData, OrganizationStructuredData } from "@/components/JsonLd";
@@ -142,7 +144,7 @@ export default function RootLayout({
           enableSystem
         >
           <MotionProvider>
-            {children}
+            <PageTransition>{children}</PageTransition>
             <Toaster position="top-center" richColors />
             <LiveTracker />
             <GrowthBootstrap />

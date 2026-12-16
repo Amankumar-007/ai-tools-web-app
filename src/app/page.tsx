@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { motion } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import { ArrowRight, Globe } from "lucide-react";
 import WrapButton from "@/components/ui/wrap-button";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import dynamic from "next/dynamic";
 import Categories from "@/components/Categories";
 import MainNavbar from "@/components/MainNavbar";
@@ -35,7 +35,7 @@ interface User {
 
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
-  const router = useRouter();
+  const router = usePageRouter();
 
   useEffect(() => {
     // The sign-in library is downloaded after the page is shown, not as part of it.
@@ -153,7 +153,7 @@ export default function Home() {
           </div>
 
           {/* Ask box */}
-          <div className="mt-8 w-full max-w-3xl sm:mt-10">
+          <div data-page-transition-feature className="mt-8 w-full max-w-3xl sm:mt-10">
             <AnimatedAiInput />
           </div>
 

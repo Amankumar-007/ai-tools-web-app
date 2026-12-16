@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/components/PageTransitionLink'
+import { usePageRouter } from '@/components/PageTransition'
 import { ChevronLeft, ChevronRight, Download, Loader2, Printer, Send, Share2, Trash2, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -71,7 +71,7 @@ function FieldInput({ field, value, onChange }: { field: FieldDef; value: string
 
 export default function AiToolRunner({ slug, peers }: { slug: string; peers: ToolPeer[] }) {
   const spec = AI_SPECS[slug]
-  const router = useRouter()
+  const router = usePageRouter()
   const [values, setValues] = useState<Values>(() => defaultValues(spec))
   const [language, setLanguage] = useState(DEFAULT_LANGUAGE)
   const [versions, setVersions] = useState<string[]>([])

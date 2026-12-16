@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/components/PageTransition";
 import { motion, AnimatePresence } from "framer-motion";
 import { motionReveal } from "@/lib/motion";
 import { ArrowUp } from "lucide-react";
@@ -39,7 +39,7 @@ export default function AnimatedAiInput() {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [inputValue, setInputValue] = useState("");
     const inputRef = useRef<HTMLInputElement>(null);
-    const router = useRouter();
+    const router = usePageRouter();
 
     useEffect(() => {
         const interval = setInterval(() => {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 import type { CSSProperties } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, FileText, Mail, Monitor, Search, ShieldCheck, Workflow, Zap,
@@ -86,7 +86,7 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <nav className={`${surface} p-3 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.25)] dark:shadow-none`} aria-labelledby="start-title">
+          <nav data-page-transition-feature className={`${surface} p-3 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.25)] dark:shadow-none`} aria-labelledby="start-title">
             <h2 id="start-title" className="px-3 pb-2 pt-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">What do you want to do?</h2>
             <ul>
               {entryPoints.map(({ href, title, detail, icon: Icon, color }) => (

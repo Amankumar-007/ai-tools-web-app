@@ -3,11 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import MainNavbar from '@/components/MainNavbar';
 import { getCurrentUser, signOut, User } from "@/lib/supabase";
-import { useRouter } from 'next/navigation';
+import { usePageRouter } from '@/components/PageTransition';
 
 export default function TrendingLoading() {
   const [user, setUser] = useState<User | null>(null);
-  const router = useRouter();
+  const router = usePageRouter();
 
   useEffect(() => {
     const fetchUser = async () => {

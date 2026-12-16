@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
+import Link from "@/components/PageTransitionLink";
 
 export default function Navbar() {
   return (

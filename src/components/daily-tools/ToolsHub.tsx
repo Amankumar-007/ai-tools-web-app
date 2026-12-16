@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import Link from 'next/link'
+import Link from '@/components/PageTransitionLink'
 import { ArrowUpRight, LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react'
 
 import { CATEGORY_BLURB, CATEGORY_ORDER, slugCat, type HubTool, type ToolCategory, type ToolKind } from '@/lib/daily-tools/categories'
