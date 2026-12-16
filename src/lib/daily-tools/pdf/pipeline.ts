@@ -25,16 +25,19 @@ export class PdfError extends Error {
 }
 
 export async function openPdf(file: File): Promise<OpenedPdf> {
-  const pdf = await pdfjs();
+  if (file.size > PDF_LIMITS.maxBytes) throw new PdfError('failed', 'This PDF exceeds the 100 MB limit.');
   const data = new Uint8Array(await file.arrayBuffer());
   // A real PDF starts with %PDF within its first kilobyte. Check before handing a random file to the parser.
   const head = new TextDecoder('latin1').decode(data.subarray(0, 1024));
   if (!head.includes('%PDF-')) throw new PdfError('invalid', `"${file.name}" is not a PDF file.`);
+  const pdf = await pdfjs();
+  const task = pdf.getDocument({ data, isEvalSupported: false, verbosity: 0 });
   try {
-    const doc = await pdf.getDocument({ data, isEvalSupported: false, verbosity: 0 }).promise;
-    if (doc.numPages > PDF_LIMITS.maxPages) { await doc.destroy?.(); throw new PdfError('too_many_pages', `This PDF has ${doc.numPages} pages. The limit is ${PDF_LIMITS.maxPages}.`); }
+    const doc = await task.promise;
+    if (doc.numPages > PDF_LIMITS.maxPages) throw new PdfError('too_many_pages', `This PDF has ${doc.numPages} pages. The limit is ${PDF_LIMITS.maxPages}.`);
     return { doc, pageCount: doc.numPages, size: file.size, name: file.name };
   } catch (e) {
+    await task.destroy().catch(() => {});
     if (e instanceof PdfError) throw e;
     const name = (e as { name?: string })?.name;
     if (name === 'PasswordException') throw new PdfError('password', 'This PDF is password-protected. Remove the password first (open it, then print or save it as a new PDF), and try again.');
@@ -58,27 +61,28 @@ export async function extractLayout(opened: OpenedPdf, pages: number[], opts: { 
   return { pages: laid, scanned: looksScanned(laid) };
 }
 
-export interface RenderOptions { scale: number; type: 'image/png' | 'image/jpeg'; quality: number }
+export interface RenderOptions { scale: number; type: 'image/png' | 'image/jpeg'; quality: number; maxPixels?: number }
 
 /** Renders one page to an image. Scale 1 = 72 dpi; the scale is lowered automatically if the page would be enormous. */
-export async function renderPage(opened: OpenedPdf, pageNumber: number, o: RenderOptions): Promise<{ blob: Blob; width: number; height: number }> {
+export async function renderPage(opened: OpenedPdf, pageNumber: number, o: RenderOptions) {
   const page = await opened.doc.getPage(pageNumber);
   let scale = o.scale;
   const base = page.getViewport({ scale: 1 });
-  const maxPixels = 36_000_000;
+  const maxPixels = o.maxPixels ?? 36_000_000;
   if (base.width * base.height * scale * scale > maxPixels) scale = Math.sqrt(maxPixels / (base.width * base.height));
   const viewport = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.floor(viewport.width)); canvas.height = Math.max(1, Math.floor(viewport.height));
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new PdfError('failed', 'Your browser could not create an image surface.');
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); // PDFs are transparent; JPEG would turn that black
-  await page.render({ canvasContext: ctx, canvas, viewport }).promise;
-  const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new PdfError('failed', 'Could not create the image.'))), o.type, o.quality));
-  page.cleanup?.();
-  const out = { blob, width: canvas.width, height: canvas.height };
-  canvas.width = 0; canvas.height = 0; // free the pixels immediately
-  return out;
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new PdfError('failed', 'Your browser could not create an image surface.');
+    await page.render({ canvasContext: ctx, canvas, viewport, background: '#ffffff' }).promise;
+    const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new PdfError('failed', 'Could not create the image.'))), o.type, o.quality));
+    return { blob, width: canvas.width, height: canvas.height, widthPoints: base.width, heightPoints: base.height };
+  } finally {
+    canvas.width = 0; canvas.height = 0;
+    page.cleanup?.();
+  }
 }
 
 export async function closePdf(opened: OpenedPdf | null): Promise<void> {

@@ -9,6 +9,7 @@ export interface FileDropProps {
   multiple?: boolean
   maxBytes: number
   maxFiles?: number
+  disabled?: boolean
   label: string
   hint?: string
   onFiles: (files: File[]) => void
@@ -25,12 +26,13 @@ export function matchesAccept(file: { name: string; type: string }, accept: stri
 }
 
 /** Click-or-drop file box. Everything is validated here (type, size, count) before the tool ever sees a file. */
-export default function FileDrop({ accept, multiple = false, maxBytes, maxFiles = 30, label, hint, onFiles, onReject }: FileDropProps) {
+export default function FileDrop({ accept, multiple = false, maxBytes, maxFiles = 30, disabled = false, label, hint, onFiles, onReject }: FileDropProps) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
 
   const take = useCallback((list: FileList | File[]) => {
+    if (disabled) return
     const all = Array.from(list)
     if (all.length === 0) return
     const wrongType = all.filter((f) => !matchesAccept(f, accept))
@@ -46,16 +48,16 @@ export default function FileDrop({ accept, multiple = false, maxBytes, maxFiles 
     if (problems.length) onReject?.(problems.join(' '))
     if (accepted.length) onFiles(accepted)
     if (input.current) input.current.value = ''
-  }, [accept, maxBytes, maxFiles, multiple, onFiles, onReject])
+  }, [accept, disabled, maxBytes, maxFiles, multiple, onFiles, onReject])
 
   return (
     <div
-      onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+      onDragOver={(e) => { e.preventDefault(); setOver(!disabled) }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files) }}
       className={`rounded-3xl border-2 border-dashed p-8 text-center transition-colors ${over ? 'border-orange-500 bg-orange-500/10' : 'border-zinc-300 bg-white hover:border-orange-500/60 dark:border-zinc-700 dark:bg-zinc-900/50'}`}
     >
-      <input ref={input} id={id} type="file" accept={accept} multiple={multiple} className="sr-only" onChange={(e) => e.target.files && take(e.target.files)} data-testid="file-input" />
+      <input ref={input} id={id} type="file" accept={accept} multiple={multiple} disabled={disabled} className="sr-only" onChange={(e) => e.target.files && take(e.target.files)} data-testid="file-input" />
       <label htmlFor={id} className="flex cursor-pointer flex-col items-center gap-2 focus-within:outline-none">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400"><UploadCloud className="h-6 w-6" aria-hidden /></span>
         <span className="text-base font-medium">{label}</span>

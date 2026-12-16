@@ -76,6 +76,14 @@ export async function mergePdfs(files: Uint8Array[]): Promise<Uint8Array> {
 /** New PDF with the given 1-based pages, in the given order. */
 export async function extractPages(bytes: Uint8Array, pages: number[]): Promise<Uint8Array> {
   const doc = await load(bytes);
+  return copyPages(doc, pages);
+}
+
+async function copyPages(doc: PDFDocument, pages: number[]): Promise<Uint8Array> {
+  if (pages.length === 0 || pages.length > LIMITS.maxPages) throw new Error(`Choose between 1 and ${LIMITS.maxPages} pages.`);
+  if (pages.some((page) => !Number.isInteger(page) || page < 1 || page > doc.getPageCount())) {
+    throw new Error(`Pages must be between 1 and ${doc.getPageCount()}.`);
+  }
   const out = await PDFDocument.create();
   const copied = await out.copyPages(doc, pages.map((p) => p - 1));
   copied.forEach((p) => out.addPage(p));
@@ -90,7 +98,7 @@ export async function splitEvery(bytes: Uint8Array, size: number): Promise<Uint8
   const parts: Uint8Array[] = [];
   for (let start = 0; start < count; start += size) {
     const pages = Array.from({ length: Math.min(size, count - start) }, (_, i) => start + i + 1);
-    parts.push(await extractPages(bytes, pages));
+    parts.push(await copyPages(doc, pages));
   }
   return parts;
 }
@@ -100,7 +108,7 @@ export async function deletePages(bytes: Uint8Array, remove: number[]): Promise<
   const drop = new Set(remove);
   const keep = doc.getPageIndices().filter((i) => !drop.has(i + 1)).map((i) => i + 1);
   if (keep.length === 0) throw new Error('That would delete every page.');
-  return extractPages(bytes, keep);
+  return copyPages(doc, keep);
 }
 
 /** Rotate the given pages (or all when `pages` is null) by a multiple of 90 degrees, clockwise. */

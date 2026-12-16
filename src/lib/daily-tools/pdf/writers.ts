@@ -87,6 +87,21 @@ export function toHtml(pages: PageLayout[], title: string): string {
 // ── Word (.docx) ─────────────────────────────────────────────────────
 
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const OFFICE_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006';
+const DOCX_RELS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+
+function wordPackage(title: string, typeParts: string): JSZip {
+  const zip = new JSZip();
+  const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  zip.file('[Content_Types].xml', `${declaration}
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${typeParts}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
+  zip.file('_rels/.rels', `${declaration}
+<Relationships xmlns="${DOCX_RELS}"><Relationship Id="rId1" Type="${OFFICE_REL}/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
+  zip.file('docProps/core.xml', `${declaration}
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${escapeXml(title)}</dc:title><dc:creator>TomatoAI PDF Converter</dc:creator></cp:coreProperties>`);
+  return zip;
+}
 
 function docxTable(rows: string[][]): string {
   const width = Math.max(...rows.map((r) => r.length));
@@ -115,15 +130,9 @@ export async function toDocx(pages: PageLayout[], opts: { title: string; pageBre
   });
   if (body.length === 0) body.push('<w:p/>');
 
-  const zip = new JSZip();
-  zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
-  zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
+  const zip = wordPackage(opts.title, '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>');
   zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>`);
-  zip.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${escapeXml(opts.title)}</dc:title><dc:creator>TomatoAI PDF Converter</dc:creator></cp:coreProperties>`);
   zip.file('word/numbering.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:numbering xmlns:w="${W_NS}"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`);
   const heading = (n: number, size: number) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/><w:sz w:val="${size}"/></w:rPr></w:style>`;
@@ -131,6 +140,65 @@ export async function toDocx(pages: PageLayout[], opts: { title: string; pageBre
 <w:styles xmlns:w="${W_NS}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${heading(1, 40)}${heading(2, 32)}${heading(3, 26)}<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="60"/><w:ind w:left="720"/></w:pPr></w:style></w:styles>`);
   zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="${W_NS}"><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+}
+
+export interface WordPageImage {
+  pageNumber: number;
+  widthPoints: number;
+  heightPoints: number;
+  png: Uint8Array;
+}
+
+function wordPageSize(widthPoints: number, heightPoints: number) {
+  // Word accepts pages up to 22 inches. Reduce oversized pages proportionally.
+  const scale = Math.min(1, (22 * 72) / Math.max(widthPoints, heightPoints));
+  const width = Math.max(20, Math.round(widthPoints * scale * 20));
+  const height = Math.max(20, Math.round(heightPoints * scale * 20));
+  const orientation = width > height ? ' w:orient="landscape"' : '';
+  const section = `<w:sectPr><w:type w:val="nextPage"/><w:pgSz w:w="${width}" w:h="${height}"${orientation}/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
+  return { section, cx: width * 635, cy: height * 635 };
+}
+
+/** Preserve the PDF's visible layout by anchoring one full-page picture to each Word section. */
+export async function toLayoutDocx(pages: AsyncIterable<WordPageImage> | Iterable<WordPageImage>, title: string): Promise<Uint8Array> {
+  const zip = wordPackage(title, '<Default Extension="png" ContentType="image/png"/>');
+  const relationships: string[] = [];
+  const body: string[] = [];
+  let previous: { drawing: string; section: string } | undefined;
+  let totalBytes = 0;
+  const paragraph = (drawing: string, section = '') =>
+    `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>${section}</w:pPr><w:r>${drawing}</w:r></w:p>`;
+
+  for await (const page of pages) {
+    totalBytes += page.png.byteLength;
+    if (totalBytes > 128 * 1024 * 1024) throw new Error('The Word export is too large for one download. Convert a smaller page range.');
+
+    if (previous) body.push(paragraph(previous.drawing, previous.section));
+    const id = relationships.length + 1;
+    const name = `page-${id}.png`;
+    const label = `PDF page ${page.pageNumber}`;
+    const { section, cx, cy } = wordPageSize(page.widthPoints, page.heightPoints);
+    zip.file(`word/media/${name}`, page.png, { compression: 'STORE' });
+    relationships.push(`<Relationship Id="rId${id}" Type="${OFFICE_REL}/image" Target="media/${name}"/>`);
+
+    // Floating drawings do not expand the paragraph or create a trailing blank page.
+    const drawing = `<w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="0" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">
+<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>
+<wp:extent cx="${cx}" cy="${cy}"/><wp:wrapNone/><wp:docPr id="${id}" name="${label}" descr="${label}"/>
+<a:graphic><a:graphicData uri="${DRAWING}/picture"><pic:pic>
+<pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr><a:picLocks noChangeAspect="1"/></pic:cNvPicPr></pic:nvPicPr>
+<pic:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+</pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing>`;
+    previous = { drawing, section };
+  }
+
+  if (!previous) throw new Error('Select at least one PDF page.');
+  body.push(paragraph(previous.drawing), previous.section);
+  zip.file('word/_rels/document.xml.rels', `<Relationships xmlns="${DOCX_RELS}">${relationships.join('')}</Relationships>`);
+  zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="${W_NS}" xmlns:r="${OFFICE_REL}" xmlns:wp="${DRAWING}/wordprocessingDrawing" xmlns:a="${DRAWING}/main" xmlns:pic="${DRAWING}/picture"><w:body>${body.join('')}</w:body></w:document>`);
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }
 
@@ -175,12 +243,15 @@ function sheetXml(rows: string[][]): string {
 
 export const MAX_SHEETS = 60;
 
-/** One worksheet per page (up to 60), or everything in a single sheet. Best for simple tables: see the page notes. */
+/** One worksheet per text page (up to 60), or everything in a single sheet. */
 export async function toXlsx(pages: PageLayout[], opts: { singleSheet: boolean }): Promise<Uint8Array> {
   const withText = pages.filter((p) => p.lines.length > 0);
+  if (!opts.singleSheet && withText.length > MAX_SHEETS) {
+    throw new Error(`This selection has more than ${MAX_SHEETS} pages with text. Choose a smaller page range or put all pages in one sheet.`);
+  }
   const sheets: Array<{ name: string; rows: string[][] }> = opts.singleSheet
     ? [{ name: 'All pages', rows: withText.flatMap((p, i) => [...(i > 0 ? [[`--- Page ${p.pageNumber} ---`]] : []), ...rowsForPage(p.lines)]) }]
-    : withText.slice(0, MAX_SHEETS).map((p) => ({ name: `Page ${p.pageNumber}`, rows: rowsForPage(p.lines) }));
+    : withText.map((p) => ({ name: `Page ${p.pageNumber}`, rows: rowsForPage(p.lines) }));
   if (sheets.length === 0) sheets.push({ name: 'Sheet1', rows: [[]] });
 
   const zip = new JSZip();

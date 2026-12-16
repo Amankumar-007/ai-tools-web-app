@@ -36,7 +36,12 @@ export default function ImageConverter() {
   }, [])
 
   const clearOutputs = () => { urls.current.forEach((u) => URL.revokeObjectURL(u)); urls.current = []; setItems((cur) => cur.map((it) => ({ id: it.id, file: it.file, status: 'queued' as const }))) }
-  const onFiles = useCallback((files: File[]) => { setError(null); setItems((cur) => [...cur, ...files.map((file) => ({ id: `i${++seq}`, file, status: 'queued' as const }))].slice(0, 50)) }, [])
+  const onFiles = useCallback((files: File[]) => {
+    if (items.length + files.length > 50) { setError('Add up to 50 images at a time. Remove an image to add another.'); return }
+    setError(null)
+    const added = files.map((file) => ({ id: `i${++seq}`, file, status: 'queued' as const }))
+    setItems((cur) => [...cur, ...added])
+  }, [items.length])
 
   async function convert() {
     if (busy || items.length === 0) return
@@ -60,7 +65,7 @@ export default function ImageConverter() {
         if (blob.type !== type) throw new Error(`Your browser cannot save ${EXT[type].toUpperCase()}. Choose JPG or PNG.`)
         const url = URL.createObjectURL(blob); urls.current.push(url)
         next.push({ ...it, status: 'done', out: blob, outName: outputName(it.file.name, type, taken), url, w, h, error: undefined })
-      } catch (e) { next.push({ ...it, status: 'error', error: e instanceof Error ? e.message : 'Could not convert this file.' }) }
+      } catch (e) { next.push({ id: it.id, file: it.file, status: 'error', error: e instanceof Error ? e.message : 'Could not convert this file.' }) }
       await new Promise((r) => setTimeout(r, 0))
     }
     setItems(next); setBusy(null)
@@ -77,8 +82,8 @@ export default function ImageConverter() {
   const before = done.reduce((s, i) => s + i.file.size, 0), after = done.reduce((s, i) => s + (i.out?.size ?? 0), 0)
 
   return (
-    <div className="space-y-6">
-      <FileDrop accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.avif" multiple maxBytes={40 * 1024 * 1024} maxFiles={50} label="Add images to convert or compress" hint="PNG, JPG, WebP, GIF, BMP, SVG, AVIF" onFiles={onFiles} onReject={setError} />
+    <fieldset disabled={busy !== null} className="space-y-6">
+      <FileDrop accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.avif" multiple maxBytes={40 * 1024 * 1024} maxFiles={50} disabled={busy !== null} label="Add images to convert or compress" hint="PNG, JPG, WebP, GIF, BMP, SVG, AVIF" onFiles={onFiles} onReject={setError} />
       {error && <ErrorNote>{error}</ErrorNote>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
@@ -125,6 +130,6 @@ export default function ImageConverter() {
         </Card>
       </div>
       <Note>Your images are converted inside your browser and never uploaded. Animated GIFs become still images. HEIC/HEIF photos from iPhones are not supported by browsers: in the Photos app, share or export them as JPG first.</Note>
-    </div>
+    </fieldset>
   )
 }

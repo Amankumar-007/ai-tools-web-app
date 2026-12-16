@@ -9,8 +9,8 @@ export const GUIDES_FILES: Record<string, ToolGuide> = {
       {
         title: 'Which output should you choose?',
         paragraphs: [
-          'Pick Word (.docx) when you want to edit a report or letter; Excel (.xlsx) when the PDF is mostly tables, such as a statement or a price list; Text or Markdown when you only need the words; HTML for a web page; and Images when you want each page as a PNG or JPG.',
-          'The converter reads where every piece of text sits on the page, then rebuilds headings, paragraphs, bullet lists and tables from those positions. That is why a table comes out as a real table rather than a jumble of numbers.',
+          'For resumes or designed pages, use Word with Preserve PDF layout. Each selected PDF page becomes one Word page with its original appearance embedded as an image. Choose Editable text when you need to rewrite a report or letter.',
+          'Excel works best for simple tables. Use Text or Markdown when you only need the words, HTML for a web page, or Images to get each page as a PNG or JPG.',
         ],
       },
       {
@@ -22,9 +22,9 @@ export const GUIDES_FILES: Record<string, ToolGuide> = {
       {
         title: 'What it cannot do, and what to do instead',
         paragraphs: [
-          'Scanned PDFs are pictures of text, so there is no text to extract and the converter does not do OCR. Use the Images option for scans. Password-protected PDFs cannot be opened until you remove the password. The Word file keeps the content and structure, but not the exact design, fonts or columns, so treat it as an editable starting point and check it before sending it on.',
+          'Preserve PDF layout also works for scanned pages and supports up to 120 selected pages per export. Editable exports need selectable text because the converter does not do OCR. Remove a PDF password before converting.',
         ],
-        list: ['Complex multi-column layouts may need tidying after conversion.', 'Headers and footers that repeat on every page are removed so they do not clutter the text.', 'To shrink a PDF, convert pages to images and then use "Images to PDF" in the PDF Toolkit.'],
+        list: ['Word can repaginate editable text. Choose Preserve PDF layout when page count matters.', 'Text exports can omit repeating headers and footers.', 'To shrink a PDF, export pages as JPGs and then use Images to PDF in the PDF Toolkit.'],
       },
     ],
   },

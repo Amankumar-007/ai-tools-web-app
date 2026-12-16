@@ -3,7 +3,7 @@
 /* Previews of local files and remote thumbnails: next/image cannot optimise blob: or data: URLs. */
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import JSZip from 'jszip'
 import { ArrowDown, ArrowUp, Download, FileText, ImageIcon, Loader2, Trash2 } from 'lucide-react'
 
@@ -29,18 +29,21 @@ async function readPdf(file: File): Promise<PdfFile> {
 
 /** PNG and JPEG go straight in; anything else (WebP, GIF, BMP, SVG) is drawn on a canvas and re-encoded first. */
 async function toPdfImage(file: File): Promise<{ input: ImageInput; url: string }> {
-  const url = URL.createObjectURL(file)
   const bytes = new Uint8Array(await file.arrayBuffer())
   const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
   const isJpg = bytes[0] === 0xff && bytes[1] === 0xd8
-  if (isPng || isJpg) return { input: { bytes, type: isPng ? 'png' : 'jpg' }, url }
+  if (isPng || isJpg) return { input: { bytes, type: isPng ? 'png' : 'jpg' }, url: URL.createObjectURL(file) }
   const img = await loadImage(file); const { w, h } = imageSize(img)
   if (w * h > MAX_PIXELS) throw new Error(`"${file.name}" is too large (${w}×${h}).`)
   const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h
-  const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Your browser could not process the image.')
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0)
-  const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92); canvas.width = 0
-  return { input: { bytes: new Uint8Array(await blob.arrayBuffer()), type: 'jpg' }, url }
+  try {
+    const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Your browser could not process the image.')
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0)
+    const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92)
+    return { input: { bytes: new Uint8Array(await blob.arrayBuffer()), type: 'jpg' }, url: URL.createObjectURL(file) }
+  } finally {
+    canvas.width = 0; canvas.height = 0
+  }
 }
 
 function move<T>(list: T[], from: number, to: number): T[] {
@@ -64,27 +67,50 @@ export default function PdfTools() {
   const [pageSize, setPageSize] = useState<'a4' | 'letter' | 'fit'>('a4')
   const [orientation, setOrientation] = useState<'auto' | 'portrait' | 'landscape'>('auto')
   const [margin, setMargin] = useState(24)
+  const picUrls = useRef(new Set<string>())
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    mounted.current = true
+    const urls = picUrls.current
+    return () => {
+      mounted.current = false
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      urls.clear()
+    }
+  }, [])
 
   const reset = () => { setOut(null); setError(null) }
-  const switchTab = (t: Tab) => { setTab(t); reset(); setPdfs([]); pics.forEach((p) => URL.revokeObjectURL(p.url)); setPics([]); setSpec('') }
+  const removeUrl = (url: string) => { URL.revokeObjectURL(url); picUrls.current.delete(url) }
+  const switchTab = (t: Tab) => { if (t === tab) return; setTab(t); reset(); setPdfs([]); pics.forEach((p) => removeUrl(p.url)); setPics([]); setSpec('') }
 
   const addPdfs = useCallback(async (files: File[]) => {
     reset(); setBusy('Reading your PDFs…')
     try {
+      if (tab === 'merge' && files.length + pdfs.length > LIMITS.maxFiles) throw new Error(`You can merge up to ${LIMITS.maxFiles} PDFs at a time.`)
       const read: PdfFile[] = []
       for (const f of files) read.push(await readPdf(f))
-      setPdfs((cur) => (tab === 'merge' ? [...cur, ...read].slice(0, LIMITS.maxFiles) : read.slice(0, 1)))
+      setPdfs((cur) => (tab === 'merge' ? [...cur, ...read] : read.slice(0, 1)))
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not read that PDF.') } finally { setBusy(null) }
-  }, [tab])
+  }, [tab, pdfs.length])
 
   const addPics = useCallback(async (files: File[]) => {
     reset(); setBusy('Reading your images…')
+    const read: Pic[] = []
     try {
-      const read: Pic[] = []
-      for (const f of files) { const { input, url } = await toPdfImage(f); read.push({ id: uid(), name: f.name, input, url, size: f.size }) }
-      setPics((cur) => [...cur, ...read].slice(0, 100))
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not read that image.') } finally { setBusy(null) }
-  }, [])
+      if (files.length + pics.length > 100) throw new Error('You can add up to 100 images to a PDF.')
+      for (const f of files) {
+        const { input, url } = await toPdfImage(f)
+        if (!mounted.current) { URL.revokeObjectURL(url); return }
+        picUrls.current.add(url)
+        read.push({ id: uid(), name: f.name, input, url, size: f.size })
+      }
+      setPics((cur) => [...cur, ...read])
+    } catch (e) {
+      read.forEach((pic) => removeUrl(pic.url))
+      setError(e instanceof Error ? e.message : 'Could not read that image.')
+    } finally { setBusy(null) }
+  }, [pics.length])
 
   async function run() {
     reset(); setBusy('Working…')
@@ -127,12 +153,12 @@ export default function PdfTools() {
   const ready = tab === 'merge' ? pdfs.length >= 2 : tab === 'images' ? pics.length >= 1 : Boolean(src) && (tab === 'split' ? (splitMode === 'every' || spec.trim() !== '') : spec.trim() !== '')
 
   return (
-    <div className="space-y-6">
+    <fieldset disabled={busy !== null} onChangeCapture={reset} className="min-w-0 space-y-6">
       <Segmented label="What do you want to do?" value={tab} onChange={switchTab} options={[{ value: 'merge', label: 'Merge PDFs' }, { value: 'split', label: 'Split' }, { value: 'pages', label: 'Delete / rotate / reorder' }, { value: 'images', label: 'Images to PDF' }]} />
 
       {tab === 'images'
-        ? <FileDrop accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" multiple maxBytes={40 * 1024 * 1024} maxFiles={100} label="Add images" hint="PNG, JPG, WebP, GIF, BMP" onFiles={(f) => void addPics(f)} onReject={setError} />
-        : (tab === 'merge' || pdfs.length === 0) && <FileDrop accept="application/pdf,.pdf" multiple={tab === 'merge'} maxBytes={PDF_MAX} maxFiles={LIMITS.maxFiles} label={tab === 'merge' ? 'Add PDFs to merge' : 'Choose a PDF'} hint="PDF" onFiles={(f) => void addPdfs(f)} onReject={setError} />}
+        ? <FileDrop accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" multiple maxBytes={40 * 1024 * 1024} maxFiles={100} disabled={busy !== null} label="Add images" hint="PNG, JPG, WebP, GIF, BMP" onFiles={(f) => void addPics(f)} onReject={setError} />
+        : (tab === 'merge' || pdfs.length === 0) && <FileDrop accept="application/pdf,.pdf" multiple={tab === 'merge'} maxBytes={PDF_MAX} maxFiles={LIMITS.maxFiles} disabled={busy !== null} label={tab === 'merge' ? 'Add PDFs to merge' : 'Choose a PDF'} hint="PDF" onFiles={(f) => void addPdfs(f)} onReject={setError} />}
 
       {busy && <p className="flex items-center gap-2 text-sm text-zinc-500"><Loader2 className="h-4 w-4 animate-spin" />{busy}</p>}
       {error && <ErrorNote>{error}</ErrorNote>}
@@ -146,9 +172,9 @@ export default function PdfTools() {
                 <img src={p.url} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{i + 1}. {p.name}</p><p className="text-xs text-zinc-500">{formatBytes(p.size)}</p></div>
                 <div className="flex shrink-0">
-                  <button type="button" aria-label={`Move ${p.name} up`} disabled={i === 0} onClick={() => setPics(move(pics, i, i - 1))} className="rounded-full p-1.5 hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"><ArrowUp className="h-4 w-4" /></button>
-                  <button type="button" aria-label={`Move ${p.name} down`} disabled={i === pics.length - 1} onClick={() => setPics(move(pics, i, i + 1))} className="rounded-full p-1.5 hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"><ArrowDown className="h-4 w-4" /></button>
-                  <button type="button" aria-label={`Remove ${p.name}`} onClick={() => { URL.revokeObjectURL(p.url); setPics(pics.filter((x) => x.id !== p.id)) }} className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-red-600 dark:hover:bg-zinc-800"><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" aria-label={`Move ${p.name} up`} disabled={i === 0} onClick={() => { reset(); setPics(move(pics, i, i - 1)) }} className="rounded-full p-1.5 hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"><ArrowUp className="h-4 w-4" /></button>
+                  <button type="button" aria-label={`Move ${p.name} down`} disabled={i === pics.length - 1} onClick={() => { reset(); setPics(move(pics, i, i + 1)) }} className="rounded-full p-1.5 hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"><ArrowDown className="h-4 w-4" /></button>
+                  <button type="button" aria-label={`Remove ${p.name}`} onClick={() => { reset(); removeUrl(p.url); setPics(pics.filter((x) => x.id !== p.id)) }} className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-red-600 dark:hover:bg-zinc-800"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </li>
             ))}
@@ -168,9 +194,9 @@ export default function PdfTools() {
               <li key={p.id} className="flex items-center gap-3 rounded-2xl border border-zinc-200 p-3 dark:border-zinc-800">
                 <FileText className="h-5 w-5 shrink-0 text-red-500" />
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{i + 1}. {p.name}</p><p className="text-xs text-zinc-500">{p.pages} page{p.pages === 1 ? '' : 's'} · {formatBytes(p.size)}</p></div>
-                <button type="button" aria-label={`Move ${p.name} up`} disabled={i === 0} onClick={() => setPdfs(move(pdfs, i, i - 1))} className="rounded-full p-1.5 hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"><ArrowUp className="h-4 w-4" /></button>
-                <button type="button" aria-label={`Move ${p.name} down`} disabled={i === pdfs.length - 1} onClick={() => setPdfs(move(pdfs, i, i + 1))} className="rounded-full p-1.5 hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"><ArrowDown className="h-4 w-4" /></button>
-                <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setPdfs(pdfs.filter((x) => x.id !== p.id))} className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-red-600 dark:hover:bg-zinc-800"><Trash2 className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Move ${p.name} up`} disabled={i === 0} onClick={() => { reset(); setPdfs(move(pdfs, i, i - 1)) }} className="rounded-full p-1.5 hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"><ArrowUp className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Move ${p.name} down`} disabled={i === pdfs.length - 1} onClick={() => { reset(); setPdfs(move(pdfs, i, i + 1)) }} className="rounded-full p-1.5 hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"><ArrowDown className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Remove ${p.name}`} onClick={() => { reset(); setPdfs(pdfs.filter((x) => x.id !== p.id)) }} className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-red-600 dark:hover:bg-zinc-800"><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>
@@ -187,7 +213,7 @@ export default function PdfTools() {
           <div className="mt-5 space-y-4">
             {tab === 'split' && (
               <>
-                <Segmented label="Split by" value={splitMode} onChange={setSplitMode} options={[{ value: 'every', label: 'Every N pages' }, { value: 'extract', label: 'Pick pages' }]} />
+                <Segmented label="Split by" value={splitMode} onChange={(value) => { reset(); setSplitMode(value) }} options={[{ value: 'every', label: 'Every N pages' }, { value: 'extract', label: 'Pick pages' }]} />
                 {splitMode === 'every'
                   ? <Field label="Pages per file" htmlFor="pt-every"><input id="pt-every" value={every} inputMode="numeric" onChange={(e) => setEvery(e.target.value.replace(/\D/g, '').slice(0, 4))} className={inputClass} /></Field>
                   : <Field label="Pages to keep" htmlFor="pt-spec" hint="Examples: 1-3, 5, 8-  ·  odd  ·  even  ·  last. Order is kept, so 3,1,2 reorders."><input id="pt-spec" value={spec} onChange={(e) => setSpec(e.target.value)} placeholder="1-3, 5" className={inputClass} /></Field>}
@@ -221,6 +247,6 @@ export default function PdfTools() {
       )}
 
       <Note>Everything happens in your browser: your PDFs and images are never uploaded. Password-protected PDFs cannot be edited (remove the password first). Merging and splitting keep the original text, fonts and images exactly as they were.</Note>
-    </div>
+    </fieldset>
   )
 }
